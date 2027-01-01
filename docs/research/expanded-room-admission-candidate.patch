@@ -1,0 +1,100 @@
+--- a/include/virion/effects.hpp
++++ b/include/virion/effects.hpp
+@@ -500,7 +500,8 @@
+                 [&busHighpass,deferType5HP](Stereo signal){
+                     if(!deferType5HP)return signal;
+                     return busHighpass(signal);
+-                });
++                },
++                [this](Stereo signal){return processExpandedRoom(signal);});
+         }
+ 
+         std::array<double, controlCount> c{};
+@@ -778,6 +779,29 @@
+             !neutralReducerControls(fx.distortionType,fx.drive));
+         return signal;
+     }
++    // Private candidate: same ordinary Room domain at the existing expanded
++    // reverb slot. The ordinary path above is intentionally left unchanged.
++    std::optional<Stereo> processExpandedRoom(Stereo input) {
++        const auto& s=extended_.settings();
++        const bool originalRoom=importedTI_ && !researchModels_ && rate_==48000. &&
++            legacySendCurve_ && room_.available() && s.reverbMode==1 &&
++            matrixOffsets_[72]==0. && matrixOffsets_[108]==0. && matrixOffsets_[109]==0. &&
++            matrixOffsets_[110]==0. && matrixOffsets_[111]==0. && matrixOffsets_[112]==0.;
++        if(!originalRoom) {room_.deactivate();return std::nullopt;}
++        const auto raw=[](double v){return unsigned(std::clamp(std::llround(v),0LL,127LL));};
++        const auto time=room_.target(s.reverbType,raw(s.reverbPredelayMs*(127./500.)),
++            s.reverbSync,s.reverbBeats,tempo_);
++        if(!time) {room_.deactivate();return std::nullopt;}
++        // Call before portable mix-zero admission: an already-running Room
++        // retains its original tail while zero Mix stops only the new send.
++        if(!admit(EffectModule::reverb,s.reverbEnabled&&s.reverbMode&&(s.reverbMix>0 || room_.running())))
++            return input;
++        recordWetWork(EffectModule::reverb);
++        room_.configure(s.reverbType,raw(s.reverbSize*127.),raw(s.reverbDamping*(127./.95)),
++            raw(s.reverbColor*64.+64.),*time);
++        const auto output=room_.process({input.left,input.right},extended_.tiReverbSendWeights(s.reverbMix));
++        return Stereo{output[0],output[1]};
++    }
+     void configureAnalogBoost() noexcept {
+         nativeAnalogBoost_.setBase(baseSettings_,researchModels_);
+         analogBoost_.configure(!baseSettings_.ti2CharacterRawValid&&importedTI_&&!researchModels_&&
+
+--- a/include/virion/extended_effects.hpp
++++ b/include/virion/extended_effects.hpp
+@@ -392,6 +392,14 @@
+     template<class InsertStage,class PostInsertStage,class PhaserStage,class CharacterStage,class PostChorusStage>
+     Stereo process(Stereo input,InsertStage inserts,PostInsertStage postInsert,PhaserStage phaserStage,
+                    bool imported,bool importedSend,CharacterStage characterStage,PostChorusStage postChorusStage){
++        return process(input,inserts,postInsert,phaserStage,imported,importedSend,characterStage,postChorusStage,
++                       [](Stereo)->std::optional<Stereo>{return std::nullopt;});
++    }
++    template<class InsertStage,class PostInsertStage,class PhaserStage,class CharacterStage,class PostChorusStage,class ReverbStage>
++    Stereo process(Stereo input,InsertStage inserts,PostInsertStage postInsert,PhaserStage phaserStage,
++                   bool imported,bool importedSend,CharacterStage characterStage,PostChorusStage postChorusStage,ReverbStage reverbStage){
++        // The optional native Room callback replaces only this reverb slot.
++        // Unsupported callers retain the existing portable path verbatim.
+         // Native and portable inserts share the expanded time effects.
+         delayStateDirty_=true;
+         const auto& s=settings_;std::array<double,2> x{{input.left,input.right}};
+@@ -419,7 +427,12 @@
+         const bool classicSendFamily=s.delayType==0&&s.delayMode>=1&&s.delayMode<=22;
+         const bool classicDelaySend=sendCurve_||(importedSend&&classicSendFamily);
+         x=delay(x,delay_,classicDelaySend,delayTime_,s.delayFeedback,s.delayMix,imported&&classicDelay,imported);
+-        x=reverb(x,importedSend);
++        if(const auto room=reverbStage({x[0],x[1]})) {
++            // A native admission replaces this wet owner. Clear a previously
++            // running portable tail once, so fallback cannot revive it later.
++            if(active(EffectModule::reverb))resetModule(EffectModule::reverb);
++            x={room->left,room->right};
++        } else x=reverb(x,importedSend);
+         const auto characterized=characterStage({x[0],x[1]});
+         x={characterized.left,characterized.right};
+         x=atomizer(x);
+
+--- a/tests/ti2_room_reverb_test.cpp
++++ b/tests/ti2_room_reverb_test.cpp
+@@ -60,17 +60,17 @@
+   }
+   allocation_probe::trackAllocations=false;check(allocation_probe::allocations==0,"no room audio-processing allocations");
+  }
+- {
++ for(const bool expanded:{false,true})for(unsigned selected=0;selected<4;++selected){
+   virion::Effects effects;effects.prepare(48000);effects.setPresets(resources);effects.setTI2WaveShaperTables(filter);effects.setTI2SendCurve(&envelopes.sustain);
+-  virion::EffectsSettings settings;settings.expanded=false;settings.characterEnabled=settings.eqEnabled=settings.distortionEnabled=settings.filterBankEnabled=settings.chorusEnabled=settings.phaserEnabled=settings.delayEnabled=false;
+-  settings.reverbEnabled=true;settings.reverbMode=1;settings.reverbType=1;settings.reverbMix=1.;settings.reverbSize=119./127.;settings.reverbDamping=.95*23./127.;settings.reverbColor=(45.-64.)/64.;settings.reverbPredelayMs=0;settings.reverbSync=false;
+-  effects.setSettings(settings,120,true,true);runtime->configure(1,119,23,45,0);runtime->reset();
++  virion::EffectsSettings settings;settings.expanded=expanded;settings.characterEnabled=settings.eqEnabled=settings.distortionEnabled=settings.filterBankEnabled=settings.chorusEnabled=settings.phaserEnabled=settings.delayEnabled=false;
++  settings.reverbEnabled=true;settings.reverbMode=1;settings.reverbType=selected;settings.reverbMix=1.;settings.reverbSize=119./127.;settings.reverbDamping=.95*23./127.;settings.reverbColor=(45.-64.)/64.;settings.reverbPredelayMs=0;settings.reverbSync=false;
++  effects.setSettings(settings,120,true,true);runtime->configure(selected,119,23,45,0);runtime->reset();
+   double tail=0;
+   for(unsigned i=0;i<48000;++i){
+    if(i==8000){settings.reverbMix=0;effects.setSettings(settings,120,true,true);}
+    const double signal=i<8000?.12*std::sin(.037*i):0.;const auto output=effects.process({signal,signal*.7});
+    const auto expected=runtime->process({signal,signal*.7},effectSendWeights(envelopes.sustain,i<8000?1.:0.,false));
+-   check(output.left==expected[0]&&output.right==expected[1],"Mix zero stops the original send while retaining the existing room tail");
++   check(output.left==expected[0]&&output.right==expected[1],"ordinary and expanded Room match the runtime; Mix zero retains the existing tail");
+    if(i>8000)tail+=std::abs(output.left)+std::abs(output.right);
+   }
+   check(tail>0,"zero-Mix tail control is audible");

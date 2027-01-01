@@ -1,5 +1,6 @@
 #include "virion/engine.hpp"
 #include "allocation_probe.hpp"
+#include <algorithm>
 #include <cassert>
 #include <iostream>
 #include <memory>
@@ -65,5 +66,46 @@ int main(){
  const auto processed=engine->processTI2CanonicalFXGraph(entry,0xe85,0,r,read,*frameWrites,&stack,0,1,&bindings);
  allocation_probe::trackAllocations=false;
  assert(processed&&processed.nodes==1&&frameWrites->latest(0x73002)==0x11000&&!allocation_probe::allocations);
+
+ // The actual history gate may bypass an unimplemented effect in MAIN.
+ // Authenticate the entire compiled image before taking either branch.
+ constexpr unsigned root=0x76000,gatePC=0x1800,unrecoveredPC=0x1900;
+ constexpr unsigned gateDescriptor=0x54e05,unknownDescriptor=0x5da00;
+ const auto& gate=*virion::ti2::canonical_fx_code::spec(0x54e0b);
+ authentic[gateDescriptor+1]=int(gate.constructor);
+ authentic[gateDescriptor+3]=int(gate.words-1);
+ for(unsigned i=0;i+1<gate.words;++i)p[gatePC+i]=authentic[gate.source+i]=int(0xb00+i);
+ authentic[unknownDescriptor+1]=0x5678c;
+ authentic[unknownDescriptor+3]=1;
+ p[unrecoveredPC]=authentic[unknownDescriptor+6]=0x102;
+ x[0x1f6a]=root;
+ x[0x1f6b]=9;
+ const std::array<int,9> record{{gatePC,0x73000,0,4,unrecoveredPC,0,0,0xe85,g::compiler::terminator}};
+ std::copy(record.begin(),record.end(),x.begin()+root);
+ auto branch=plan;
+ auto& graph=branch.graphs[2];
+ graph.nodeCount=3;
+ graph.nodes[0]={gateDescriptor,gate.constructor,root,root+1,3,g::compiler::noSource,gatePC,true,false};
+ graph.nodes[1]={unknownDescriptor,0x5678c,root+4,root+5,2,g::compiler::noSource,unrecoveredPC,true,false};
+ graph.nodes[2]={g::compiler::terminator,0x54c1b,root+7,root+8,1,g::compiler::noSource,0xe85,true,true};
+ frameWrites->clear();
+ assert(!f::prepare(branch,2,0xe85,read,code,original,*frameWrites,bindings,entry));
+ const auto scope=f::DispatchScope::reachedNodes;
+ assert(f::prepare(branch,2,0xe85,read,code,original,*frameWrites,bindings,entry,scope));
+ g::Registers initial;
+ initial.m.fill(0xffffff);
+ initial.r[3]=root+1;
+ initial.r[5]=gatePC;
+ r=initial;
+ const auto skipped=engine->processTI2CanonicalFXGraph(entry,0xe85,0,r,read,*frameWrites,&stack,0,1,&bindings);
+ assert(skipped&&skipped.nodes==1&&frameWrites->latest(root+2)==0&&r.r[3]==root+8);
+ frameWrites->clear();
+ x[0x73000]=1;
+ r=initial;
+ const auto reached=engine->processTI2CanonicalFXGraph(entry,0xe85,0,r,read,*frameWrites,&stack,0,2,&bindings);
+ assert(reached.status==f::Status::unsupportedGraph&&reached.endpoint==unrecoveredPC&&
+        !frameWrites->size()&&r.r==initial.r&&r.a==initial.a);
+ p[unrecoveredPC]^=1;
+ assert(f::prepare(branch,2,0xe85,read,code,original,*frameWrites,bindings,entry,scope).status==f::Status::unsupportedGraph);
  std::cout<<"PASS real construction-to-native gain binding, pending P/X publication, authenticated-body equality, owner/manifest/code rejection, atomic metadata and zero allocations\n";
 }

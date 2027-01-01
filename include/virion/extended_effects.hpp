@@ -411,34 +411,84 @@ public:
     template<class InsertStage,class PostInsertStage,class PhaserStage,class CharacterStage>
     Stereo process(Stereo input,InsertStage inserts,PostInsertStage postInsert,PhaserStage phaserStage,
                    bool imported,bool importedSend,CharacterStage characterStage,bool filterBankBeforeInserts=false){
+        return process(input,inserts,postInsert,phaserStage,imported,importedSend,characterStage,
+                       [](Stereo signal){return signal;},
+                       [](Stereo)->std::optional<Stereo>{return {};},false,
+                       [](Stereo)->std::optional<Stereo>{return std::nullopt;},filterBankBeforeInserts);
+    }
+    template<class InsertStage,class PostInsertStage,class PhaserStage,class CharacterStage,class PostChorusStage>
+    Stereo process(Stereo input,InsertStage inserts,PostInsertStage postInsert,PhaserStage phaserStage,
+                   bool imported,bool importedSend,CharacterStage characterStage,PostChorusStage postChorusStage){
+        return process(input,inserts,postInsert,phaserStage,imported,importedSend,
+                       characterStage,postChorusStage,
+                       [](Stereo)->std::optional<Stereo>{return {};});
+    }
+    template<class InsertStage,class PostInsertStage,class PhaserStage,class CharacterStage,class PostChorusStage,class ChorusStage>
+    Stereo process(Stereo input,InsertStage inserts,PostInsertStage postInsert,PhaserStage phaserStage,
+                   bool imported,bool importedSend,CharacterStage characterStage,PostChorusStage postChorusStage,
+                   ChorusStage chorusStage,bool phaserBeforeChorus=false){
+        return process(input,inserts,postInsert,phaserStage,imported,importedSend,characterStage,
+                       postChorusStage,chorusStage,phaserBeforeChorus,
+                       [](Stereo)->std::optional<Stereo>{return std::nullopt;});
+    }
+    template<class InsertStage,class PostInsertStage,class PhaserStage,class CharacterStage,class PostChorusStage,class ChorusStage,class ReverbStage>
+    Stereo process(Stereo input,InsertStage inserts,PostInsertStage postInsert,PhaserStage phaserStage,
+                   bool imported,bool importedSend,CharacterStage characterStage,PostChorusStage postChorusStage,
+                   ChorusStage chorusStage,bool phaserBeforeChorus,ReverbStage reverbStage,bool filterBankBeforeInserts=false){
         // Native and portable inserts share the expanded time effects.
         delayStateDirty_=true;
         const auto& s=settings_;std::array<double,2> x{{input.left,input.right}};
         // Native Character0 runs through the final part-stage callback below.
         const bool color=admit(EffectModule::character,characterActive()&&!((tiCharacterProfile_||s.ti2CharacterRawValid)&&s.characterType==0));
         const bool cabinet=color&&tiCabinetProfile_;
+        // Effects supplies imported only for its nonresearch imported path.
+        const bool lateCabinet=cabinet&&imported&&s.expanded&&s.characterType==8;
         if(color)recordWetWork(EffectModule::character);
         if(color&&!cabinet)for(unsigned c=0;c<2;++c)x[c]=character(x[c],c);
-        if(filterBankBeforeInserts)x=filterBank(x);
+        if(filterBankBeforeInserts){const auto bank=processTIFilterBank({x[0],x[1]});x={bank.left,bank.right};}
         const auto inserted=inserts({x[0],x[1]});
         if(!inserted)return {};
         x={inserted->left,inserted->right};
-        if(cabinet)for(unsigned c=0;c<2;++c)x[c]=character(x[c],c);
-        if(color)widen(x);
+        if(cabinet&&!lateCabinet)for(unsigned c=0;c<2;++c)x[c]=character(x[c],c);
+        if(color&&!lateCabinet)widen(x);
         const auto post=postInsert({x[0],x[1]});
         x={post.left,post.right};
-        if(!filterBankBeforeInserts)x=filterBank(x);
-        x=chorus(x,chorus_,phase_,s.chorusDepthMs,s.chorusMix);
-        const auto phased=phaserStage({x[0],x[1]});
-        if(!phased)return {};
-        x={phased->left,phased->right};
-        const bool classicDelay=s.delayMode>=1&&s.delayMode<=5;
+        if(!filterBankBeforeInserts){const auto bank=processTIFilterBank({x[0],x[1]});x={bank.left,bank.right};}
+        // The same optional Phaser consumer executes exactly once. Its empty
+        // result is a hard failure, not a request for portable Chorus fallback.
+        if(phaserBeforeChorus){
+            const auto phased=phaserStage({x[0],x[1]});
+            if(!phased)return {};
+            x={phased->left,phased->right};
+        }
+        const auto recoveredChorus=chorusStage({x[0],x[1]});
+        if(recoveredChorus)x={recoveredChorus->left,recoveredChorus->right};
+        else x=chorus(x,chorus_,phase_,s.chorusDepthMs,s.chorusMix,imported&&s.chorusType==1?ChorusProfile::importedClassic:ChorusProfile::native);
+        const auto afterChorus=postChorusStage({x[0],x[1]});x={afterChorus.left,afterChorus.right};
+        if(!phaserBeforeChorus){
+            const auto phased=phaserStage({x[0],x[1]});
+            if(!phased)return {};
+            x={phased->left,phased->right};
+        }
+        const bool classicDelay=s.delayMode>=1&&s.delayMode<=22;
         // All positive Classic records share receiver113 / the Send preamble.
-        // Keep the independent modes1..5 bandwidth policy above unchanged.
+        // Keep bandwidth admission separate from the shared Send policy.
         const bool classicSendFamily=s.delayType==0&&s.delayMode>=1&&s.delayMode<=22;
         const bool classicDelaySend=sendCurve_||(importedSend&&classicSendFamily);
         x=delay(x,delay_,classicDelaySend,delayTime_,s.delayFeedback,s.delayMix,imported&&classicDelay,imported);
-        x=reverb(x,importedSend);
+        if(const auto room=reverbStage({x[0],x[1]})) {
+            // Replace only the reverb wet owner; do not revive its portable
+            // history after a later native-to-portable transition.
+            if(active(EffectModule::reverb))resetModule(EffectModule::reverb);
+            x={room->left,room->right};
+        } else x=reverb(x,importedSend);
+        // Placement-only candidate: MAIN's common Character ports follow the
+        // Classic Reverb caller. Keep the existing Cabinet transfer/history;
+        // its original word clock and bus bridge remain separate questions.
+        if(lateCabinet) {
+            for(unsigned c=0;c<2;++c)x[c]=character(x[c],c);
+            widen(x);
+        }
         const auto characterized=characterStage({x[0],x[1]});
         x={characterized.left,characterized.right};
         x=atomizer(x);
@@ -562,7 +612,7 @@ private:
         return x;
     }
     double wave(unsigned shape,double phase){const double p=fract(phase);
-        switch(shape){case 1:return 1-4*std::abs(p-.5);case 2:return 2*p-1;case 3:return p<.5?1:-1;case 4:case 5:{const auto cell=std::uint32_t(std::floor(phase*16));const auto hash=[](std::uint32_t n){n^=n>>16;n*=0x7feb352d;n^=n>>15;n*=0x846ca68b;n^=n>>16;return n/2147483648.-1;};const double a=hash(cell+noise_),b=hash(cell+noise_+1);return shape==4?a:blend(a,b,fract(phase*16));}default:return std::sin(2*pi*p);}}
+        switch(shape){case 1:return 1-4*std::abs(p-.5);case 2:return 2*p-1;case 3:return p<.5?1:-1;case 4:case 5:{const auto cell=std::uint32_t(std::int64_t(std::floor(phase*16)));const auto hash=[](std::uint32_t n){n^=n>>16;n*=0x7feb352d;n^=n>>15;n*=0x846ca68b;n^=n>>16;return n/2147483648.-1;};const double a=hash(cell+noise_),b=hash(cell+noise_+1);return shape==4?a:blend(a,b,fract(phase*16));}default:return std::sin(2*pi*p);}}
     double distort(double input){
         const auto& s=settings_;const double v=input*s.drive;double y=v;
         switch(s.distortionType){

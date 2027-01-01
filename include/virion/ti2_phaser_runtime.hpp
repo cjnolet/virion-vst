@@ -25,6 +25,7 @@ public:
         base_=settings;expanded_=expanded;research_=research;
         raw_={parameter(settings,0),parameter(settings,1),parameter(settings,2),
               parameter(settings,3),parameter(settings,4),parameter(settings,5),parameter(settings,6)};
+        arpFrequencyWordQ16_.reset();
         effective_=raw_;enabled_=settings.ti2PhaserRawValid || settings.phaserEnabled;positiveMix_=effective_.mix>0;
     }
     bool configured()const noexcept {return bool(tables_);}
@@ -38,13 +39,17 @@ public:
     std::int32_t phase()const noexcept {return state_.phase;}
     unsigned index()const noexcept {return index_;}
     words::RawControls controls()const noexcept {return effective_;}
+    // Read-only internal control audit; not a Patch/UI/automation parameter.
+    std::optional<std::int32_t> fractionalFrequencyWordQ16()const noexcept {return arpFrequencyWordQ16_;}
     // Existing native effect-destination units, applied before lookup-axis
     // saturation. Inverting the capped18kHz effective carrier would lose the
     // high source coordinates and fail to reach both matrix endpoints. Keep
     // the six normalized offsets explicit and round their raw axes once.
-    // Fractional original receiver/automation laws remain unqualified.
+    // The qualified Arp105 Q16 sidecar below bypasses frequency rounding only
+    // during processing. Original notification/history equivalence remains open.
     void setMatrix(const std::array<double,128>& offsets,bool active,
                    std::optional<std::int32_t> arpFrequencyDeltaQ16={}) noexcept {
+        arpFrequencyWordQ16_.reset();
         effective_=raw_;
         const auto axis=[&](unsigned raw,unsigned destination,double scale=127.) {
             return unsigned(std::clamp(std::llround(raw+scale*bounded(offsets[destination],-1.,1.,0.)),0LL,127LL));
@@ -55,10 +60,12 @@ public:
             effective_.feedback=axis(raw_.feedback,106,128.);effective_.spread=axis(raw_.spread,107);
         }
         // Add to CURRENT UI base without a normalized floating round trip.
-        // Preserve the established seven-bit coefficient-axis policy.
+        // Preserve the established seven-bit controls() readback policy;
+        // qualified processing below consumes the retained full word.
         if(active && arpFrequencyDeltaQ16 && base_.ti2PhaserRawValid && eligible()) {
             const auto q=std::clamp(std::int64_t(raw_.frequency)*65536+*arpFrequencyDeltaQ16,
                                     std::int64_t(0),std::int64_t(0x7fffff));
+            arpFrequencyWordQ16_=std::int32_t(q);
             effective_.frequency=unsigned(std::min<std::int64_t>(127,(q+32768)>>16));
         }
         positiveMix_=effective_.mix>0;
@@ -73,8 +80,20 @@ public:
             if(c->wet<=0)return input;
             allocated_=true;
         }
-        if(index_==0 && !beginVector(&*tables_,true,effective_,state_,plan_))
-            return std::nullopt;
+        if(index_==0) {
+            bool ready=false;
+            if(arpFrequencyWordQ16_) {
+                const auto c=tables_->controls(effective_);
+                if(!c)return std::nullopt;
+                // P50B79/P50B7E: F is the full supplied Q16 receiver word;
+                // changing F also recomputes D from the retained depth source.
+                const auto depth=words::shared::floorShiftClampI64x2<24,24>({
+                    2*std::int64_t(c->depthSource)*(0x7fffff-*arpFrequencyWordQ16_),0})[0];
+                ready=beginVector(&*tables_,true,effective_,
+                    {*arpFrequencyWordQ16_,depth,c->feedback},state_,plan_);
+            } else ready=beginVector(&*tables_,true,effective_,state_,plan_);
+            if(!ready)return std::nullopt;
+        }
         const auto output=step({busWord(input.left),busWord(input.right)},index_,plan_,state_);
         index_=(index_+1)%64;
         if(!enabled_ || plan_.controls.wet<=0 || !positiveMix_)return input;
@@ -89,6 +108,7 @@ private:
     std::optional<words::Tables> tables_;
     words::RawControls raw_{};
     words::RawControls effective_{};
+    std::optional<std::int32_t> arpFrequencyWordQ16_{};
     EffectsSettings base_{};
     State state_{};
     VectorPlan plan_{};

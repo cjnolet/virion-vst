@@ -1,0 +1,17 @@
+arm,region,actual_original_RMS_dbfs,native_RMS_dbfs,native_minus_original_RMS_db,actual_original_near_rails,native_near_rails,nearrail_delta,reference_scope
+baseline,full,-12.185458890120913,-11.141202368632202,1.0442565214887107,12,977,965,New additive identity-proven null scalar context only; no reference bands/SNR/AC/crest
+baseline,first,-11.413019546869412,-8.550514216274141,2.862505330595271,0,0,0,New additive identity-proven null scalar context only; no reference bands/SNR/AC/crest
+baseline,held,-8.966254114884363,-8.0927781383916,0.8734759764927631,12,679,667,New additive identity-proven null scalar context only; no reference bands/SNR/AC/crest
+baseline,tail,-22.26358271864635,-22.06457868263214,0.19900403601421246,0,0,0,New additive identity-proven null scalar context only; no reference bands/SNR/AC/crest
+A,full,-12.185458890120913,-11.141202368632202,1.0442565214887107,12,977,965,New additive identity-proven null scalar context only; no reference bands/SNR/AC/crest
+A,first,-11.413019546869412,-8.550514216274141,2.862505330595271,0,0,0,New additive identity-proven null scalar context only; no reference bands/SNR/AC/crest
+A,held,-8.966254114884363,-8.0927781383916,0.8734759764927631,12,679,667,New additive identity-proven null scalar context only; no reference bands/SNR/AC/crest
+A,tail,-22.26358271864635,-22.06457868263214,0.19900403601421246,0,0,0,New additive identity-proven null scalar context only; no reference bands/SNR/AC/crest
+B,full,-12.185458890120913,-11.141202368632202,1.0442565214887107,12,977,965,New additive identity-proven null scalar context only; no reference bands/SNR/AC/crest
+B,first,-11.413019546869412,-8.550514216274141,2.862505330595271,0,0,0,New additive identity-proven null scalar context only; no reference bands/SNR/AC/crest
+B,held,-8.966254114884363,-8.0927781383916,0.8734759764927631,12,679,667,New additive identity-proven null scalar context only; no reference bands/SNR/AC/crest
+B,tail,-22.26358271864635,-22.06457868263214,0.19900403601421246,0,0,0,New additive identity-proven null scalar context only; no reference bands/SNR/AC/crest
+AB,full,-12.185458890120913,-11.141202368632202,1.0442565214887107,12,977,965,New additive identity-proven null scalar context only; no reference bands/SNR/AC/crest
+AB,first,-11.413019546869412,-8.550514216274141,2.862505330595271,0,0,0,New additive identity-proven null scalar context only; no reference bands/SNR/AC/crest
+AB,held,-8.966254114884363,-8.0927781383916,0.8734759764927631,12,679,667,New additive identity-proven null scalar context only; no reference bands/SNR/AC/crest
+AB,tail,-22.26358271864635,-22.06457868263214,0.19900403601421246,0,0,0,New additive identity-proven null scalar context only; no reference bands/SNR/AC/crest

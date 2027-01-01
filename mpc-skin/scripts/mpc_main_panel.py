@@ -66,11 +66,10 @@ def envelope_preview_points(bounds, stages, slope=64):
 
 
 def envelope_data(ui, handles, *, read_only=False):
-    # Pitch accepts an explicit level for each point, including the two
-    # separate levels on either side of the sustain segment.
-    zero=mpc_native_curves.fixed(0)
+    # Use the native fade stage to connect sustain to release. Pitch inserts
+    # a separate hold at the final pitch level before it draws the release.
     return ui.obj(
-        ('version', 1), ('envelopeType', 'Pitch'),
+        ('version', 1), ('envelopeType', 'ADSFR'),
         ('envelopeStyle', 'WithoutHeader'), ('envelopeName', ''),
         ('backgroundColour', 'ff111213'), ('scaleColour', '00000000'),
         ('lineColour', 'ffed2443'), ('fillColour', '35ed2443'), ('highlightColour', 'ffffffff'),
@@ -82,16 +81,16 @@ def envelope_data(ui, handles, *, read_only=False):
         ('handleLineWidthOnPressed', 2), ('handleLineColourOnPressed', 'ffffffff'),
         ('handleFillColourOnPressed', 'ffed2443'), ('handleTextColourOnPressed', 'ffffffff'),
         ('handleArrowLineColourOnPressed', 'ffffffff'), ('handleArrowFillColourOnPressed', 'ffed2443'),
-        ('pitchEnvelopeLevel1Handle',zero), ('pitchEnvelopeDelayHandle',handles['attack']),
-        ('pitchEnvelopeLevel2Handle',mpc_native_curves.FIXED_TIME),
-        ('pitchEnvelopeAttackHandle',handles['decay']), ('pitchEnvelopeLevel3Handle',handles['sustain']),
-        ('pitchEnvelopeDecayHandle',mpc_native_curves.fixed(.5)), ('pitchEnvelopeSustainHandle',handles['fade']),
-        ('pitchEnvelopeReleaseHandle',handles['release']), ('pitchEnvelopeLevel5Handle',zero),
+        ('attackHandle',handles['attack']), ('decayHandle',handles['decay']),
+        ('sustainHandle',handles['sustain']), ('fadeHandle',handles['fade']),
+        ('releaseHandle',handles['release']),
+        ('attackShapeHandle',mpc_native_curves.fixed(.5)),
+        ('decayShapeHandle','Invalid'), ('releaseShapeHandle','Invalid'),
         ('forceHideShapeHandles',True), ('forceCurveShape',.5), ('curveType','Quadratic'))
 
 
 def envelope_component(ui,definitions,byid,prefix,title,bounds,*,read_only=False):
-    """Mount one native drawing with separate sustain and fade levels."""
+    """Mount a shared native envelope bound to the bipolar sustain slope."""
     _,_,width,height=map(int,bounds.split())
     stages=('attack','decay','sustain','fade','release')
     key=f'SharedADSREnvelope_{int(read_only)}_Fade'
@@ -107,7 +106,7 @@ def envelope_component(ui,definitions,byid,prefix,title,bounds,*,read_only=False
         definitions.append(ui.obj(('key',key),('value',ui.component_definition([], [node], '00000000',ignore_mouse=read_only))))
     remap=[('Data',mpc_native_curves.FIXED_TIME)]
     for stage in stages:
-        identity=f'visual.envelope.{prefix}.fade' if stage=='fade' else f'{prefix}.{stage}'
+        identity=ENVELOPE_SLOPES[prefix] if stage=='fade' else f'{prefix}.{stage}'
         remap.append((handles[stage],f'Parameter {byid[identity]}'))
     return ui.entry(title,key,ui.obj(('version',1),('handleName','Data')),bounds,'No','Show','Always',remap=remap)
 

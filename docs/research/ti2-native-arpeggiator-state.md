@@ -16,9 +16,8 @@ physical release and4FE7E shared noise owners. It executes native C++ and reads
 current memory; it does not run a firmware interpreter or invent patterns,
 notes, PRNG state, musical phase or elapsed CPU time.
 
-`process(Entry, Registers&, Read, Writes&, Calls&, Result&, maximumVisits=4096,
-actualEntryStack=nullptr, actualLoopAddress=std::nullopt)`
-is allocation-free. It commits represented registers, journal, value-owned
+`process` is allocation-free. It accepts the optional original return stack and
+loop address after the visit limit (default 4096). It commits represented registers, journal, value-owned
 Calls and Result together. Missing words, invalid inputs/addresses/addressing,
 capacity, loop/callback budget exhaustion or rejected downstream processing
 preserve all four outputs. The visit budget is not an instruction/CPU count.
@@ -26,8 +25,10 @@ Actual ordinary arithmetic, valid physical/key bounds and original caller
 registers are required. Calls must be an allocation-free value policy.
 Onset/legato, release and echo operations now use native owners in the same
 provisional epoch. The legacy Calls policy is retained for API compatibility
-and is never invoked. Actual caller stack/loop context is propagated; complete
-copied status and peripheral scheduling still need their composing owners.
+and is never invoked. The native owner uses the caller's return stack and loop
+address, including the original frames pushed by the program and chord calls.
+This carrier leaves status flags and peripheral scheduling with its caller.
+The earlier scheduled-note trace covers those call frames. [Scheduled note verification](ti2-native-arpeggiator-keys.md#scheduled-notes)
 
 The original comparison retains independent RAM and every represented register
 through880 scenes and2,640 visits. Required positives cover all23 entry PCs,

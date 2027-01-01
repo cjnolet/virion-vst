@@ -25,10 +25,11 @@ auto result = canonical_global_frame::prepare(
 
 The registers use the existing signed24 data/signed56 accumulator State. RAM,
 peripheral post-state, code and graphs belong to the caller's current canonical
-memory epoch. The caller supplies actual entry SSH/LA; the join prepends real
-return PCs5632E,56338 and5633B to context-aware callees. Nested owners retain
-responsibility for their actual internal frames. This does not add full SR,
-SSL or arbitrary nested-note context to the State carrier.
+memory epoch. The caller supplies actual entry SSH/LA. The join prepends the
+original return PCs P5632E, P56330, P56338 and P5633B to context-aware callees.
+Nested owners retain responsibility for their internal frames. Full SR and SSL
+stay with the caller. The [scheduled arpeggiator check](ti2-native-arpeggiator-keys.md#scheduled-notes)
+compares the note callbacks after the P5632E call.
 
 `Dependencies<Graphs, Notes, Reset>` contains allocation-free value policies for
 actual downstream work. Register changes, the ordered journal and all three

@@ -10,9 +10,11 @@
 #include "../../../include/virion/virus_import.hpp"
 #include "Parameters.hpp"
 #include "Visuals.hpp"
-#include "EqResponse.hpp"
+#include "EqPlot.hpp"
 #include "ClassicWidth.hpp"
 #include "NativeGraph.hpp"
+#include "StoredWavePlots.hpp"
+#include "StoredFilterPlot.hpp"
 #include "ScopePaths.hpp"
 #include "EditorPlotProjection.hpp"
 #include "Navigation.hpp"
@@ -58,6 +60,7 @@ public:
         engine_.setNeonVoiceBatching(virion::Engine::supportsNeonVoiceBatching());
         engine_.setSharedUnisonFilter(sharedUnisonFilterPolicy);
         for(auto& source:editorPathData_)for(auto& chunk:source)chunk.store(0,std::memory_order_relaxed);
+        for(auto& segment:eqPaths_)segment.store(0,std::memory_order_relaxed);
         for(auto& pending:pendingHostUpdates_)pending.store(false);
         for(auto& pending:pendingFavoriteToggles_)pending.store(0,std::memory_order_relaxed);
         for(auto& delivered:categoryEditorDeliveredRows_)delivered.store(0,std::memory_order_relaxed);
@@ -209,8 +212,12 @@ private:
     }
 public:
     static_assert(kEQResponseParameterCount==virion_visual::eqResponsePoints);
+    static_assert(kEQPathParameterCount==virion_visual::eqPathCount);
     static constexpr bool isEQResponse(int index) {
         return index>=kFirstEQResponseParameter && index<kFirstEQResponseParameter+kEQResponseParameterCount;
+    }
+    static constexpr bool isEQPath(int index) {
+        return index>=kFirstEQPathParameter && index<kFirstEQPathParameter+kEQPathParameterCount;
     }
     static constexpr int envelopeFadeSlot(int index) {
         const int slot=index-kEnvelopeFadeBindings.front().level;
@@ -223,7 +230,7 @@ public:
         if(index==kSoftKnobNameDraftIndex || categoryEditorReadout(index))return true;
         if(index==kBrowserCurrentCategoriesIndex || browserCategoryRow(index)>=0 || browserCategoryPickerReadout(index))return true;
         if(runtimeSettingsReadout(index))return true;
-        if(isEQResponse(index) || envelopeFadeSlot(index)>=0)return true;
+        if(isEQResponse(index) || isEQPath(index) || envelopeFadeSlot(index)>=0)return true;
         if(std::find(kFilterResponseParameters.begin(),kFilterResponseParameters.end(),index)!=
            kFilterResponseParameters.end())return true;
         if(!nativeTabs_ || index<0 || index>=kParamCount)return false;
@@ -575,7 +582,7 @@ public:
 #endif
             return;
         }
-        const bool graphReadback=isEQResponse(index) || envelopeFadeSlot(index)>=0 ||
+        const bool graphReadback=isEQResponse(index) || isEQPath(index) || envelopeFadeSlot(index)>=0 ||
             (nativeTabs_ && (index==kNativeFilterFrameIndex ||
             (automaticGraphs_ && (kWorkerVisualParameters[size_t(index)] || kNativeTableVisualParameters[size_t(index)]))));
         if(graphReadback || std::find(kUIGraphRequestParameters.begin(),kUIGraphRequestParameters.end(),index)!=kUIGraphRequestParameters.end()) {
@@ -2272,12 +2279,21 @@ public:
 #ifdef VIRION_ADAPTER_TEST
     const virion::Patch& audiblePatch() const {return engine_.patch();}
     double audibleSampleRate() const {return engine_.sampleRate();}
+    auto audibleEqualizerBands() const {
+        return virion::Effects::baseEqualizerCoefficients(engine_.patch(),engine_.sampleRate(),
+            ti2EqualizerTables_?&*ti2EqualizerTables_:nullptr);
+    }
     auto audibleCharacterStatus()const {return engine_.ti2CharacterStatus();}
     auto audibleMatrixControllerSlot(unsigned slot) const {return engine_.tiMatrixControllerSlot(slot);}
     unsigned audiblePatchComplexity() const {return engine_.patchComplexity();}
     float previewSoftKnobNormal(int slot)const {return softKnobNormal(softSoundTarget(slot));}
     bool previewSoftKnobEnabled(int slot)const {return softSoundTarget(slot)!=virion_ti_soft::unavailable;}
     virion_native_graph::TableSource previewTableReference(unsigned id) const {return tableSource(id,false);}
+    const virion::ti2::OscillatorTables* previewOscillatorTables() const {return oscillatorVisualTables_.get();}
+    const virion_native_graph::StoredWavePlots& previewStoredWavePlots() const {return storedWavePlots_;}
+    double previewClassicSpectrum(unsigned id,double phase) const {
+        return virion_visual::classicSpectrum(id,phase,classic_,oscillatorVisualTables_.get());
+    }
     size_t activeVoices() const {return activeRenderNotes();}
     unsigned sourcePhaseRoutingMask() const {return engine_.sourcePhaseRoutingMask();}
     void setParameterObserver(void (*observer)(int)) {parameterObserver_=observer;}
@@ -2324,6 +2340,8 @@ public:
             if(length)out.assign(reinterpret_cast<const char*>(bytes.data()),length);
             return true;
         }
+        if(isEQPath(index))return virion_visual::formatEqualizerPath(
+            eqPaths_[size_t(index-kFirstEQPathParameter)].load(std::memory_order_acquire),out);
         if(scopePaths_ && scopePathParameter(index))return virion_scope_paths::format(plain,out);
         if(editorPaths_) {
             const auto address=editorPathAddress(index);
@@ -5588,6 +5606,28 @@ private:
         const auto* sampled=wavesReady_ && waves_.tables[id].ready()?&waves_.tables[id]:nullptr;
         return {hasDecoded && (oscillatorsReady_ || !sampled)?decoded:nullptr,sampled,id};
     }
+    virion_native_graph::Inputs visualScopeInputs(const virion::Patch& patch,int graph,unsigned nativeRequired) const {
+        auto key=virion_native_graph::scopeInputs(patch,graph);
+        if(graph>=3 || (graph==2 && patch.oscillator3Routing==virion::Oscillator3Routing::off))return key;
+        const unsigned source=unsigned(virion_visual::waveformSource(patch,graph));
+        if(storedWavePlots_.hasHyperSaw() && key[0]==double(virion::Waveform::saw) && patch.ti2HyperSaw[source]) {
+            using virion_native_graph::StoredWavePlots;
+            key[2]=StoredWavePlots::hyperRow(patch.hyperDensity[source]);
+            key[3]=StoredWavePlots::hyperRow(patch.hyperSpread[source]);
+            key[4]=StoredWavePlots::hyperRow(patch.hyperSync[source]);
+        }
+        if(automaticGraphs_ && source==unsigned(graph) && key[0]==double(virion::Waveform::wavetable)) {
+            const auto table=tableSource(patch.wavetableIds[source],(nativeRequired&(1u<<source))!=0);
+            if(table.frames()>1) {
+                // A 3D stack marks reference Position, independent of playback processing.
+                key[4]=key[5]=key[6]=0;
+            } else if(table.frames()==1) {
+                // A lone frame can move with PWM, but never with Position or Index.
+                key[3]=key[4]=key[5]=0;
+            }
+        }
+        return key;
+    }
     void computeVisualFrame(const virion::Patch& patch,unsigned graphs,double rate,unsigned nativeRequired,bool previewFilter) {
 #ifdef VIRION_ADAPTER_TEST
         visualComputeCount_.fetch_add(1,std::memory_order_release);
@@ -5603,6 +5643,17 @@ private:
             const auto table=tableSource(id,nativeOnly);
             const bool tableMode=source==virion::Waveform::wavetable;
             const double position=patch.wavetablePositions[size_t(oscillator)];
+            const bool storedTable=tableMode && storedWavePlots_.hasTable(table);
+            const auto projectTable=[&](float* output,int segments,double depth,double center,bool reference) {
+                const auto trace=storedTable?storedWavePlots_.table(table,patch,size_t(oscillator),depth,reference):
+                    virion_native_graph::StoredWavePlots::TableTrace{};
+                virion_native_graph::curve(output,segments,[&](int point,int count) {
+                    const double phase=double(point)/count;
+                    const double sample=storedTable?trace.sample(phase):
+                        table.sample(patch,size_t(oscillator),phase,depth,reference);
+                    return virion_native_graph::tableProjection(sample,center);
+                },false);
+            };
             if(automaticGraphs_) {
                 auto& surface=visualTables_[size_t(osc)];
                 surface.available=!muted && oscillator==osc && tableMode && table.frames()>0;
@@ -5613,21 +5664,14 @@ private:
                         for(int layer=0;layer<kNativeTableReferenceLayers;++layer) {
                             const double depth=double(layer)/(kNativeTableReferenceLayers-1);
                             auto* row=surface.points.data()+size_t(layer)*kNativeTableReferencePoints;
-                            virion_native_graph::curve(row,kNativeTableReferencePoints-1,[&](int point,int count){
-                                return virion_native_graph::tableProjection(
-                                    table.sample(patch,size_t(osc),double(point)/count,depth,true),depth);
-                            },false);
+                            projectTable(row,kNativeTableReferencePoints-1,depth,depth,true);
                         }
                     }
                     auto* active=surface.points.data()+virion_native_graph::tableActiveStart;
                     // The highlight marks a position in the reference stack.
                     // Keep the processed waveform preview for lone frames only.
                     const bool reference=!surface.single;
-                    virion_native_graph::curve(active,kNativeTablePoints-1,[&](int point,int count){
-                        return virion_native_graph::tableProjection(
-                            table.sample(patch,size_t(osc),double(point)/count,position,reference),
-                            surface.single?.5:position);
-                    },false);
+                    projectTable(active,kNativeTablePoints-1,position,surface.single?.5:position,reference);
                     constexpr int focusIntervals=kNativeTableFocusLayouts-1;
                     surface.points[virion_native_graph::tableFocusDepth]=surface.single?.5f:
                         float(std::round(position*focusIntervals)/focusIntervals);
@@ -5646,16 +5690,27 @@ private:
                 continue;
             }
             if(source==virion::Waveform::saw && patch.ti2HyperSaw[size_t(oscillator)] && oscillatorVisualTables_) {
-                virion_native_graph::hyperSawScope(output,*oscillatorVisualTables_,patch.hyperDensity[size_t(oscillator)],
-                    patch.hyperSpread[size_t(oscillator)],patch.hyperSync[size_t(oscillator)]);
+                const auto density=patch.hyperDensity[size_t(oscillator)];
+                const auto spread=patch.hyperSpread[size_t(oscillator)];
+                const auto sync=patch.hyperSync[size_t(oscillator)];
+                if(storedWavePlots_.hasHyperSaw())storedWavePlots_.hyperScope(output,density,spread,sync);
+                else virion_native_graph::hyperSawScope(output,*oscillatorVisualTables_,density,spread,sync);
                 continue;
             }
-            virion_native_graph::curve(output,96,[&](int point,int count){
+            const bool storedClassic=!tableMode && storedWavePlots_.hasClassic(oscillatorVisualTables_.get());
+            const bool audibleWeights=oscillatorVisualTables_ && oscillatorVisualTables_->hasClassic;
+            const auto trace=storedTable?storedWavePlots_.table(table,patch,size_t(oscillator),position,false):
+                virion_native_graph::StoredWavePlots::TableTrace{};
+            virion_native_graph::curve(output,virion_visual::wavePoints,[&](int point,int count){
+                if(storedClassic)return virion_native_graph::storedClassicWave(storedWavePlots_,patch,
+                    unsigned(oscillator),unsigned(point),audibleWeights);
                 const double phase=std::fmod(double(point)/count*cycles,1.0);
+                if(storedTable)return trace.sample(phase);
                 if(tableMode)return table.sample(patch,size_t(oscillator),phase,position);
                 return virion_visual::wave(patch,oscillator,phase,waves_,classic_,oscillatorVisualTables_.get());
             },true,true);
         }
+        if(graphs&virion_native_graph::nativeFilterMask)filterPlotAxis_.updateRate(rate);
         for(int filter=0;filter<2;++filter)if(graphs&(1u<<(filter+3))) {
             const auto model=engine_.staticFilterDisplay(patch,unsigned(filter),rate);
             // Main, preview and detail all address this same normalized grid.
@@ -5666,23 +5721,21 @@ private:
             if(!cache.valid || cache.key!=key) {
                 virion::Filter measuredFilter;
                 cache.measured=engine_.configureStaticFilter(measuredFilter,model);
-                cache.configured.emplace(measuredFilter,model.mode,rate);
+                cache.response.emplace(measuredFilter,model.mode,model.cutoff,model.resonance,
+                    rate,model.cascade,cache.measured);
                 cache.responseIndex=virion_visual::filterResponseIndex(model.mode,model.cascade,cache.measured);
                 cache.key=key;cache.present.fill(false);cache.previewReady=false;cache.valid=true;
 #ifdef VIRION_ADAPTER_TEST
                 visualFilterConfigurations_[size_t(filter)].fetch_add(1,std::memory_order_release);
 #endif
             }
-            const auto responseAt=[&](double position) {
-                const double frequency=virion_visual::filterResponseFrequencyAt(position,rate);
-                const double magnitude=cache.measured?(*cache.configured)(frequency):
-                    virion_visual::response(model.mode,model.cutoff,model.resonance,frequency,rate,model.cascade);
-                return virion_visual::filterResponseLevel(magnitude);
+            const auto responseAt=[&](const virion_visual::filter_plot::Basis& basis) {
+                return virion_visual::filterResponseLevel((*cache.response)(basis));
             };
             const auto response=[&](int point,int count) {
                 const bool reusable=count==virion_visual::filterPoints && point>=0 && point<=count;
                 if(reusable && cache.present[size_t(point)])return cache.values[size_t(point)];
-                const double result=responseAt(double(point)/count);
+                const double result=responseAt(reusable?filterPlotAxis_.atBin(point):filterPlotAxis_.at(double(point)/count));
                 if(reusable){cache.values[size_t(point)]=result;cache.present[size_t(point)]=true;}
 #ifdef VIRION_ADAPTER_TEST
                 visualFilterEvaluations_[size_t(filter)].fetch_add(1,std::memory_order_release);
@@ -5696,7 +5749,7 @@ private:
                 std::array<double,points.size()> samples{};
                 for(size_t i=0;i<points.size();++i)samples[i]=response(points[i],count);
                 virion_visual::refineFilterMotion(samples,points,model.mode==virion::FilterMode::notch,
-                    [&](double point) {return responseAt(point/count);});
+                    [&](double point) {return responseAt(filterPlotAxis_.at(point/count));});
                 virion_native_graph::curve(filterPreviewValues_[size_t(filter)].data(),int(points.size()-1),
                     [&](int point,int){return samples[size_t(point)];},false);
                 cache.previewReady=true;
@@ -5734,6 +5787,7 @@ private:
         std::array<int,valueCount> queue{};
         std::array<virion_native_graph::Inputs,virion_native_graph::graphCount> cachedInputs{};
         std::array<double,22> cachedEQInputs{};
+        virion_visual::EqualizerPlot equalizerPlot;
         unsigned cachedGraphs=0,cachedNativeRequired=0,workGraphs=0,nextSourceGraph=0;
         size_t cursor=0,count=0;
         uint64_t observedEpoch=visualEpoch_.load(std::memory_order_acquire),frameEpoch=observedEpoch,frameRevision=0;
@@ -5976,8 +6030,9 @@ private:
                         for(int graph=0;graph<virion_native_graph::graphCount;++graph)if(graphs&(1u<<graph)) {
                             frameInputs[size_t(graph)]=(virion_native_graph::nativeFilterMask&(1u<<graph))?
                                 engine_.staticFilterDisplay(patch,unsigned(graph-3),rate).key():
-                                virion_native_graph::scopeInputs(patch,graph);
-                            if((cachedGraphs&(1u<<graph)) && ((nativeRequired^cachedNativeRequired)&(1u<<graph))==0 &&
+                                visualScopeInputs(patch,graph,nativeRequired);
+                            const unsigned sourceMask=graph<3?1u<<virion_visual::waveformSource(patch,graph):0;
+                            if((cachedGraphs&(1u<<graph)) && ((nativeRequired^cachedNativeRequired)&sourceMask)==0 &&
                                 frameInputs[size_t(graph)]==cachedInputs[size_t(graph)])recalculate&=~(1u<<graph);
                         }
                         if(automaticGraphs_) {
@@ -6023,14 +6078,27 @@ private:
                             double(eq.ti2EqMidGainRaw),double(eq.ti2EqMidFrequencyRaw),double(eq.ti2EqMidQRaw),
                             double(eq.ti2EqHighGainRaw),double(eq.ti2EqHighFrequencyRaw)};
                         if(eqInputs!=cachedEQInputs) {
-                            const auto response=virion_visual::equalizerResponse(patch,
-                                eq.ti2EqualizerRawValid && ti2EqualizerTables_?48000.:rate,
+                            const auto bands=virion::Effects::baseEqualizerCoefficients(patch,rate,
                                 ti2EqualizerTables_?&*ti2EqualizerTables_:nullptr);
+                            const auto response=virion_visual::equalizerResponse(bands,rate);
                             for(size_t point=0;point<response.size();++point) {
                                 const int index=kFirstEQResponseParameter+int(point);
                                 if(response[point]==getNormalised(index))continue;
                                 writeVisual(index,response[point]);
                                 queueHostUpdate(index);
+                            }
+                            if(hostParameter(kFirstEQPathParameter)>=0) {
+                                const auto paths=equalizerPlot.response(bands,rate);
+                                for(size_t segment=0;segment<paths.size();++segment) {
+                                    if(eqPaths_[segment].exchange(paths[segment],std::memory_order_acq_rel)==paths[segment])
+                                        continue;
+                                    const int index=kFirstEQPathParameter+int(segment);
+                                    const float previous=getNormalised(index);
+                                    // Changing the value makes MPC request the new display string.
+                                    constexpr float increment=1.f/32768.f;
+                                    writeVisual(index,previous>=1.f?0.f:previous+increment);
+                                    queueHostUpdate(index);
+                                }
                             }
                             cachedEQInputs=eqInputs;
                         }
@@ -6357,6 +6425,8 @@ private:
                     nativeWaveAvailable_[identity]=waves->has(identity);
             }
         }
+        if(std::ifstream input(mpc::contentPath(virion_native_graph::StoredWavePlots::filename),std::ios::binary);input)
+            storedWavePlots_.load(input);
     }
     static double masterVolumeDb(int setting) {
         if(setting<=kMasterVolumeUnity)
@@ -7250,6 +7320,7 @@ private:
     std::array<int,VirionPresetSearch::visibleRows> pendingBrowserRows_{{-1,-1,-1,-1,-1,-1,-1}};
     virion::WavetableLibrary waves_;
     virion::ClassicWaveLibrary classic_;
+    virion_native_graph::StoredWavePlots storedWavePlots_;
     std::unique_ptr<const virion::ti2::OscillatorTables> oscillatorVisualTables_;
     virion::ti2::EnvelopeTables envelopeVisualTables_{};
     virion::ArpPatternLibrary arp_;
@@ -7379,6 +7450,8 @@ private:
         for(const int index:kNativeCurveEndParameters)result[size_t(index)]=true;
         for(int point=0;point<kEQResponseParameterCount;++point)
             result[size_t(kFirstEQResponseParameter+point)]=true;
+        for(int segment=0;segment<kEQPathParameterCount;++segment)
+            result[size_t(kFirstEQPathParameter+segment)]=true;
         for(const auto& binding:kEnvelopeFadeBindings)result[size_t(binding.level)]=true;
         result[kVisualFrameIndex]=true;result[kNativeCurveTimeIndex]=true;
         result[kSettingsHealthIndex]=true;
@@ -7575,12 +7648,13 @@ private:
         virion_native_graph::Inputs key{};
         std::array<double,virion_visual::filterPoints+1> values{};
         std::array<bool,virion_visual::filterPoints+1> present{};
-        std::optional<virion_visual::ConfiguredFilterResponse> configured;
+        std::optional<virion_visual::filter_plot::Response> response;
         int responseIndex=0;
         bool valid=false,measured=false,previewReady=false;
     };
     // Display-worker ownership only; no audio state or serialized data.
     std::array<FilterVisualCache,2> filterVisualCache_{};
+    virion_visual::filter_plot::Axis filterPlotAxis_;
     struct TableSurface {
         std::array<float,(kNativeTableLayers+1)*kNativeTablePoints> points{};
         const virion::ti2::WaveLibrary* decoded=nullptr;
@@ -7606,6 +7680,7 @@ private:
 #endif
     std::atomic<bool> stopVisuals_{false},visualDirty_{true};
     std::atomic<double> visualRate_{48000};
+    std::array<std::atomic<uint64_t>,virion_visual::eqPathCount> eqPaths_{};
     std::vector<int> canonicalHostParameters_,projectedHostParameters_;
     std::vector<std::string> hostParameterNames_;
     std::atomic<int> matrixChoiceOwner_{-1},sharedChoiceOwner_{-1};

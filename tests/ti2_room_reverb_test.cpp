@@ -221,17 +221,17 @@ int main(int argc,char**argv){
   }
   allocation_probe::trackAllocations=false;check(allocation_probe::allocations==0,"no room audio-processing allocations");
  }
- {
+ for(const bool expanded:{false,true})for(unsigned selected=0;selected<4;++selected){
   virion::Effects effects;effects.prepare(48000);effects.setPresets(resources);effects.setTI2WaveShaperTables(filter);effects.setTI2SendCurve(&envelopes.sustain);
-  virion::EffectsSettings settings;settings.expanded=false;settings.characterEnabled=settings.eqEnabled=settings.distortionEnabled=settings.filterBankEnabled=settings.chorusEnabled=settings.phaserEnabled=settings.delayEnabled=false;
-  settings.reverbEnabled=true;settings.reverbMode=1;settings.reverbType=1;settings.reverbMix=1.;settings.reverbSize=119./127.;settings.reverbDamping=.95*23./127.;settings.reverbColor=(45.-64.)/64.;settings.reverbPredelayMs=0;settings.reverbSync=false;
-  effects.setSettings(settings,120,true,true);runtime->configure(1,119,23,45,0);runtime->reset();
+  virion::EffectsSettings settings;settings.expanded=expanded;settings.characterEnabled=settings.eqEnabled=settings.distortionEnabled=settings.filterBankEnabled=settings.chorusEnabled=settings.phaserEnabled=settings.delayEnabled=false;
+  settings.reverbEnabled=true;settings.reverbMode=1;settings.reverbType=selected;settings.reverbMix=1.;settings.reverbSize=119./127.;settings.reverbDamping=.95*23./127.;settings.reverbColor=(45.-64.)/64.;settings.reverbPredelayMs=0;settings.reverbSync=false;
+  effects.setSettings(settings,120,true,true);runtime->configure(selected,119,23,45,0);runtime->reset();
   double tail=0;
   for(unsigned i=0;i<48000;++i){
    if(i==8000){settings.reverbMix=0;effects.setSettings(settings,120,true,true);}
    const double signal=i<8000?.12*std::sin(.037*i):0.;const auto output=effects.process({signal,signal*.7});
    const auto expected=runtime->process({signal,signal*.7},effectSendWeights(envelopes.sustain,i<8000?1.:0.,false));
-   check(output.left==expected[0]&&output.right==expected[1],"Mix zero stops the original send while retaining the existing room tail");
+   check(output.left==expected[0]&&output.right==expected[1],"ordinary and expanded Room match the runtime; Mix zero retains the existing tail");
    if(i>8000)tail+=std::abs(output.left)+std::abs(output.right);
   }
   check(tail>0,"zero-Mix tail control is audible");

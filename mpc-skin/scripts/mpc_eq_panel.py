@@ -15,10 +15,10 @@ GRAPH_MAX_HZ = 20000
 GRAPH_MAX_DB = 36
 GRAPH_POINTS = mpc_graphics.EQ_RESPONSE_POINTS
 GRAPH_X = 88
-GRAPH_Y = 176
-GRAPH_H = 136
+GRAPH_Y = 170
+GRAPH_H = 218
 GRAPH_STEP = 24
-GRAPH_W = (GRAPH_POINTS - 1) * GRAPH_STEP + 1
+GRAPH_W = mpc_graphics.EQ_PATH_TILES * mpc_graphics.EQ_PATH_TILE_WIDTH + 1
 BAND_SELECTOR = 'Local/3/eqBand'
 BAND_BUTTONS = ((88, 101), (328, 101), (568, 101))
 BAND_BUTTON_IMAGE = 'preset-key-112-60.png'
@@ -26,16 +26,17 @@ BAND_COLOURS = ('#ff647a', '#ffca68', '#8ed6e8')
 BANDS = (('Low', 'LOW SHELF', 24, 344, (13, 14)),
          ('Mid', 'MID BELL', 380, 520, (9, 10, 11)),
          ('High', 'HIGH SHELF', 912, 344, (5, 6)))
-BAND_PANEL_Y = 352
-BAND_CONTROL_Y = 392
+BAND_PANEL_Y = 420
+BAND_CONTROL_Y = 451
 CONTROL_WIDTH = 168
-CAPTION_HEIGHT = 36
-CAPTION_SIZE = 30
-DIAL_SIZE = 156
+CAPTION_HEIGHT = 28
+CAPTION_SIZE = 23
+DIAL_SIZE = 108
 VALUE_Y = CAPTION_HEIGHT + DIAL_SIZE + 2
-VALUE_HEIGHT = 34
-VALUE_SIZE = 30
+VALUE_HEIGHT = 28
+VALUE_SIZE = 23
 BAND_CONTROL_HEIGHT = VALUE_Y + VALUE_HEIGHT
+BAND_CAPTION_SIZE = 20
 LEGACY_BYPASS_KEYS = mpc_effects.LEGACY_EQ_BYPASS_KEYS
 KEYS = ('effects.eqLowFrequencyHz', 'effects.eqLowGainDb',
         'effects.eqMidFrequencyHz', 'effects.eqMidGainDb', 'effects.eqMidQ',
@@ -96,13 +97,17 @@ def build(c):
         y = int(gain_y(db))
         d.line((GRAPH_X, y, GRAPH_X + GRAPH_W - 1, y), fill='#656970' if db == 0 else neutral)
         d.text((78, y), f'{db:+d} dB' if db else '0 dB', font=c.font(18), fill=MUTED, anchor='rm')
-    d.text((816, 130), 'Select a band, then drag', font=c.font(24), fill=MUTED, anchor='lm')
+    d.text((816, 130), 'Select a band, then drag', font=c.font(20), fill=MUTED, anchor='lm')
 
-    levels = [c.byid[f'visual.eq.{point}'] for point in range(GRAPH_POINTS)]
-    for point in range(0, GRAPH_POINTS - 1, 3):
-        c.children.append(mpc_native_curves.cell(
-            ui, c.definitions, f'EQ response {point // 3 + 1}', GRAPH_X + point * GRAPH_STEP, GRAPH_Y,
-            GRAPH_STEP, GRAPH_H, levels[point:point + 4], c.byid[mpc_graphics.TIME_KEY], 'ffff304a'))
+    for segment in range(mpc_graphics.EQ_PATH_COUNT):
+        tile = segment // mpc_graphics.EQ_PATH_SEGMENTS_PER_TILE
+        x = GRAPH_X + tile * mpc_graphics.EQ_PATH_TILE_WIDTH
+        index = c.byid[mpc_graphics.eq_path_key(segment)]
+        data = ui.obj(('version', 1), ('handleName', f'Parameter {index}'), ('path', ''),
+                      ('drawPath', False), ('colour', 'ffff304a'), ('opacity', 1.0))
+        c.children.append(ui.entry(f'EQ response segment {segment + 1}', 'Path', data,
+                                   f'{x} {GRAPH_Y} {mpc_graphics.EQ_PATH_TILE_WIDTH + 1} {GRAPH_H}',
+                                   'No', 'Show', 'Always'))
 
     passive, editors = [], []
     for position, ((band, title, x, width, slots), colour) in enumerate(zip(BANDS, BAND_COLOURS)):
@@ -111,7 +116,7 @@ def build(c):
         select_gate = f'IndexedEnabling/{position}/{len(BANDS)}/{BAND_SELECTOR}'
         tint = 'ff' + colour[1:]
         caption = f'EqBandCaption{band}'
-        c.define(caption, [c.label('Caption', band.upper(), '0 0 112 60', 30, tint,
+        c.define(caption, [c.label('Caption', band.upper(), '0 0 112 60', BAND_CAPTION_SIZE, tint,
                                   align='horizontallyCentred verticallyCentred')], [], ignore_mouse=True)
         c.children.append(ui.entry(f'{band} edit caption', caption,
                                   ui.obj(('version', 1), ('handleName', 'Data')),
@@ -143,7 +148,8 @@ def build(c):
                                   'No', 'Hide', 'Always', invalidating=gates))
 
         d.rounded_rectangle((x, BAND_PANEL_Y, x + width, 624), radius=8, fill=PANEL, outline=EDGE)
-        d.text((x + width // 2, BAND_PANEL_Y + 20), title, font=c.font(30, True), fill=WHITE, anchor='mm')
+        d.text((x + width // 2, BAND_PANEL_Y + 16), title,
+               font=c.font(BAND_CAPTION_SIZE, True), fill=WHITE, anchor='mm')
         keys = (freq_key, gain_key, 'effects.eqMidQ') if band == 'Mid' else (freq_key, gain_key)
         captions = ('Frequency', 'Gain', 'Q')[:len(keys)]
         cx = x + (width - CONTROL_WIDTH * len(keys)) // 2
@@ -168,14 +174,18 @@ def build(c):
 
 def render(c):
     d = c.draw
-    response = [c.params[c.byid[f'visual.eq.{point}']]['default'] for point in range(GRAPH_POINTS)]
-    points = [(GRAPH_X + point * GRAPH_STEP, GRAPH_Y + mpc_native_curves.native_y(level, GRAPH_H))
-              for point, level in enumerate(response)]
-    d.line(points, fill='#ff304a', width=4)
+    if segments := c.actual.get('eq_curve'):
+        for x0, y0, x1, y1 in segments:
+            d.line((GRAPH_X+x0, GRAPH_Y+y0, GRAPH_X+x1, GRAPH_Y+y1), fill='#ff304a', width=2)
+    else:
+        response = [c.params[c.byid[f'visual.eq.{point}']]['default'] for point in range(GRAPH_POINTS)]
+        points = [(GRAPH_X + point * GRAPH_STEP, GRAPH_Y + mpc_native_curves.native_y(level, GRAPH_H))
+                  for point, level in enumerate(response)]
+        d.line(points, fill='#ff304a', width=2)
     for position, ((band, _title, _panel_x, _width, _slots), colour) in enumerate(zip(BANDS, BAND_COLOURS)):
         x, y = BAND_BUTTONS[position]
         c.paste(c.image, BAND_BUTTON_IMAGE, x, y)
-        d.text((x + 56, y + 30), band.upper(), font=c.font(30), fill=colour, anchor='mm')
+        d.text((x + 56, y + 30), band.upper(), font=c.font(BAND_CAPTION_SIZE), fill=colour, anchor='mm')
         if position == 0:
             d.rectangle((x + 12, y + 51, x + 99, y + 53), fill=colour)
     for position in (1, 2, 0):

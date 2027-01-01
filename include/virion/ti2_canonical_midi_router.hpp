@@ -3,6 +3,7 @@
 #include <virion/ti2_canonical_note_input.hpp>
 #include <virion/ti2_canonical_program_note.hpp>
 #include <virion/ti2_canonical_midi_output.hpp>
+#include <type_traits>
 #include <utility>
 
 namespace virion::ti2::midi_router {
@@ -60,7 +61,14 @@ public:
    canonical_program_note::Result out;const auto applied=canonical_program_note::process(canonical_program_note::Entry(entry),q,nativeRead,writes_,out,noteBudget_);using S=canonical_program_note::Status;
    if(applied!=S::applied){status=applied==S::missingWord?Status::missingWord:applied==S::capacity?Status::capacity:applied==S::invalidAddress?Status::invalidAddress:applied==S::unsupportedAddressing?Status::unsupportedAddressing:applied==S::budgetExceeded?Status::budgetExceeded:Status::invalidInput;return false;}
    ++state_.programNoteCalls;auto& total=state_.programNote;total.created+=out.created;total.retargeted+=out.retargeted;total.released+=out.released;total.retained+=out.retained;total.restored+=out.restored;total.removed+=out.removed;total.queued=total.queued||out.queued;if(const auto control=writes_.latest(0xffffc2))state_.transmitControl=*control;
-  }else  if(!calls_(entry,state_,read,writes_)){if(status==Status::applied)status=Status::downstreamRejected;return false;}
+  }else{
+   bool accepted;
+   if constexpr(std::is_invocable_v<Calls&,unsigned,State&,const decltype(read)&,Journal&,const ReturnStack*,std::optional<unsigned>>){
+    if(!stackKnown_||!loopAddress_){status=Status::missingContext;return false;}
+    accepted=calls_(entry,state_,read,writes_,&reached_,loopAddress_);
+   }else accepted=calls_(entry,state_,read,writes_);
+   if(!accepted){if(status==Status::applied)status=Status::downstreamRejected;return false;}
+  }
   if(!valid(q)||(state_.transmitControl&&!wave_cache::word(*state_.transmitControl))){status=Status::invalidInput;return false;}
   for(unsigned r:{0u,1u,4u})if((q.m[r]&0xffffu)!=0xffffu){status=Status::unsupportedAddressing;return false;}return status==Status::applied;
  }
@@ -227,8 +235,9 @@ private:
 // 53337/53548 part-note and 547DA/5483D program-note targets always use their
 // built-in native owners, including
 // failures; Calls cannot replace them. Other R5/R2 handlers remain explicit
-// allocation-free native value policies in this same journal. Missing work
-// rejects atomically. Entry B is signed24 protocol status with zero fraction.
+// allocation-free native value policies in this same journal. Context-aware
+// policies receive the reached frames and actual LA. Missing work rejects
+// atomically. Entry B is signed24 protocol status with zero fraction.
 // Optional actual SSH/LA propagate through the real fixed call boundaries;
 // copied status and serial/timer/IRQ scheduling remain caller-owned. Descriptor
 // and native-note loop budgets are separate and are not elapsed CPU time.

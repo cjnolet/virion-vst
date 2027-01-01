@@ -1,0 +1,23 @@
+--- a/include/virion/effects.hpp
++++ b/include/virion/effects.hpp
+@@ -587,7 +587,10 @@
+         if(result.left!=0.0 || result.right!=0.0)++presetChorusNonzeroInputs_;
+ #endif
+         const bool rotary=usesTIRotary();
+-        const bool chorus=admit(EffectModule::chorus,baseSettings_.chorusEnabled&&baseSettings_.chorusType&&c[chorusMix]>0);
++        // Original allocated Classic rings keep advancing at zero wet Mix.
++        // A cold zero-Mix instance and explicit bypass retain their prior policy.
++        const bool chorus=admit(EffectModule::chorus,baseSettings_.chorusEnabled&&baseSettings_.chorusType&&
++            (c[chorusMix]>0 || (recoveredClassicChorus_&&classicChorusStarted_)));
+         if (chorus && recoveredClassicChorus_) {
+             result = processClassicChorus(result, c[chorusDepth], c[chorusMix]);
+         } else if (chorus && (rotary || researchModels_ || (legacyModules_ & chorusModule) ||
+@@ -867,7 +870,7 @@
+         const double depth = controls[1];
+         const double mix = controls[2];
+         const bool enabled = admit(EffectModule::chorus, baseSettings_.chorusEnabled &&
+-            baseSettings_.chorusType && mix > 0.0);
++            baseSettings_.chorusType && (mix > 0.0 || classicChorusStarted_));
+         if (!enabled) return input;
+         const auto output = processClassicChorus(input, depth, mix);
+         // Match the ordinary consumer: silence before the first input does

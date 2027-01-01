@@ -1,5 +1,37 @@
 # Virion and shared runtime DSP
 
+Expanded imported BP VariSlope now composes the existing ordinary imported BP
+insert, including its inactive stored Mix control. This corrects profile and
+stage selection; it introduces no new coefficients or shared kernels. The
+existing measured floating response remains an approximation, separate from
+the original word-domain Graph and its vector/cooldown ownership. Native,
+research and other Filter Bank selectors retain their paths. The
+[targeted qualification](research/expanded-bp-insert.md) retains Thalium's level
+regression and the remaining quiet-preset deficits alongside the improvements.
+
+Expanded imported Classic Chorus ignores A104's native-only delayed tap.
+With the existing rate resource and supported sine/triangle selection, it
+reuses the ordinary imported Classic helper. Its three control carriers track
+the Classic family while the resource/waveform is ineligible, without advancing
+recovered audio or phase there. The same Phaser runs once before Chorus and
+the same output high-pass runs once after it, including Chorus Mix zero.
+Native-authored, research and unsupported selectors retain their paths. The
+[composition report](research/classic-chorus-callback-cascade.md) separates
+control-state, ordering and remaining whole-preset defects.
+
+Imported Expanded Cabinet processes its existing character kernel/widening
+once after the current Reverb, before the global Character callback. Its
+measured floating coefficient design is unchanged. The
+[placement study](research/cabinet-placement.md) retains mixed regional results
+and the exact VerbPad null; placement does not explain that preset's quietness.
+
+Random chorus modulation converts a floored phase cell through signed64 before
+unsigned32 wrapping. Internal chorus/delay callers supply finite phase in
+[-0.5, 2), giving cells [-8, 31]; the conversion preserves the hash, seed and
+clock while defining negative Rotary offsets. See the
+[cascade qualification](research/volume-saturation-cascade.md) for the original
+sanitizer failure and joint regression results.
+
 Virion composes the header-only [DSP Lab runtime API](https://github.com/freqheads/dsp-lab/blob/e7ed8b6bdfff04e5ea280a23a2f020f4bece1d47/docs/RUNTIME_DSP.md).
 This extraction shares processing mechanisms while retaining this plugin's sound-specific design, parameter/state contracts and signal-chain timing.
 
@@ -292,9 +324,19 @@ Further adoption prioritizes reducing Virion-owned DSP maintenance while preserv
 ## TI insert and modulation level corrections
 
 Imported Classic Delay modes 1–22 share the recovered Send-curve admission.
-The modes 1–5 bandwidth bypass remains independent; multi-tap, feedback,
+The independent bandwidth bypass now covers modes 1–22 so Tape Bandwidth
+cannot filter Classic ring inputs. Multi-tap, feedback,
 history and modulation algorithms are unchanged. Tape retains its own Send
 law. No global gain or limiter accompanies this control-admission correction.
+
+The qualified single Arp Input to Phaser Frequency route publishes its signed
+Q16 delta with the same newest shared bank-effect frame. Runtime adds the
+current base and retains the full frequency word through its existing
+`beginVector(..., LiveWords, ...)` path, recomputing derived depth using DSP
+Lab's signed fixed-point transfer. The rounded controls readback remains
+unchanged. Existing mix/rate/spread/feedback, phase, vector cadence and audio
+history owners are retained; unsupported and mixed-writer profiles retain
+their earlier path. No new Patch, project or UI field is introduced.
 
 Qualified assigned LFO1 Sample-and-Hold notifications feeding Oscillator Volume
 use the recovered half-scale source and clear nine low publication bits. The
@@ -305,6 +347,16 @@ receiver scale and positive depth endpoint are kept distinct from native LFO
 carrier units. Earlier resource versions retain their previous behavior.
 Dynamic contour offsets retain the existing branch until their notification
 history is qualified. See [the value-law report](research/lfo-envelope-triangle-values.md).
+
+Within that optional Triangle-envelope profile, separately guarded consumers
+convert the source to wavetable-index raw-step units, raw EQ mid-frequency
+Q16 deltas and nonlinear fixed LFO2 cutoff-depth units. A single static-depth
+EQ writer uses DSP Lab's floor-shift transfer before exact power-of-two
+normalization; mixed/dynamic writers retain the unit-correct real-product
+fallback. Retained attach history can still differ by one Q16 word. Fixed
+cutoff changes exclude Analog Filter 1, Rectifier and dynamic depth writers.
+These given-word receiver laws preserve the existing source clock and do not
+establish whole-patch scheduling or waveform parity.
 
 The part-effects profile does not select the voice's Oscillator Volume
 destination. Imported destination 22 continues to use the raw A36 section
@@ -332,6 +384,14 @@ coefficient design, fixed-word reducer gain/control laws and dry/wet ordering.
 Their first- and second-order audio sections compose DSP Lab runtime filter
 kernels. This includes placing the supported modern inserts before the part
 output high-pass, and applying Patch Volume after the nonlinear insert.
+For imported Expanded FX Digital (selector 5), the existing MAIN high-pass
+deferral until after Chorus remains. The supported imported Classic family
+additionally uses Phaser → Chorus → high-pass; selector 5 outside that family
+retains its previous post-Chorus/pre-Phaser route. Both earlier high-pass sites
+are suppressed where deferred so its state advances exactly once per frame.
+No high-pass coefficient or gain is changed. The
+[cascade report](research/volume-saturation-cascade.md) retains the resulting
+level regressions and incomplete whole-wrapper qualification.
 The new Bit Reducer retains all128 original Quality values as nonautomatable
 playback metadata; the historical native oversampling selector remains separate.
 Its zero-Drive branch is an exact dry null, and its original graph ignores
@@ -354,6 +414,12 @@ Older resources and unqualified receiver modes keep their previous policy.
 
 ### TI2 room candidate
 
+Already-started imported recovered Classic Chorus retains ring and phase
+processing at zero Mix, matching its allocated-cursor gate. Cold zero Mix and
+explicit module bypass retain their separate policies; the first-nonzero
+startup guard remains unchanged pending MAIN lifetime evidence. See
+[the Chorus history regression](research/classic-chorus-running-zero.md).
+
 The optional private V2/V3 effect resources enable the TI2-specific half-rate
 room composition in `ti2_room_reverb.hpp`. It uses DSP Lab signed-word/rounded
 transfer primitives and the existing filter arithmetic helpers; geometry,
@@ -362,6 +428,16 @@ retain their existing path. V3 clock receipts are local derived resources,
 not UI parameters or serialized room buffers. See
 [the R7 report](research/level-cascade-fixes-r7.md) for exact instruction tests,
 admission limits and unresolved full-chain clipping/level regressions.
+
+The local Expanded-chain candidate uses this consumer at the Reverb slot,
+after Delay and before Cabinet, under the same original Room guards. Its Send
+carrier advances once per frame across bypass/resource/matrix fallback and
+refreshes its target during matrix changes. This changes no stored parameter
+or serialized audio history. The Room admission restores missing PlukSwl tails
+but exposes VerbPad/ES Emotion excess and more CXS near-rail samples. See
+[Room admission and Send history](research/room-admission-and-send-history.md)
+for the separate edit regression, static controls and unresolved live-bank
+coefficient question; this is not a full-chain parity claim.
 
 ### Imported Tape dry gain and EQ modulation
 
@@ -1327,3 +1403,32 @@ startup, a CPU instruction, mode, missing frame or completed board event.
 The new dependency and final Engine source preserve the five-rate ordinary
 renderer probe exactly. This section's native and original-device checks do
 not activate or qualify the complete ordinary canonical renderer.
+
+
+### Original Saw value and optional envelope V6
+
+`ti2::lfo_words::sawAtGivenPhase(phase, contour, exponential, inverse)`
+factors the existing TI2 Saw callback without changing its word arithmetic.
+It accepts a signed 24-bit phase, expanded contour in `0..0x7fffff`, an
+authenticated 110-word exponential curve and five-word inverse curve. It
+returns the original bipolar/unipolar words and retained accumulator, or
+unavailable for invalid coordinates. It allocates nothing and mutates no
+clock, phase, history, trigger, fade or envelope owner. The ordinary recovered
+dispatcher reuses this function.
+
+`ti2::envelopeSawAtGivenPhase(tables, phase, rawContour)` accepts the raw
+`0..127` contour and applies its original endpoint expansion. It requires both
+optional curve flags. Envelope resource version 6 appends `lfoSawInverse` to
+the complete V5 data; versions 1–5 keep their existing words and behavior and
+report this new adapter unavailable. No fake full LFO resource is constructed.
+The private upgrader `research/upgrade_lfo_saw_envelope_tables.py` reuses the
+existing authenticated firmware readers, verifies the V5 curve and preserves
+every existing resource byte except the version header. Extracted words stay
+local. This capability adds no Patch/UI field or automatic audible profile.
+
+Actual combined-root checks pass six optimized and three ASan/UBSan suites,
+including resource versions/bounds, callback state, descriptor/clock ownership
+and the Triangle Engine regression. The static V5-to-V6 upgrade also matches
+the independently retained resource hash and preserves its core bytes. All
+owned test artifacts were removed. No LSan, full SDK/ARM/device, listening or
+whole-patch fidelity qualification is implied by these component checks.

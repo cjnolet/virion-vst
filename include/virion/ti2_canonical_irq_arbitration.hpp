@@ -10,11 +10,12 @@ struct Decision {Status status=Status::unprepared;unsigned vector=0;std::uint64_
 inline constexpr std::optional<unsigned> priority(unsigned vector)noexcept{return vector==0x18||vector==0x3e?std::optional<unsigned>(2):std::nullopt;}
 
 struct ResourceSources {static std::optional<unsigned> priority(unsigned vector)noexcept{return canonical_irq_arbitration::priority(vector);}};
-// Explicit sources from the TI2 DMA0, DAX and X/Y ESAI peripherals. A source's
+// Explicit sources from the TI2 DMA0, DAX, timers, HDI and X/Y ESAI peripherals. A source's
 // admission never establishes that its concrete vector body is implemented.
 struct PeripheralSources {static std::optional<unsigned> priority(unsigned vector)noexcept {
  return vector==0x18||vector==0x28||vector==0x2a||vector==0x2e||vector==0x60||vector==0x62||
         (vector>=0x30&&vector<=0x3e&&!(vector&1u))||
+        (vector>=0x54&&vector<=0x5e&&!(vector&1u))||
         (vector>=0x70&&vector<=0x7e&&!(vector&1u))?std::optional<unsigned>(2):std::nullopt;
 }};
 

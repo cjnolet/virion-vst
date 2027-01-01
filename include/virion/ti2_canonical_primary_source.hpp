@@ -166,4 +166,28 @@ template<class Read,class WriteJournal>Status processWords(const primary_word::V
  if(status!=Status::applied)return status;
  output={result.frames,result.crossings,result.secondCrossings,result.skips,result.silent};return Status::applied;
 }
+
+// The joined native voice observes the final P430 image only. Its preceding
+// control transaction still forwards every write into the source. P430 has
+// no external I/O, so repeated inner-loop phase/history stores can coalesce
+// before appending the final image to the caller's ordered journal.
+template<class Read,class WriteJournal>Status processWordImage(const primary_word::Visit& visit,const WordContext& context,
+        const Read& read,WriteJournal& writes,WordResult& output)noexcept {
+ dsp_lab::runtime::LatestWriteJournal<Word,unsigned,8192> image;
+ const auto forwarded=[&](Area area,unsigned address)->std::optional<Word>{
+  const auto key=canonical_memory::Owner::key(area,address);
+  if(!key)return {};
+  const auto previous=writes.latest(*key);
+  return previous?previous:read(area,address);
+ };
+ WordResult result;
+ const auto status=processWords(visit,context,forwarded,image,result);
+ if(status!=Status::applied)return status;
+ auto pending=writes;
+ for(std::size_t i=0;i<image.size();++i){
+  const auto* store=image.at(i);
+  if(!pending.stage(store->address,store->value))return Status::capacity;
+ }
+ writes=pending;output=result;return Status::applied;
+}
 } // namespace virion::ti2::canonical_primary

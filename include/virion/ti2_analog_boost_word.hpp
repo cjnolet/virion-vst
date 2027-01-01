@@ -22,6 +22,24 @@ inline Word transfer(std::int64_t a)noexcept {return rt::floorShiftClampI64x2<24
 inline bool control(Word w)noexcept{return w>=0&&w<=0x7fffff;}
 struct Controls {Word amount=0,tune=0;};
 struct Coefficients {character::FirstOrderCoefficients filter{};Word cutoff=0;};
+namespace detail {
+using I=std::int64_t;
+inline constexpr I unit=I{1}<<24;
+
+inline std::array<Word,2> driveWords(Word amount,Word tune)noexcept {
+ const auto lower=std::max<Word>(0,tune-0x180000);
+ const auto upper=I(0x580000-lower)*(unit/2);
+ const auto biased=upper+dsp_lab::runtime::detail::floorShiftI64<2>(upper)+0x180000*unit;
+ return {transfer(-2*I(amount)*lower),transfer(2*I(amount)*transfer(biased))};
+}
+
+inline I shapeCoordinate(Word drive)noexcept {return I(0x46d4c)*unit+16*I(drive);}
+inline Word shapeWord(I interpolated)noexcept {return transfer((interpolated+0x400000*unit)/2);}
+
+inline std::array<I,2> feedAccumulators(Word low,Word high,Word negative,Word positive)noexcept {
+ return {8*(I(low)*positive+I(high)*negative),8*(I(low)*positive-I(high)*negative)};
+}
+} // namespace detail
 // P5BA12 -> P594A8 (unflagged callback0) -> P57C8D. Controls
 // are actual receiver Q16 words, including continuous/interpolated values.
 inline std::optional<Coefficients> produce(const Resources& r,Word amount,Word tune,Word rateWord)noexcept {
@@ -34,21 +52,17 @@ inline std::optional<Coefficients> produce(const Resources& r,Word amount,Word t
  const auto first=interpolate(r.filter.curve[index],r.filter.curve[index+1]);
  const auto second=interpolate(r.filter.curve[index+129],r.filter.curve[index+130]);
  const auto feedback=transfer((std::int64_t(first)-second)*unit);
- const auto x=std::max<Word>(0,tune-0x180000);
- const auto b0=-std::int64_t(x-0x580000)*unit;
- const auto b1=b0/2; // original ASR retains fractional accumulator bits
- const auto b2=b1+(b1>=0?b1/4:-((-b1+3)/4))+0x180000*unit;
- const auto y0=transfer(-2*std::int64_t(amount)*x);
- const auto y1=transfer(2*std::int64_t(amount)*transfer(b2));
+ const auto drive=detail::driveWords(amount,tune);
  const auto shape=[&](Word y)->Word {
-  const auto accumulator=std::int64_t(0x46d4c)*unit+16*std::int64_t(y);
+  const auto accumulator=detail::shapeCoordinate(y);
   const auto at=transfer(accumulator)-0x46d4c;
   const auto fraction=Word((std::uint64_t(accumulator)&0xffffffu)>>1);
   const auto value=rt::interpolateSigned24Accumulator(r.shape[unsigned(at+32)],r.shape[unsigned(at+33)],fraction);
-  return transfer((value+std::int64_t(0x400000)*unit)/2);
+  return detail::shapeWord(value);
  };
- const auto positive=shape(y1),negative=shape(y0);
- return Coefficients{{transfer(8*(std::int64_t(second)*positive+std::int64_t(first)*negative)),transfer(8*(std::int64_t(second)*positive-std::int64_t(first)*negative)),feedback},cutoff};
+ const auto positive=shape(drive[1]),negative=shape(drive[0]);
+ const auto feed=detail::feedAccumulators(second,first,negative,positive);
+ return Coefficients{{transfer(feed[0]),transfer(feed[1]),feedback},cutoff};
 }
 // One retained original graph. A coefficient visit is explicit; no native-rate
 // smoothing, nearest-grid lookup, or invented graph reconstruction occurs.

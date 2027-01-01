@@ -41,7 +41,7 @@ template<class Writes=wave_cache::Writes,std::size_t EventCapacity=64>class Sess
  enum class Phase {sumLoad,sumOperand,sum,positiveReturn,countLoad,decrement,negativeReturn,countStore,countPositiveReturn,selectMode,pllBase,testMode,conditionalSubtract,offsetLoad,offsetAdd,pllRead,pllCompare,pllEqualReturn,pllWrite,toConfigure,configRead,configMask,configMode,configEight,configTest,configZero,configPositive,configNop,configRccr,configTccr,clearBase,clearZero,clearBegin,clearWord,toWait,enable,waitHigh,waitLow,writeZero,writeThree,waitA,waitALow,waitAHigh,returnBody,irqVector,irqR7,irqNop,irqStore,irqDisable,irqReturn,finished};
  Registers state_{};Writes writes_{};PeripheralState peripheral_{};Mode mode_{},savedMode_{};Phase phase_=Phase::finished,returnPhase_=Phase::finished;
  dsp_lab::runtime::FixedEventClock<unsigned,EventCapacity> clock_{};std::array<Event,EventCapacity> events_{};std::array<bool,EventCapacity> used_{};
- Status status_=Status::invalidInput;std::optional<std::uint64_t> completeThrough_{};std::uint64_t retired_=0,retiredCycles_=0;unsigned remaining_=0;bool alternate_=false,zero_=false,positive_=false,equal_=false,releasePrevention_=false,fastOrdinaryPending_=false,fastCompletionPending_=false;
+ Status status_=Status::invalidInput;std::optional<std::uint64_t> completeThrough_{};std::uint64_t retired_=0,retiredCycles_=0;unsigned entry_=0,remaining_=0;bool alternate_=false,zero_=false,positive_=false,equal_=false,releasePrevention_=false,fastOrdinaryPending_=false,fastCompletionPending_=false;
  static bool validMode(const Mode&m)noexcept{return !m.arithmetic&&m.mask<=3;}
  static int portIndex(Space s,unsigned a)noexcept{for(unsigned i=0;i<ports.size();++i)if(ports[i].space==s&&ports[i].address==a)return int(i);return -1;}
  template<class Read>Word get(Space s,unsigned a,const Read&read)noexcept{
@@ -117,7 +117,7 @@ public:
   if((entry!=0x5206d&&entry!=0x52089&&entry!=0x52000&&entry!=0x5200a)||!validMode(mode))return Status::invalidInput;
   for(unsigned i=0;i<8;++i)if(r.r[i]>0xffffffu||r.n[i]>0xffffffu||r.m[i]>0xffffffu)return Status::invalidInput;
   if(!wave_cache::word(r.x0)||!wave_cache::word(r.x1)||!wave_cache::word(r.y0)||!wave_cache::word(r.y1)||r.a<-(I(1)<<55)||r.a>=(I(1)<<55)||r.b<-(I(1)<<55)||r.b>=(I(1)<<55))return Status::invalidInput;
-  state_=r;writes_=w;mode_=mode;peripheral_.prepareActual(nullptr,0);clock_.reset(0);used_.fill(false);completeThrough_.reset();retired_=retiredCycles_=0;remaining_=0;fastOrdinaryPending_=fastCompletionPending_=false;releasePrevention_=mode_.processing==Processing::ordinary&&mode_.prevented;alternate_=entry==0x52089;phase_=entry==0x5206d?Phase::sumLoad:entry==0x52089?Phase::selectMode:entry==0x52000?Phase::enable:Phase::waitA;status_=Status::ready;return status_;
+  state_=r;writes_=w;mode_=mode;peripheral_.prepareActual(nullptr,0);clock_.reset(0);used_.fill(false);completeThrough_.reset();retired_=retiredCycles_=0;entry_=entry;remaining_=0;fastOrdinaryPending_=fastCompletionPending_=false;releasePrevention_=mode_.processing==Processing::ordinary&&mode_.prevented;alternate_=entry==0x52089;phase_=entry==0x5206d?Phase::sumLoad:entry==0x52089?Phase::selectMode:entry==0x52000?Phase::enable:Phase::waitA;status_=Status::ready;return status_;
  }
  // Do not certify a boundary before all its publications/admissions are queued.
  bool certifyThrough(std::uint64_t boundary)noexcept{if(status_!=Status::ready&&status_!=Status::blocked&&status_!=Status::yielded)return false;if(completeThrough_&&boundary<*completeThrough_)return false;completeThrough_=boundary;return true;}
@@ -161,6 +161,22 @@ public:
   }
  }
  std::uint64_t retiredCycles()const noexcept{return retiredCycles_;}
+ // The cold caller retains its numerical PC while the serial owner retires
+ // the P52000 routine, including IRQ windows before the physical RTS.
+ std::optional<unsigned> currentColdSyncPC()const noexcept {
+  if(entry_!=0x52000||mode_.processing!=Processing::ordinary)return {};
+  switch(phase_){
+  case Phase::enable:return 0x52000;
+  case Phase::waitHigh:return 0x52001;
+  case Phase::waitLow:return 0x52003;
+  case Phase::writeZero:return 0x52005;
+  case Phase::writeThree:return 0x52007;
+  case Phase::returnBody:return 0x52009;
+  case Phase::finished:return status_==Status::applied?std::optional<unsigned>(0x51ff7):std::nullopt;
+  default:return {};
+  }
+ }
+ unsigned entry()const noexcept{return entry_;}
  Status status()const noexcept{return status_;}std::uint64_t retiredInstructions()const noexcept{return retired_;}const Registers&provisionalRegisters()const noexcept{return state_;}const Writes&provisionalWrites()const noexcept{return writes_;}const PeripheralState&peripheralState()const noexcept{return peripheral_;}const Mode&mode()const noexcept{return mode_;}
 };
 }

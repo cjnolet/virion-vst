@@ -13,6 +13,10 @@ all test: build/ti2-phaser-words-test build/ti2-phaser-tables-test build/ti2-pha
 all test: build/ti-initial-phase-modulation-test
 all test: build/legacy-parameter-upgrade-test
 all test: build/imported-classic-chorus-test
+all test: build/imported-classic-chorus-history-test
+all test: build/imported-expanded-bp-test
+all test: build/imported-expanded-fx-chain-test
+all test: build/imported-room-send-test
 all test: build/ti2-effect-wave-shaper-test
 all test: build/static-equalizer-test build/independent-filter2-test
 all test: build/ti-mix-gain-test
@@ -30,7 +34,11 @@ all test: build/ti2-rectifier-equalizer-order-test build/mono-lfo-clock-test bui
 all test: build/static-classic-fm-test build/ti2-noise-curve-test
 all test: build/ti2-oscillator-volume-modulation-test build/ti2-room-reverb-test build/ti2-saturation-drive-test build/ti2-analog-drive-test
 all test: build/ti2-lfo1-section-word-test build/ti2-lfo1-section-source-test build/ti2-lfo1-section-consumer-test
-all test: build/ti2-lfo-triangle-envelope-test build/ti2-classic-multitap-send-test build/ti2-arp-phaser-frequency-test
+all test: build/ti2-lfo-triangle-envelope-test build/ti2-classic-multitap-send-test build/ti2-arp-phaser-frequency-test build/ti2-classic-bandwidth-test
+all test: build/ti2-lfo-saw-test
+all test: build/ti2-digital-highpass-order-test
+all test: build/ti2-triangle-wavetable-index-test
+all test: build/ti2-triangle-equalizer-frequency-test build/ti2-triangle-fixed-cutoff-test build/ti2-arp-phaser-fractional-test
 # Keep shared-header edits/pin upgrades visible to incremental make builds.
 # Escape spaces in each dependency path, preserving the list separators.
 dsp_lab_empty :=
@@ -51,6 +59,8 @@ TI2_COMPLETION_SOURCES += tests/ti2_canonical_note_queue_test.cpp tests/ti2_cano
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_note_preparation_test.cpp tests/ti2_canonical_note_on_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_load_governor_test.cpp tests/ti2_canonical_control_service_test.cpp tests/ti2_canonical_global_input_test.cpp tests/ti2_canonical_global_programs_test.cpp tests/ti2_canonical_pending_release_test.cpp tests/ti2_canonical_global_input_mixer_test.cpp tests/ti2_canonical_midi_controls_test.cpp tests/ti2_canonical_global_reset_test.cpp tests/ti2_canonical_selected_lfo_timing_test.cpp tests/ti2_canonical_arpeggiator_test.cpp tests/ti2_canonical_global_frame_test.cpp tests/ti2_canonical_program_messages_test.cpp tests/ti2_canonical_key_scale_test.cpp tests/ti2_canonical_note_release_test.cpp tests/ti2_canonical_transport_test.cpp tests/ti2_canonical_midi_echo_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_program_supervisor_test.cpp tests/ti2_canonical_work_voice_graph_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_source_clock_frame_test.cpp tests/ti2_canonical_pre_serial_frame_test.cpp tests/ti2_canonical_post_serial_frame_test.cpp tests/ti2_canonical_post_cache_frame_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_pre_output_frame_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_special_audio_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_work_transition_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_alternate_voice_test.cpp
@@ -70,6 +80,7 @@ TI2_COMPLETION_SOURCES += tests/ti2_canonical_program_builder_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_output_frame_test.cpp tests/ti2_canonical_wait_epoch_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_esai_irq_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_audio_peripherals_test.cpp tests/ti2_canonical_esai_clock_test.cpp tests/ti2_canonical_esai_interface_test.cpp tests/ti2_canonical_esai_interrupt_test.cpp tests/ti2_canonical_esai_full_clock_test.cpp tests/ti2_canonical_esai_irq_dispatch_test.cpp tests/ti2_canonical_dax_test.cpp tests/ti2_canonical_irq_arbitration_test.cpp tests/ti2_canonical_serial_sync_test.cpp tests/ti2_canonical_resource_dma_test.cpp tests/ti2_canonical_resource_dma_interrupt_test.cpp tests/ti2_canonical_resource_execution_test.cpp tests/ti2_canonical_serial_producer_test.cpp tests/ti2_canonical_serial_resource_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_board_prelude_test.cpp tests/ti2_canonical_timers_test.cpp tests/ti2_canonical_hdi_interrupt_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_fixed_filter_nodes_test.cpp tests/ti2_canonical_filter_coefficient_nodes_test.cpp tests/ti2_canonical_fixed_character_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_graph_nodes_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_postmix_test.cpp
@@ -147,6 +158,12 @@ build/ti2-saturation-drive-test: tests/ti2_saturation_drive_test.cpp tests/alloc
 build/ti2-analog-drive-test: tests/ti2_analog_drive_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -DVIRION_PRESET_FEATURE_AUDIT -DVIRION_EFFECTS_TEST_COUNTERS $< tests/allocation_probe.cpp -o $@
 
+build/ti2-lfo-saw-test: tests/ti2_lfo_saw_test.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+
+build/ti2-digital-highpass-order-test: tests/ti2_digital_highpass_order_test.cpp tests/ti2_distortion_legacy_common_fixture.hpp tests/ti2_distortion_common_fixture.hpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
 build/ti2-lfo1-section-word-test: tests/ti2_lfo1_section_word_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
@@ -156,18 +173,37 @@ build/ti2-lfo1-section-source-test: tests/ti2_lfo1_section_source_test.cpp tests
 build/ti2-lfo1-section-consumer-test: tests/ti2_lfo1_section_consumer_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
+build/ti2-triangle-wavetable-index-test: tests/ti2_triangle_wavetable_index_test.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+
+build/ti2-triangle-equalizer-frequency-test: tests/ti2_triangle_equalizer_frequency_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/ti2-triangle-fixed-cutoff-test: tests/ti2_triangle_fixed_cutoff_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/ti2-arp-phaser-fractional-test: tests/ti2_arp_phaser_fractional_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
 build/ti2-lfo-triangle-envelope-test: tests/ti2_lfo_triangle_envelope_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 .PHONY: test-lfo-triangle-envelope
-test-lfo-triangle-envelope: build/ti2-lfo-triangle-envelope-test
+test-lfo-triangle-envelope: build/ti2-lfo-triangle-envelope-test build/ti2-triangle-wavetable-index-test build/ti2-triangle-equalizer-frequency-test build/ti2-triangle-fixed-cutoff-test build/ti2-arp-phaser-fractional-test
 	./build/ti2-lfo-triangle-envelope-test
+	./build/ti2-triangle-wavetable-index-test
+	./build/ti2-triangle-equalizer-frequency-test
+	./build/ti2-triangle-fixed-cutoff-test
+	./build/ti2-arp-phaser-fractional-test
 
 build/legacy-ring-import-test: tests/legacy_ring_import_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/ti2-arp-phaser-frequency-test: tests/ti2_arp_phaser_frequency_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) tests/ti2_arp_phaser_frequency_test.cpp tests/allocation_probe.cpp -o $@
+
+build/ti2-classic-bandwidth-test: tests/ti2_classic_bandwidth_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/ti2-classic-multitap-send-test: tests/ti2_classic_multitap_send_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
@@ -357,8 +393,15 @@ test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2
 	./build/ti2-lfo1-section-source-test
 	./build/ti2-lfo1-section-consumer-test
 	./build/ti2-lfo-triangle-envelope-test
+	./build/ti2-lfo-saw-test
+	./build/ti2-triangle-wavetable-index-test
+	./build/ti2-triangle-equalizer-frequency-test
+	./build/ti2-triangle-fixed-cutoff-test
+	./build/ti2-arp-phaser-fractional-test
+	./build/ti2-digital-highpass-order-test
 	./build/ti2-classic-multitap-send-test
 	./build/ti2-arp-phaser-frequency-test
+	./build/ti2-classic-bandwidth-test
 	./build/patch-update-test
 	./build/legacy-unison-import-test
 	./build/serial-filter-balance-test
@@ -372,6 +415,10 @@ test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2
 	./build/static-classic-chorus-dispatch-test
 	./build/static-phaser-admission-test
 	./build/imported-classic-chorus-test
+	./build/imported-expanded-bp-test
+	./build/imported-expanded-fx-chain-test
+	./build/imported-classic-chorus-history-test
+	./build/imported-room-send-test
 	./build/effect-bypass-test
 	./build/ti2-effect-wave-shaper-test
 	./build/rhythm-delay-stability-test
@@ -462,6 +509,18 @@ build/effects-test: tests/effects_test.cpp tests/allocation_probe.cpp tests/allo
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/imported-classic-chorus-test: tests/imported_classic_chorus_test.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+
+build/imported-expanded-bp-test: tests/imported_expanded_bp_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/imported-expanded-fx-chain-test: tests/imported_expanded_fx_chain_test.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+
+build/imported-classic-chorus-history-test: tests/imported_classic_chorus_history_test.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+
+build/imported-room-send-test: tests/imported_room_send_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
 build/ti2-effect-wave-shaper-test: tests/ti2_effect_wave_shaper_test.cpp $(HEADERS) | build

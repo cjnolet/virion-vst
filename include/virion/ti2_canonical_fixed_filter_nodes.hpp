@@ -6,7 +6,7 @@ using Word=wave_cache::Word;using Space=wave_cache::Space;using Journal=program_
 enum class Entry:unsigned {firstOrder=0x59525,firstOrderAdd=0x59587,biquad=0x596a1,scaledBiquad=0x59725};
 enum class Status {applied,invalidInput,missingWord,invalidAddress,capacity,unsupportedAddressing,unsupportedOverlap};
 struct Context {unsigned r3=0;std::array<unsigned,4> modifiers{};};
-struct Result {unsigned r3=0,nextEntry=0,frames=0,source=0,destination=0;};
+struct Result {unsigned r3=0,nextEntry=0,frames=0,source=0,destination=0;std::array<Word,2> firstOrderTerminal{};};
 namespace detail {
 inline Status convert(canonical_clock::Status s)noexcept{using S=canonical_clock::Status;return s==S::applied?Status::applied:s==S::missingWord?Status::missingWord:s==S::invalidAddress?Status::invalidAddress:s==S::capacity?Status::capacity:Status::invalidInput;}
 inline bool overlap(unsigned a,unsigned n,unsigned b,unsigned m)noexcept{return a<b+m&&b<a+n;}
@@ -48,6 +48,6 @@ template<class Read,class Writes=Journal>Status process(Entry entry,const Contex
  if(io.status!=canonical_clock::Status::applied)return detail::convert(io.status);
  if(!applied)return Status::invalidInput;
  auto pending=writes;for(unsigned i=0;i<image.size();++i){const auto&e=*image.at(i);if(!pending.stage(e.address,e.value))return Status::capacity;}
- writes=pending;result={node.recordEnd,node.continuation,frames,source,destination};return Status::applied;
+ writes=pending;result={node.recordEnd,node.continuation,frames,source,destination,node.firstOrderTerminal};return Status::applied;
 }
 }

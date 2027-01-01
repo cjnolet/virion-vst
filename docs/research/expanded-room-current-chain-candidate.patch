@@ -1,0 +1,73 @@
+--- baseline/virion/effects.hpp
++++ candidate/virion/effects.hpp
+@@ -512,7 +512,8 @@
+                 },
+                 [this,&classicControls](Stereo signal)->std::optional<Stereo>{
+                     return processExpandedClassicChorusStage(signal,classicControls);
+-                },originalInserts&&recoveredClassicChorus_);
++                },originalInserts&&recoveredClassicChorus_,
++                [this](Stereo signal)->std::optional<Stereo>{return processExpandedRoom(signal);});
+         }
+ 
+         std::array<double, controlCount> c{};
+@@ -790,6 +791,29 @@
+             !neutralReducerControls(fx.distortionType,fx.drive));
+         return signal;
+     }
++    // Private candidate: same ordinary Room domain at the existing expanded
++    // reverb slot. The ordinary path above is intentionally left unchanged.
++    std::optional<Stereo> processExpandedRoom(Stereo input) {
++        const auto& s=extended_.settings();
++        const bool originalRoom=importedTI_ && !researchModels_ && rate_==48000. &&
++            legacySendCurve_ && room_.available() && s.reverbMode==1 &&
++            matrixOffsets_[72]==0. && matrixOffsets_[108]==0. && matrixOffsets_[109]==0. &&
++            matrixOffsets_[110]==0. && matrixOffsets_[111]==0. && matrixOffsets_[112]==0.;
++        if(!originalRoom) {room_.deactivate();return std::nullopt;}
++        const auto raw=[](double v){return unsigned(std::clamp(std::llround(v),0LL,127LL));};
++        const auto time=room_.target(s.reverbType,raw(s.reverbPredelayMs*(127./500.)),
++            s.reverbSync,s.reverbBeats,tempo_);
++        if(!time) {room_.deactivate();return std::nullopt;}
++        // Call before portable mix-zero admission: an already-running Room
++        // retains its original tail while zero Mix stops only the new send.
++        if(!admit(EffectModule::reverb,s.reverbEnabled&&s.reverbMode&&(s.reverbMix>0 || room_.running())))
++            return input;
++        recordWetWork(EffectModule::reverb);
++        room_.configure(s.reverbType,raw(s.reverbSize*127.),raw(s.reverbDamping*(127./.95)),
++            raw(s.reverbColor*64.+64.),*time);
++        const auto output=room_.process({input.left,input.right},extended_.tiReverbSendWeights(s.reverbMix));
++        return Stereo{output[0],output[1]};
++    }
+     void configureAnalogBoost() noexcept {
+         nativeAnalogBoost_.setBase(baseSettings_,researchModels_);
+         analogBoost_.configure(!baseSettings_.ti2CharacterRawValid&&importedTI_&&!researchModels_&&
+--- baseline/virion/extended_effects.hpp
++++ candidate/virion/extended_effects.hpp
+@@ -400,6 +400,14 @@
+     Stereo process(Stereo input,InsertStage inserts,PostInsertStage postInsert,PhaserStage phaserStage,
+                    bool imported,bool importedSend,CharacterStage characterStage,PostChorusStage postChorusStage,
+                    ChorusStage chorusStage,bool phaserBeforeChorus=false){
++        return process(input,inserts,postInsert,phaserStage,imported,importedSend,characterStage,
++                       postChorusStage,chorusStage,phaserBeforeChorus,
++                       [](Stereo)->std::optional<Stereo>{return std::nullopt;});
++    }
++    template<class InsertStage,class PostInsertStage,class PhaserStage,class CharacterStage,class PostChorusStage,class ChorusStage,class ReverbStage>
++    Stereo process(Stereo input,InsertStage inserts,PostInsertStage postInsert,PhaserStage phaserStage,
++                   bool imported,bool importedSend,CharacterStage characterStage,PostChorusStage postChorusStage,
++                   ChorusStage chorusStage,bool phaserBeforeChorus,ReverbStage reverbStage){
+         // Native and portable inserts share the expanded time effects.
+         delayStateDirty_=true;
+         const auto& s=settings_;std::array<double,2> x{{input.left,input.right}};
+@@ -440,7 +448,12 @@
+         const bool classicSendFamily=s.delayType==0&&s.delayMode>=1&&s.delayMode<=22;
+         const bool classicDelaySend=sendCurve_||(importedSend&&classicSendFamily);
+         x=delay(x,delay_,classicDelaySend,delayTime_,s.delayFeedback,s.delayMix,imported&&classicDelay,imported);
+-        x=reverb(x,importedSend);
++        if(const auto room=reverbStage({x[0],x[1]})) {
++            // Replace only the reverb wet owner; do not revive its portable
++            // history after a later native-to-portable transition.
++            if(active(EffectModule::reverb))resetModule(EffectModule::reverb);
++            x={room->left,room->right};
++        } else x=reverb(x,importedSend);
+         // Placement-only candidate: MAIN's common Character ports follow the
+         // Classic Reverb caller. Keep the existing Cabinet transfer/history;
+         // its original word clock and bus bridge remain separate questions.

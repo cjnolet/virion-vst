@@ -11,6 +11,28 @@ from dsp_lab.provenance import sha256, write_json
 from dsp_lab.workspace import audio_workspace
 
 
+def write_source_matrix_resources(memory, workspace):
+    from extract_primary_control_receivers import recover as primary_resource
+    from extract_lfo_control import recover as lfo_resource
+    from extract_part_control import recover as envelope_resource
+    from extract_noise_color import recover as noise_resource
+    from extract_matrix_word_resources import resource as matrix_resource
+    primary, metadata = primary_resource(memory)
+    lfo, lfo_metadata = lfo_resource(memory)
+    envelope, _, envelope_metadata = envelope_resource(memory)
+    if metadata != lfo_metadata or metadata != envelope_metadata:
+        raise RuntimeError('Resource receiver metadata disagree')
+    resources = []
+    for name, data in (('primary', primary), ('metadata', metadata),
+                       ('lfo', lfo), ('envelope', envelope),
+                       ('noise', noise_resource(memory)[0]),
+                       ('matrix', matrix_resource(memory))):
+        path = workspace / name
+        path.write_bytes(data)
+        resources.append(path)
+    return resources
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('firmware', 'original-source', 'original-build', 'output'):
@@ -70,23 +92,7 @@ def main():
             report['seed_sha256'] = sha256(seed)
             resources = []
             if matrix_mode:
-                from extract_primary_control_receivers import recover as primary_resource
-                from extract_lfo_control import recover as lfo_resource
-                from extract_part_control import recover as envelope_resource
-                from extract_noise_color import recover as noise_resource
-                from extract_matrix_word_resources import resource as matrix_resource
-                primary, metadata = primary_resource(memory)
-                lfo, lfo_metadata = lfo_resource(memory)
-                envelope, _, envelope_metadata = envelope_resource(memory)
-                if metadata != lfo_metadata or metadata != envelope_metadata:
-                    raise RuntimeError('Resource receiver metadata disagree')
-                for name, data in (('primary', primary), ('metadata', metadata),
-                                   ('lfo', lfo), ('envelope', envelope),
-                                   ('noise', noise_resource(memory)[0]),
-                                   ('matrix', matrix_resource(memory))):
-                    path = scratch / name
-                    path.write_bytes(data)
-                    resources.append(path)
+                resources = write_source_matrix_resources(memory, scratch)
                 report['resource_sha256'] = {p.name: sha256(p) for p in resources}
             cpu = args.original_source / 'source/cpu/dsp56300/source'
             libs = args.original_build / 'dsp'

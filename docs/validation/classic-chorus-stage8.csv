@@ -1,0 +1,1001 @@
+occurrence,preset,arm,scope,native_distortion_type,region,region_begin_frame,region_end_frame,stage,observation_units,observations,abs_max_native_API_double,peak_frame,above_one_observations_not_faults,first_above_one_frame,q23_endpoint_reference_hits_not_overrange,first_q23_endpoint_reference_frame,fingerprint64_diagnostic_not_equality_proof
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,voice_pre_amp,synthesis_voice_call,396099,1.3236722946166992,74526,2997,65801,2997,65801,d17ae3828624043f
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,voice_post_amp,synthesis_voice_call,396099,1.144999743189942,74526,724,65802,724,65802,c822a0ea1e99b87f
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,sum_pre_static_gain,stereo_pair_call,262144,2.9797085083205275,65811,66709,65541,66709,65541,42e7bde1ccb8a745
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,fx_ingress,stereo_pair_call,262144,0.4053451061024641,65811,0,,0,,413e53e917e0dacf
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,HP_ingress,scalar_channel_call_b0,524288,1,65710,0,,9976,65710,d1c7289836322325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,HP_bounded,scalar_channel_call_b0,524288,1,65710,0,,9976,65710,d1c7289836322325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,HP_egress,scalar_channel_call_b0,524288,1,69437,0,,185,69437,69058e1336322325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,EQ_ingress,stereo_pair_call,262144,0.5422413715867475,65810,0,,0,,d207bd283e4cfd43
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,EQ_egress,stereo_pair_call,262144,1,65710,0,,9886,65710,f37b6671b9662325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,distortion_ingress,stereo_pair_call,262144,0.4053451061024641,65811,0,,0,,413e53e917e0dacf
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,distortion_egress,stereo_pair_call,262144,0.5422413715867475,65810,0,,0,,d207bd283e4cfd43
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,inserts_ingress,stereo_pair_call,262144,0.4053451061024641,65811,0,,0,,413e53e917e0dacf
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,inserts_egress,stereo_pair_call,262144,1,69437,0,,185,69437,822cfc1eb9662325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,AB_ingress,stereo_pair_call,262144,1,65832,0,,1563,65832,73e838ae79662325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,AB_egress,stereo_pair_call,262144,1,65832,0,,1563,65832,73e838ae79662325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,fx_egress,stereo_pair_call,262144,1,65832,0,,1563,65832,73e838ae79662325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,post_fx_pre_output_clamp,stereo_pair_call,262144,1,65832,0,,1563,65832,73e838ae79662325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,room_ingress_API,stereo_pair_call,262144,1,65832,0,,1563,65832,73e838ae79662325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,room_egress_API,stereo_pair_call,262144,1,65832,0,,1563,65832,73e838ae79662325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,chorus_ingress,stereo_pair_call,262144,1,69437,0,,185,69437,822cfc1eb9662325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,chorus_egress,stereo_pair_call,262144,1.2362896463821054,183524,1538,65837,1538,65837,af94f9065ae438cc
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,phaser_ingress,stereo_pair_call,262144,1.2362896463821054,183524,1538,65837,1538,65837,af94f9065ae438cc
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,phaser_egress,stereo_pair_call,262144,1,65832,0,,1563,65832,73e838ae79662325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,delay_ingress,stereo_pair_call,262144,1,65832,0,,1563,65832,73e838ae79662325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,delay_egress,stereo_pair_call,262144,1,65832,0,,1563,65832,73e838ae79662325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,voice_pre_amp,synthesis_voice_call,0,0,0,0,,0,,cbf29ce484222325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,voice_post_amp,synthesis_voice_call,0,0,0,0,,0,,cbf29ce484222325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,sum_pre_static_gain,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,fx_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,HP_ingress,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,HP_bounded,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,HP_egress,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,EQ_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,EQ_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,distortion_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,distortion_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,inserts_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,inserts_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,AB_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,AB_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,fx_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,post_fx_pre_output_clamp,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,room_ingress_API,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,room_egress_API,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,chorus_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,chorus_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,phaser_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,phaser_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,delay_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,delay_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,voice_pre_amp,synthesis_voice_call,12288,1.2750158309936523,69440,1497,65801,1497,65801,d58a775a65e5d325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,voice_post_amp,synthesis_voice_call,12288,1.1029110490475205,69440,444,65802,444,65802,605577f8b4cd6b65
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,sum_pre_static_gain,stereo_pair_call,4096,2.9797085083205275,65811,1590,65541,1590,65541,ef6911adb2481045
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,fx_ingress,stereo_pair_call,4096,0.4053451061024641,65811,0,,0,,57702d40b71ab09d
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,HP_ingress,scalar_channel_call_b0,8192,1,65710,0,,236,65710,25f37ad1b7e76325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,HP_bounded,scalar_channel_call_b0,8192,1,65710,0,,236,65710,25f37ad1b7e76325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,HP_egress,scalar_channel_call_b0,8192,1,69437,0,,4,69437,7c26e2e077e76325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,EQ_ingress,stereo_pair_call,4096,0.5422413715867475,65810,0,,0,,af7d9a32a7e4276d
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,EQ_egress,stereo_pair_call,4096,1,65710,0,,146,65710,46ae0c64f5f2f325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,distortion_ingress,stereo_pair_call,4096,0.4053451061024641,65811,0,,0,,57702d40b71ab09d
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,distortion_egress,stereo_pair_call,4096,0.5422413715867475,65810,0,,0,,af7d9a32a7e4276d
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,inserts_ingress,stereo_pair_call,4096,0.4053451061024641,65811,0,,0,,57702d40b71ab09d
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,inserts_egress,stereo_pair_call,4096,1,69437,0,,4,69437,099df252b5f2f325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,AB_ingress,stereo_pair_call,4096,1,65832,0,,109,65832,c209766475f2f325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,AB_egress,stereo_pair_call,4096,1,65832,0,,109,65832,c209766475f2f325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,fx_egress,stereo_pair_call,4096,1,65832,0,,109,65832,c209766475f2f325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,post_fx_pre_output_clamp,stereo_pair_call,4096,1,65832,0,,109,65832,c209766475f2f325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,room_ingress_API,stereo_pair_call,4096,1,65832,0,,109,65832,c209766475f2f325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,room_egress_API,stereo_pair_call,4096,1,65832,0,,109,65832,c209766475f2f325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,chorus_ingress,stereo_pair_call,4096,1,69437,0,,4,69437,099df252b5f2f325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,chorus_egress,stereo_pair_call,4096,1.2188600752317624,65883,53,65837,53,65837,6806925b0912b91a
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,phaser_ingress,stereo_pair_call,4096,1.2188600752317624,65883,53,65837,53,65837,6806925b0912b91a
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,phaser_egress,stereo_pair_call,4096,1,65832,0,,109,65832,c209766475f2f325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,delay_ingress,stereo_pair_call,4096,1,65832,0,,109,65832,c209766475f2f325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,delay_egress,stereo_pair_call,4096,1,65832,0,,109,65832,c209766475f2f325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,voice_pre_amp,synthesis_voice_call,294912,0.9904203414916992,143925,0,,0,,067e6bdc6324a325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,voice_post_amp,synthesis_voice_call,294912,0.8567309607295783,143925,0,,0,,294f298184372b25
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,sum_pre_static_gain,stereo_pair_call,98304,2.5005073028023617,152711,55343,98412,55343,98412,0844ea8bb5d5d025
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,fx_ingress,stereo_pair_call,98304,0.34015689626489465,152711,0,,0,,0ab1bad0cc4bab78
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,HP_ingress,scalar_channel_call_b0,196608,1,98764,0,,9475,98764,b145248ebb732325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,HP_bounded,scalar_channel_call_b0,196608,1,98764,0,,9475,98764,b145248ebb732325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,HP_egress,scalar_channel_call_b0,196608,1,98763,0,,176,98763,98a2feb73b732325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,EQ_ingress,stereo_pair_call,98304,0.40908654107828485,164711,0,,0,,4424dbab9fc09f97
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,EQ_egress,stereo_pair_call,98304,1,98764,0,,9475,98764,835950ab2aa6a325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,distortion_ingress,stereo_pair_call,98304,0.34015689626489465,152711,0,,0,,0ab1bad0cc4bab78
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,distortion_egress,stereo_pair_call,98304,0.40908654107828485,164711,0,,0,,4424dbab9fc09f97
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,inserts_ingress,stereo_pair_call,98304,0.34015689626489465,152711,0,,0,,0ab1bad0cc4bab78
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,inserts_egress,stereo_pair_call,98304,1,98763,0,,176,98763,afee6d0b2aa6a325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,AB_ingress,stereo_pair_call,98304,1,161189,0,,1454,161189,fe5207a2aaa6a325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,AB_egress,stereo_pair_call,98304,1,161189,0,,1454,161189,fe5207a2aaa6a325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,fx_egress,stereo_pair_call,98304,1,161189,0,,1454,161189,fe5207a2aaa6a325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,post_fx_pre_output_clamp,stereo_pair_call,98304,1,161189,0,,1454,161189,fe5207a2aaa6a325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,room_ingress_API,stereo_pair_call,98304,1,161189,0,,1454,161189,fe5207a2aaa6a325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,room_egress_API,stereo_pair_call,98304,1,161189,0,,1454,161189,fe5207a2aaa6a325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,chorus_ingress,stereo_pair_call,98304,1,98763,0,,176,98763,afee6d0b2aa6a325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,chorus_egress,stereo_pair_call,98304,1.2362896463821054,183524,1485,164748,1485,164748,c779bcfbb48797c1
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,phaser_ingress,stereo_pair_call,98304,1.2362896463821054,183524,1485,164748,1485,164748,c779bcfbb48797c1
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,phaser_egress,stereo_pair_call,98304,1,161189,0,,1454,161189,fe5207a2aaa6a325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,delay_ingress,stereo_pair_call,98304,1,161189,0,,1454,161189,fe5207a2aaa6a325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,delay_egress,stereo_pair_call,98304,1,161189,0,,1454,161189,fe5207a2aaa6a325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,voice_pre_amp,synthesis_voice_call,2883,0.9721784591674805,196716,0,,0,,12d184186122043f
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,voice_post_amp,synthesis_voice_call,2883,0.7783878076586461,196608,0,,0,,e713c3e335ac113f
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,sum_pre_static_gain,stereo_pair_call,65536,2.1287482964457354,196608,18,196608,18,196608,80d42cc60de68d25
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,fx_ingress,stereo_pair_call,65536,0.2895846025471081,196608,0,,0,,8ec59fa302d4933f
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,HP_ingress,scalar_channel_call_b0,131072,1,196608,0,,1,196608,7c57abd080642325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,HP_bounded,scalar_channel_call_b0,131072,1,196608,0,,1,196608,7c57abd080642325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,HP_egress,scalar_channel_call_b0,131072,0.8938119411468506,196608,0,,0,,49f3dfd340642325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,EQ_ingress,stereo_pair_call,65536,0.31143682780139004,196608,0,,0,,1d33b328c3310545
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,EQ_egress,stereo_pair_call,65536,1,196608,0,,1,196608,870bc01df6192325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,distortion_ingress,stereo_pair_call,65536,0.2895846025471081,196608,0,,0,,8ec59fa302d4933f
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,distortion_egress,stereo_pair_call,65536,0.31143682780139004,196608,0,,0,,1d33b328c3310545
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,inserts_ingress,stereo_pair_call,65536,0.2895846025471081,196608,0,,0,,8ec59fa302d4933f
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,inserts_egress,stereo_pair_call,65536,0.8938119411468506,196608,0,,0,,33f2d3c736192325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,AB_ingress,stereo_pair_call,65536,0.5391514301300049,196675,0,,0,,2cd5387c36192325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,AB_egress,stereo_pair_call,65536,0.5391514301300049,196675,0,,0,,2cd5387c36192325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,fx_egress,stereo_pair_call,65536,0.5391514301300049,196675,0,,0,,2cd5387c36192325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,post_fx_pre_output_clamp,stereo_pair_call,65536,0.5391514301300049,196675,0,,0,,2cd5387c36192325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,room_ingress_API,stereo_pair_call,65536,0.5391514301300049,196675,0,,0,,2cd5387c36192325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,room_egress_API,stereo_pair_call,65536,0.5391514301300049,196675,0,,0,,2cd5387c36192325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,chorus_ingress,stereo_pair_call,65536,0.8938119411468506,196608,0,,0,,33f2d3c736192325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,chorus_egress,stereo_pair_call,65536,0.5363115903939131,196620,0,,0,,f83a08cf792c6d79
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,phaser_ingress,stereo_pair_call,65536,0.5363115903939131,196620,0,,0,,f83a08cf792c6d79
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,phaser_egress,stereo_pair_call,65536,0.5391514301300049,196675,0,,0,,2cd5387c36192325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,delay_ingress,stereo_pair_call,65536,0.5391514301300049,196675,0,,0,,2cd5387c36192325
+56,PressureKS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,delay_egress,stereo_pair_call,65536,0.5391514301300049,196675,0,,0,,2cd5387c36192325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,voice_pre_amp,synthesis_voice_call,396099,1.3236722946166992,74526,2997,65801,2997,65801,d17ae3828624043f
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,voice_post_amp,synthesis_voice_call,396099,1.144999743189942,74526,724,65802,724,65802,c822a0ea1e99b87f
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,sum_pre_static_gain,stereo_pair_call,262144,2.9797085083205275,65811,66709,65541,66709,65541,42e7bde1ccb8a745
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,fx_ingress,stereo_pair_call,262144,0.4053451061024641,65811,0,,0,,413e53e917e0dacf
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,HP_ingress,scalar_channel_call_b0,524288,1,65710,0,,9976,65710,d1c7289836322325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,HP_bounded,scalar_channel_call_b0,524288,1,65710,0,,9976,65710,d1c7289836322325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,HP_egress,scalar_channel_call_b0,524288,1,69437,0,,185,69437,69058e1336322325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,EQ_ingress,stereo_pair_call,262144,0.5422413715867475,65810,0,,0,,d207bd283e4cfd43
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,EQ_egress,stereo_pair_call,262144,1,65710,0,,9886,65710,f37b6671b9662325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,distortion_ingress,stereo_pair_call,262144,0.4053451061024641,65811,0,,0,,413e53e917e0dacf
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,distortion_egress,stereo_pair_call,262144,0.5422413715867475,65810,0,,0,,d207bd283e4cfd43
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,inserts_ingress,stereo_pair_call,262144,0.4053451061024641,65811,0,,0,,413e53e917e0dacf
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,inserts_egress,stereo_pair_call,262144,1,69437,0,,185,69437,822cfc1eb9662325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,AB_ingress,stereo_pair_call,262144,1,65832,0,,1680,65832,e63fb3e8b9662325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,AB_egress,stereo_pair_call,262144,1,65832,0,,1680,65832,e63fb3e8b9662325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,fx_egress,stereo_pair_call,262144,1,65832,0,,1680,65832,e63fb3e8b9662325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,post_fx_pre_output_clamp,stereo_pair_call,262144,1,65832,0,,1680,65832,e63fb3e8b9662325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,room_ingress_API,stereo_pair_call,262144,1,65832,0,,1680,65832,e63fb3e8b9662325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,room_egress_API,stereo_pair_call,262144,1,65832,0,,1680,65832,e63fb3e8b9662325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,chorus_ingress,stereo_pair_call,262144,1,69437,0,,185,69437,822cfc1eb9662325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,chorus_egress,stereo_pair_call,262144,1.2789580958913915,190165,1680,65870,1680,65870,7503654f907dc37b
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,phaser_ingress,stereo_pair_call,262144,1.2789580958913915,190165,1680,65870,1680,65870,7503654f907dc37b
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,phaser_egress,stereo_pair_call,262144,1,65832,0,,1680,65832,e63fb3e8b9662325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,delay_ingress,stereo_pair_call,262144,1,65832,0,,1680,65832,e63fb3e8b9662325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,delay_egress,stereo_pair_call,262144,1,65832,0,,1680,65832,e63fb3e8b9662325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,voice_pre_amp,synthesis_voice_call,0,0,0,0,,0,,cbf29ce484222325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,voice_post_amp,synthesis_voice_call,0,0,0,0,,0,,cbf29ce484222325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,sum_pre_static_gain,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,fx_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,HP_ingress,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,HP_bounded,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,HP_egress,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,EQ_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,EQ_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,distortion_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,distortion_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,inserts_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,inserts_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,AB_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,AB_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,fx_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,post_fx_pre_output_clamp,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,room_ingress_API,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,room_egress_API,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,chorus_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,chorus_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,phaser_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,phaser_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,delay_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,delay_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,voice_pre_amp,synthesis_voice_call,12288,1.2750158309936523,69440,1497,65801,1497,65801,d58a775a65e5d325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,voice_post_amp,synthesis_voice_call,12288,1.1029110490475205,69440,444,65802,444,65802,605577f8b4cd6b65
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,sum_pre_static_gain,stereo_pair_call,4096,2.9797085083205275,65811,1590,65541,1590,65541,ef6911adb2481045
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,fx_ingress,stereo_pair_call,4096,0.4053451061024641,65811,0,,0,,57702d40b71ab09d
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,HP_ingress,scalar_channel_call_b0,8192,1,65710,0,,236,65710,25f37ad1b7e76325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,HP_bounded,scalar_channel_call_b0,8192,1,65710,0,,236,65710,25f37ad1b7e76325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,HP_egress,scalar_channel_call_b0,8192,1,69437,0,,4,69437,7c26e2e077e76325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,EQ_ingress,stereo_pair_call,4096,0.5422413715867475,65810,0,,0,,af7d9a32a7e4276d
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,EQ_egress,stereo_pair_call,4096,1,65710,0,,146,65710,46ae0c64f5f2f325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,distortion_ingress,stereo_pair_call,4096,0.4053451061024641,65811,0,,0,,57702d40b71ab09d
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,distortion_egress,stereo_pair_call,4096,0.5422413715867475,65810,0,,0,,af7d9a32a7e4276d
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,inserts_ingress,stereo_pair_call,4096,0.4053451061024641,65811,0,,0,,57702d40b71ab09d
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,inserts_egress,stereo_pair_call,4096,1,69437,0,,4,69437,099df252b5f2f325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,AB_ingress,stereo_pair_call,4096,1,65832,0,,116,65832,96436459b5f2f325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,AB_egress,stereo_pair_call,4096,1,65832,0,,116,65832,96436459b5f2f325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,fx_egress,stereo_pair_call,4096,1,65832,0,,116,65832,96436459b5f2f325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,post_fx_pre_output_clamp,stereo_pair_call,4096,1,65832,0,,116,65832,96436459b5f2f325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,room_ingress_API,stereo_pair_call,4096,1,65832,0,,116,65832,96436459b5f2f325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,room_egress_API,stereo_pair_call,4096,1,65832,0,,116,65832,96436459b5f2f325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,chorus_ingress,stereo_pair_call,4096,1,69437,0,,4,69437,099df252b5f2f325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,chorus_egress,stereo_pair_call,4096,1.046753385123599,66555,11,65870,11,65870,dafed699fa95b14e
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,phaser_ingress,stereo_pair_call,4096,1.046753385123599,66555,11,65870,11,65870,dafed699fa95b14e
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,phaser_egress,stereo_pair_call,4096,1,65832,0,,116,65832,96436459b5f2f325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,delay_ingress,stereo_pair_call,4096,1,65832,0,,116,65832,96436459b5f2f325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,delay_egress,stereo_pair_call,4096,1,65832,0,,116,65832,96436459b5f2f325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,voice_pre_amp,synthesis_voice_call,294912,0.9904203414916992,143925,0,,0,,067e6bdc6324a325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,voice_post_amp,synthesis_voice_call,294912,0.8567309607295783,143925,0,,0,,294f298184372b25
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,sum_pre_static_gain,stereo_pair_call,98304,2.5005073028023617,152711,55343,98412,55343,98412,0844ea8bb5d5d025
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,fx_ingress,stereo_pair_call,98304,0.34015689626489465,152711,0,,0,,0ab1bad0cc4bab78
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,HP_ingress,scalar_channel_call_b0,196608,1,98764,0,,9475,98764,b145248ebb732325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,HP_bounded,scalar_channel_call_b0,196608,1,98764,0,,9475,98764,b145248ebb732325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,HP_egress,scalar_channel_call_b0,196608,1,98763,0,,176,98763,98a2feb73b732325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,EQ_ingress,stereo_pair_call,98304,0.40908654107828485,164711,0,,0,,4424dbab9fc09f97
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,EQ_egress,stereo_pair_call,98304,1,98764,0,,9475,98764,835950ab2aa6a325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,distortion_ingress,stereo_pair_call,98304,0.34015689626489465,152711,0,,0,,0ab1bad0cc4bab78
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,distortion_egress,stereo_pair_call,98304,0.40908654107828485,164711,0,,0,,4424dbab9fc09f97
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,inserts_ingress,stereo_pair_call,98304,0.34015689626489465,152711,0,,0,,0ab1bad0cc4bab78
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,inserts_egress,stereo_pair_call,98304,1,98763,0,,176,98763,afee6d0b2aa6a325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,AB_ingress,stereo_pair_call,98304,1,156023,0,,1564,156023,d1710381eaa6a325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,AB_egress,stereo_pair_call,98304,1,156023,0,,1564,156023,d1710381eaa6a325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,fx_egress,stereo_pair_call,98304,1,156023,0,,1564,156023,d1710381eaa6a325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,post_fx_pre_output_clamp,stereo_pair_call,98304,1,156023,0,,1564,156023,d1710381eaa6a325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,room_ingress_API,stereo_pair_call,98304,1,156023,0,,1564,156023,d1710381eaa6a325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,room_egress_API,stereo_pair_call,98304,1,156023,0,,1564,156023,d1710381eaa6a325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,chorus_ingress,stereo_pair_call,98304,1,98763,0,,176,98763,afee6d0b2aa6a325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,chorus_egress,stereo_pair_call,98304,1.2789580958913915,190165,1669,164747,1669,164747,c60caafacff26c14
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,phaser_ingress,stereo_pair_call,98304,1.2789580958913915,190165,1669,164747,1669,164747,c60caafacff26c14
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,phaser_egress,stereo_pair_call,98304,1,156023,0,,1564,156023,d1710381eaa6a325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,delay_ingress,stereo_pair_call,98304,1,156023,0,,1564,156023,d1710381eaa6a325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,delay_egress,stereo_pair_call,98304,1,156023,0,,1564,156023,d1710381eaa6a325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,voice_pre_amp,synthesis_voice_call,2883,0.9721784591674805,196716,0,,0,,12d184186122043f
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,voice_post_amp,synthesis_voice_call,2883,0.7783878076586461,196608,0,,0,,e713c3e335ac113f
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,sum_pre_static_gain,stereo_pair_call,65536,2.1287482964457354,196608,18,196608,18,196608,80d42cc60de68d25
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,fx_ingress,stereo_pair_call,65536,0.2895846025471081,196608,0,,0,,8ec59fa302d4933f
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,HP_ingress,scalar_channel_call_b0,131072,1,196608,0,,1,196608,7c57abd080642325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,HP_bounded,scalar_channel_call_b0,131072,1,196608,0,,1,196608,7c57abd080642325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,HP_egress,scalar_channel_call_b0,131072,0.8938119411468506,196608,0,,0,,49f3dfd340642325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,EQ_ingress,stereo_pair_call,65536,0.31143682780139004,196608,0,,0,,1d33b328c3310545
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,EQ_egress,stereo_pair_call,65536,1,196608,0,,1,196608,870bc01df6192325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,distortion_ingress,stereo_pair_call,65536,0.2895846025471081,196608,0,,0,,8ec59fa302d4933f
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,distortion_egress,stereo_pair_call,65536,0.31143682780139004,196608,0,,0,,1d33b328c3310545
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,inserts_ingress,stereo_pair_call,65536,0.2895846025471081,196608,0,,0,,8ec59fa302d4933f
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,inserts_egress,stereo_pair_call,65536,0.8938119411468506,196608,0,,0,,33f2d3c736192325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,AB_ingress,stereo_pair_call,65536,0.47117602825164795,196608,0,,0,,0bf699d7b6192325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,AB_egress,stereo_pair_call,65536,0.47117602825164795,196608,0,,0,,0bf699d7b6192325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,fx_egress,stereo_pair_call,65536,0.47117602825164795,196608,0,,0,,0bf699d7b6192325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,post_fx_pre_output_clamp,stereo_pair_call,65536,0.47117602825164795,196608,0,,0,,0bf699d7b6192325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,room_ingress_API,stereo_pair_call,65536,0.47117602825164795,196608,0,,0,,0bf699d7b6192325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,room_egress_API,stereo_pair_call,65536,0.47117602825164795,196608,0,,0,,0bf699d7b6192325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,chorus_ingress,stereo_pair_call,65536,0.8938119411468506,196608,0,,0,,33f2d3c736192325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,chorus_egress,stereo_pair_call,65536,0.39501718701567756,196608,0,,0,,4d577e941ca80bc5
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,phaser_ingress,stereo_pair_call,65536,0.39501718701567756,196608,0,,0,,4d577e941ca80bc5
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,phaser_egress,stereo_pair_call,65536,0.47117602825164795,196608,0,,0,,0bf699d7b6192325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,delay_ingress,stereo_pair_call,65536,0.47117602825164795,196608,0,,0,,0bf699d7b6192325
+56,PressureKS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,delay_egress,stereo_pair_call,65536,0.47117602825164795,196608,0,,0,,0bf699d7b6192325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,voice_pre_amp,synthesis_voice_call,394275,1.0200929641723633,71029,13827,65733,13829,65733,0d0f9d8d7cae72bf
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,voice_post_amp,synthesis_voice_call,394275,1.3526234621508908,65551,537,65547,537,65547,9fd3c9be679c2f2c
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,sum_pre_static_gain,stereo_pair_call,262144,4.057869008453353,65551,5616,65540,5616,65540,d9c69dc0557a6822
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,fx_ingress,stereo_pair_call,262144,0.6199334018979253,65551,0,,0,,d78b43ae222c4512
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,HP_ingress,scalar_channel_call_b0,524288,0.6199334018979253,65551,0,,0,,724dde95fe0c2546
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,HP_bounded,scalar_channel_call_b0,524288,0.6199334018979253,65551,0,,0,,724dde95fe0c2546
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,HP_egress,scalar_channel_call_b0,524288,0.6107690334320068,65551,0,,0,,42b2f79ef6322325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,EQ_ingress,stereo_pair_call,262144,0.6107690334320068,65551,0,,0,,17ef641379662325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,EQ_egress,stereo_pair_call,262144,1,65546,0,,16,65546,a42f48d6f9662325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,distortion_ingress,stereo_pair_call,262144,1,65546,0,,16,65546,a42f48d6f9662325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,distortion_egress,stereo_pair_call,262144,1,65547,0,,16,65547,0bcfefb179662325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,inserts_ingress,stereo_pair_call,262144,0.6199334018979253,65551,0,,0,,d78b43ae222c4512
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,inserts_egress,stereo_pair_call,262144,1,65547,0,,16,65547,0bcfefb179662325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,AB_ingress,stereo_pair_call,262144,0.9955282216634345,65897,0,,0,,92f7f10fa0625dd1
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,AB_egress,stereo_pair_call,262144,1,65959,0,,8,65896,f80bf9f279662325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,fx_egress,stereo_pair_call,262144,1,65959,0,,8,65896,f80bf9f279662325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,post_fx_pre_output_clamp,stereo_pair_call,262144,1,65959,0,,8,65896,f80bf9f279662325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,room_ingress_API,stereo_pair_call,262144,0.9955282216634345,65897,0,,0,,92f7f10fa0625dd1
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,room_egress_API,stereo_pair_call,262144,0.9955282216634345,65897,0,,0,,92f7f10fa0625dd1
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,chorus_ingress,stereo_pair_call,262144,1,65547,0,,16,65547,0bcfefb179662325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,chorus_egress,stereo_pair_call,262144,1.0256324291229248,65898,4,65897,4,65897,47d7a9c1ff482e8c
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,phaser_ingress,stereo_pair_call,262144,1.0256324291229248,65898,4,65897,4,65897,47d7a9c1ff482e8c
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,phaser_egress,stereo_pair_call,262144,0.9955283403396606,65897,0,,0,,1bf97186f9662325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,delay_ingress,stereo_pair_call,262144,0.9955283403396606,65897,0,,0,,1bf97186f9662325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,delay_egress,stereo_pair_call,262144,0.9955282216634345,65897,0,,0,,92f7f10fa0625dd1
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,voice_pre_amp,synthesis_voice_call,0,0,0,0,,0,,cbf29ce484222325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,voice_post_amp,synthesis_voice_call,0,0,0,0,,0,,cbf29ce484222325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,sum_pre_static_gain,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,fx_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,HP_ingress,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,HP_bounded,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,HP_egress,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,EQ_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,EQ_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,distortion_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,distortion_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,inserts_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,inserts_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,AB_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,AB_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,fx_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,post_fx_pre_output_clamp,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,room_ingress_API,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,room_egress_API,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,chorus_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,chorus_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,phaser_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,phaser_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,delay_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,delay_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,voice_pre_amp,synthesis_voice_call,12288,1.018117904663086,69182,194,65733,194,65733,a673fb4b65e5d325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,voice_post_amp,synthesis_voice_call,12288,1.3526234621508908,65551,537,65547,537,65547,dc23e4a3c1868a04
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,sum_pre_static_gain,stereo_pair_call,4096,4.057869008453353,65551,2737,65540,2737,65540,14bc5162782b6362
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,fx_ingress,stereo_pair_call,4096,0.6199334018979253,65551,0,,0,,4cbca37edb45bd1c
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,HP_ingress,scalar_channel_call_b0,8192,0.6199334018979253,65551,0,,0,,1d8911d74b21e172
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,HP_bounded,scalar_channel_call_b0,8192,0.6199334018979253,65551,0,,0,,1d8911d74b21e172
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,HP_egress,scalar_channel_call_b0,8192,0.6107690334320068,65551,0,,0,,42c9e5b0f7e76325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,EQ_ingress,stereo_pair_call,4096,0.6107690334320068,65551,0,,0,,4ce6840335f2f325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,EQ_egress,stereo_pair_call,4096,1,65546,0,,16,65546,d81f5b6835f2f325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,distortion_ingress,stereo_pair_call,4096,1,65546,0,,16,65546,d81f5b6835f2f325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,distortion_egress,stereo_pair_call,4096,1,65547,0,,16,65547,3b3061c3b5f2f325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,inserts_ingress,stereo_pair_call,4096,0.6199334018979253,65551,0,,0,,4cbca37edb45bd1c
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,inserts_egress,stereo_pair_call,4096,1,65547,0,,16,65547,3b3061c3b5f2f325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,AB_ingress,stereo_pair_call,4096,0.9955282216634345,65897,0,,0,,4a08cc7a704a9da5
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,AB_egress,stereo_pair_call,4096,1,65959,0,,8,65896,7d8d8707b5f2f325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,fx_egress,stereo_pair_call,4096,1,65959,0,,8,65896,7d8d8707b5f2f325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,post_fx_pre_output_clamp,stereo_pair_call,4096,1,65959,0,,8,65896,7d8d8707b5f2f325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,room_ingress_API,stereo_pair_call,4096,0.9955282216634345,65897,0,,0,,4a08cc7a704a9da5
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,room_egress_API,stereo_pair_call,4096,0.9955282216634345,65897,0,,0,,4a08cc7a704a9da5
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,chorus_ingress,stereo_pair_call,4096,1,65547,0,,16,65547,3b3061c3b5f2f325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,chorus_egress,stereo_pair_call,4096,1.0256324291229248,65898,4,65897,4,65897,034fbee3d449bdbe
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,phaser_ingress,stereo_pair_call,4096,1.0256324291229248,65898,4,65897,4,65897,034fbee3d449bdbe
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,phaser_egress,stereo_pair_call,4096,0.9955283403396606,65897,0,,0,,f4bf8bb9b5f2f325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,delay_ingress,stereo_pair_call,4096,0.9955283403396606,65897,0,,0,,f4bf8bb9b5f2f325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,delay_egress,stereo_pair_call,4096,0.9955282216634345,65897,0,,0,,4a08cc7a704a9da5
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,voice_pre_amp,synthesis_voice_call,294912,1.0167608261108398,185181,10528,98519,10530,98519,4379f4326324a325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,voice_post_amp,synthesis_voice_call,294912,0.06900982440981807,98667,0,,0,,b626309eba40c125
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,sum_pre_static_gain,stereo_pair_call,98304,0.1883372087590658,99428,0,,0,,f2830a6ac002a725
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,fx_ingress,stereo_pair_call,98304,0.028772867307135887,99428,0,,0,,25a2f26aba41b1b8
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,HP_ingress,scalar_channel_call_b0,196608,0.028772867307135887,99428,0,,0,,368d25e14e9913c4
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,HP_bounded,scalar_channel_call_b0,196608,0.028772867307135887,99428,0,,0,,368d25e14e9913c4
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,HP_egress,scalar_channel_call_b0,196608,0.03732490539550781,99403,0,,0,,5fee163abb732325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,EQ_ingress,stereo_pair_call,98304,0.03732490539550781,99403,0,,0,,b0a01789aaa6a325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,EQ_egress,stereo_pair_call,98304,0.04052090644836426,99355,0,,0,,143b5379aaa6a325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,distortion_ingress,stereo_pair_call,98304,0.04052090644836426,99355,0,,0,,143b5379aaa6a325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,distortion_egress,stereo_pair_call,98304,0.04052090644836426,99356,0,,0,,b5ca5541aaa6a325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,inserts_ingress,stereo_pair_call,98304,0.028772867307135887,99428,0,,0,,25a2f26aba41b1b8
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,inserts_egress,stereo_pair_call,98304,0.04052090644836426,99356,0,,0,,b5ca5541aaa6a325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,AB_ingress,stereo_pair_call,98304,0.07632879014372952,99668,0,,0,,a0b0d4a7c2be54d4
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,AB_egress,stereo_pair_call,98304,0.08678007125854492,99671,0,,0,,44fb4709aaa6a325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,fx_egress,stereo_pair_call,98304,0.08678007125854492,99671,0,,0,,44fb4709aaa6a325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,post_fx_pre_output_clamp,stereo_pair_call,98304,0.08678007125854492,99671,0,,0,,44fb4709aaa6a325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,room_ingress_API,stereo_pair_call,98304,0.07632879014372952,99668,0,,0,,a0b0d4a7c2be54d4
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,room_egress_API,stereo_pair_call,98304,0.07632879014372952,99668,0,,0,,a0b0d4a7c2be54d4
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,chorus_ingress,stereo_pair_call,98304,0.04052090644836426,99356,0,,0,,b5ca5541aaa6a325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,chorus_egress,stereo_pair_call,98304,0.044032027412127334,99681,0,,0,,e4ff70f8d28d31be
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,phaser_ingress,stereo_pair_call,98304,0.044032027412127334,99681,0,,0,,e4ff70f8d28d31be
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,phaser_egress,stereo_pair_call,98304,0.04428672790527344,99682,0,,0,,a006eb05aaa6a325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,delay_ingress,stereo_pair_call,98304,0.04428672790527344,99682,0,,0,,a006eb05aaa6a325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,delay_egress,stereo_pair_call,98304,0.07632879014372952,99668,0,,0,,a0b0d4a7c2be54d4
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,voice_pre_amp,synthesis_voice_call,1059,1.0161609649658203,196706,53,196684,53,196684,2f1bdec8b66472bf
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,voice_post_amp,synthesis_voice_call,1059,2.8622173637415926e-05,196608,0,,0,,a1d8fb2b91a472bf
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,sum_pre_static_gain,stereo_pair_call,65536,6.506424859509252e-05,196608,0,,0,,cba9340546f92325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,fx_ingress,stereo_pair_call,65536,9.940069748299194e-06,196608,0,,0,,81f8fcf5a64d7ad0
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,HP_ingress,scalar_channel_call_b0,131072,9.940069748299194e-06,196608,0,,0,,e8fa3331fac3d526
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,HP_bounded,scalar_channel_call_b0,131072,9.940069748299194e-06,196608,0,,0,,e8fa3331fac3d526
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,HP_egress,scalar_channel_call_b0,131072,7.033348083496094e-06,196608,0,,0,,59518d04c0642325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,EQ_ingress,stereo_pair_call,65536,7.033348083496094e-06,196608,0,,0,,0fe5d57cb6192325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,EQ_egress,stereo_pair_call,65536,1.5497207641601562e-05,196772,0,,0,,772fd57cb6192325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,distortion_ingress,stereo_pair_call,65536,1.5497207641601562e-05,196772,0,,0,,772fd57cb6192325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,distortion_egress,stereo_pair_call,65536,1.5497207641601562e-05,196773,0,,0,,ae58557cb6192325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,inserts_ingress,stereo_pair_call,65536,9.940069748299194e-06,196608,0,,0,,81f8fcf5a64d7ad0
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,inserts_egress,stereo_pair_call,65536,1.5497207641601562e-05,196773,0,,0,,ae58557cb6192325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,AB_ingress,stereo_pair_call,65536,0.0006061860653722133,198613,0,,0,,f667079fe12967eb
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,AB_egress,stereo_pair_call,65536,0.0006939172744750977,198614,0,,0,,25f70a7cb6192325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,fx_egress,stereo_pair_call,65536,0.0006939172744750977,198614,0,,0,,25f70a7cb6192325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,post_fx_pre_output_clamp,stereo_pair_call,65536,0.0006939172744750977,198614,0,,0,,25f70a7cb6192325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,room_ingress_API,stereo_pair_call,65536,0.0006061860653722133,198613,0,,0,,f667079fe12967eb
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,room_egress_API,stereo_pair_call,65536,0.0006061860653722133,198613,0,,0,,f667079fe12967eb
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,chorus_ingress,stereo_pair_call,65536,1.5497207641601562e-05,196773,0,,0,,ae58557cb6192325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,chorus_egress,stereo_pair_call,65536,2.014567783331564e-05,196828,0,,0,,b2ed1e8c62672d16
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,phaser_ingress,stereo_pair_call,65536,2.014567783331564e-05,196828,0,,0,,b2ed1e8c62672d16
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,phaser_egress,stereo_pair_call,65536,2.0265579223632812e-05,196818,0,,0,,6c5fd57cb6192325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,delay_ingress,stereo_pair_call,65536,2.0265579223632812e-05,196818,0,,0,,6c5fd57cb6192325
+37,BassLeadBB,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,delay_egress,stereo_pair_call,65536,0.0006061860653722133,198613,0,,0,,f667079fe12967eb
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,voice_pre_amp,synthesis_voice_call,394275,1.0200929641723633,71029,13827,65733,13829,65733,0d0f9d8d7cae72bf
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,voice_post_amp,synthesis_voice_call,394275,1.3526234621508908,65551,537,65547,537,65547,9fd3c9be679c2f2c
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,sum_pre_static_gain,stereo_pair_call,262144,4.057869008453353,65551,5616,65540,5616,65540,d9c69dc0557a6822
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,fx_ingress,stereo_pair_call,262144,0.6199334018979253,65551,0,,0,,d78b43ae222c4512
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,HP_ingress,scalar_channel_call_b0,524288,0.6199334018979253,65551,0,,0,,724dde95fe0c2546
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,HP_bounded,scalar_channel_call_b0,524288,0.6199334018979253,65551,0,,0,,724dde95fe0c2546
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,HP_egress,scalar_channel_call_b0,524288,0.6107690334320068,65551,0,,0,,42b2f79ef6322325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,EQ_ingress,stereo_pair_call,262144,0.6107690334320068,65551,0,,0,,17ef641379662325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,EQ_egress,stereo_pair_call,262144,1,65546,0,,16,65546,a42f48d6f9662325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,distortion_ingress,stereo_pair_call,262144,1,65546,0,,16,65546,a42f48d6f9662325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,distortion_egress,stereo_pair_call,262144,1,65547,0,,16,65547,0bcfefb179662325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,inserts_ingress,stereo_pair_call,262144,0.6199334018979253,65551,0,,0,,d78b43ae222c4512
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,inserts_egress,stereo_pair_call,262144,1,65547,0,,16,65547,0bcfefb179662325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,AB_ingress,stereo_pair_call,262144,0.9999998807907104,65958,0,,0,,b91c529d4175eab4
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,AB_egress,stereo_pair_call,262144,1,65946,0,,32,65897,d291bb6e39662325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,fx_egress,stereo_pair_call,262144,1,65946,0,,32,65897,d291bb6e39662325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,post_fx_pre_output_clamp,stereo_pair_call,262144,1,65946,0,,32,65897,d291bb6e39662325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,room_ingress_API,stereo_pair_call,262144,0.9999998807907104,65958,0,,0,,b91c529d4175eab4
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,room_egress_API,stereo_pair_call,262144,0.9999998807907104,65958,0,,0,,b91c529d4175eab4
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,chorus_ingress,stereo_pair_call,262144,1,65547,0,,16,65547,0bcfefb179662325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,chorus_egress,stereo_pair_call,262144,1,65946,0,,30,65898,8fcefc67227eee3d
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,phaser_ingress,stereo_pair_call,262144,1,65946,0,,30,65898,8fcefc67227eee3d
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,phaser_egress,stereo_pair_call,262144,1,65958,0,,8,65908,b076c6c8f9662325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,delay_ingress,stereo_pair_call,262144,1,65958,0,,8,65908,b076c6c8f9662325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,full,0,262144,delay_egress,stereo_pair_call,262144,0.9999998807907104,65958,0,,0,,b91c529d4175eab4
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,voice_pre_amp,synthesis_voice_call,0,0,0,0,,0,,cbf29ce484222325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,voice_post_amp,synthesis_voice_call,0,0,0,0,,0,,cbf29ce484222325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,sum_pre_static_gain,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,fx_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,HP_ingress,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,HP_bounded,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,HP_egress,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,EQ_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,EQ_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,distortion_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,distortion_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,inserts_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,inserts_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,AB_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,AB_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,fx_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,post_fx_pre_output_clamp,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,room_ingress_API,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,room_egress_API,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,chorus_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,chorus_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,phaser_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,phaser_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,delay_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,preroll,0,65536,delay_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,voice_pre_amp,synthesis_voice_call,12288,1.018117904663086,69182,194,65733,194,65733,a673fb4b65e5d325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,voice_post_amp,synthesis_voice_call,12288,1.3526234621508908,65551,537,65547,537,65547,dc23e4a3c1868a04
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,sum_pre_static_gain,stereo_pair_call,4096,4.057869008453353,65551,2737,65540,2737,65540,14bc5162782b6362
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,fx_ingress,stereo_pair_call,4096,0.6199334018979253,65551,0,,0,,4cbca37edb45bd1c
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,HP_ingress,scalar_channel_call_b0,8192,0.6199334018979253,65551,0,,0,,1d8911d74b21e172
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,HP_bounded,scalar_channel_call_b0,8192,0.6199334018979253,65551,0,,0,,1d8911d74b21e172
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,HP_egress,scalar_channel_call_b0,8192,0.6107690334320068,65551,0,,0,,42c9e5b0f7e76325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,EQ_ingress,stereo_pair_call,4096,0.6107690334320068,65551,0,,0,,4ce6840335f2f325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,EQ_egress,stereo_pair_call,4096,1,65546,0,,16,65546,d81f5b6835f2f325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,distortion_ingress,stereo_pair_call,4096,1,65546,0,,16,65546,d81f5b6835f2f325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,distortion_egress,stereo_pair_call,4096,1,65547,0,,16,65547,3b3061c3b5f2f325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,inserts_ingress,stereo_pair_call,4096,0.6199334018979253,65551,0,,0,,4cbca37edb45bd1c
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,inserts_egress,stereo_pair_call,4096,1,65547,0,,16,65547,3b3061c3b5f2f325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,AB_ingress,stereo_pair_call,4096,0.9999998807907104,65958,0,,0,,48c2f4f10fb0d1a5
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,AB_egress,stereo_pair_call,4096,1,65946,0,,32,65897,2f7c400d75f2f325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,fx_egress,stereo_pair_call,4096,1,65946,0,,32,65897,2f7c400d75f2f325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,post_fx_pre_output_clamp,stereo_pair_call,4096,1,65946,0,,32,65897,2f7c400d75f2f325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,room_ingress_API,stereo_pair_call,4096,0.9999998807907104,65958,0,,0,,48c2f4f10fb0d1a5
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,room_egress_API,stereo_pair_call,4096,0.9999998807907104,65958,0,,0,,48c2f4f10fb0d1a5
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,chorus_ingress,stereo_pair_call,4096,1,65547,0,,16,65547,3b3061c3b5f2f325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,chorus_egress,stereo_pair_call,4096,1,65946,0,,30,65898,7c9e8c22bb662213
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,phaser_ingress,stereo_pair_call,4096,1,65946,0,,30,65898,7c9e8c22bb662213
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,phaser_egress,stereo_pair_call,4096,1,65958,0,,8,65908,81e49e97b5f2f325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,delay_ingress,stereo_pair_call,4096,1,65958,0,,8,65908,81e49e97b5f2f325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,first,65536,69632,delay_egress,stereo_pair_call,4096,0.9999998807907104,65958,0,,0,,48c2f4f10fb0d1a5
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,voice_pre_amp,synthesis_voice_call,294912,1.0167608261108398,185181,10528,98519,10530,98519,4379f4326324a325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,voice_post_amp,synthesis_voice_call,294912,0.06900982440981807,98667,0,,0,,b626309eba40c125
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,sum_pre_static_gain,stereo_pair_call,98304,0.1883372087590658,99428,0,,0,,f2830a6ac002a725
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,fx_ingress,stereo_pair_call,98304,0.028772867307135887,99428,0,,0,,25a2f26aba41b1b8
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,HP_ingress,scalar_channel_call_b0,196608,0.028772867307135887,99428,0,,0,,368d25e14e9913c4
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,HP_bounded,scalar_channel_call_b0,196608,0.028772867307135887,99428,0,,0,,368d25e14e9913c4
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,HP_egress,scalar_channel_call_b0,196608,0.03732490539550781,99403,0,,0,,5fee163abb732325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,EQ_ingress,stereo_pair_call,98304,0.03732490539550781,99403,0,,0,,b0a01789aaa6a325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,EQ_egress,stereo_pair_call,98304,0.04052090644836426,99355,0,,0,,143b5379aaa6a325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,distortion_ingress,stereo_pair_call,98304,0.04052090644836426,99355,0,,0,,143b5379aaa6a325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,distortion_egress,stereo_pair_call,98304,0.04052090644836426,99356,0,,0,,b5ca5541aaa6a325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,inserts_ingress,stereo_pair_call,98304,0.028772867307135887,99428,0,,0,,25a2f26aba41b1b8
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,inserts_egress,stereo_pair_call,98304,0.04052090644836426,99356,0,,0,,b5ca5541aaa6a325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,AB_ingress,stereo_pair_call,98304,0.07570347710013776,99674,0,,0,,f3f8033f323dd6e0
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,AB_egress,stereo_pair_call,98304,0.0859910249710083,99678,0,,0,,a79dfec5aaa6a325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,fx_egress,stereo_pair_call,98304,0.0859910249710083,99678,0,,0,,a79dfec5aaa6a325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,post_fx_pre_output_clamp,stereo_pair_call,98304,0.0859910249710083,99678,0,,0,,a79dfec5aaa6a325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,room_ingress_API,stereo_pair_call,98304,0.07570347710013776,99674,0,,0,,f3f8033f323dd6e0
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,room_egress_API,stereo_pair_call,98304,0.07570347710013776,99674,0,,0,,f3f8033f323dd6e0
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,chorus_ingress,stereo_pair_call,98304,0.04052090644836426,99356,0,,0,,b5ca5541aaa6a325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,chorus_egress,stereo_pair_call,98304,0.040752749261957606,99690,0,,0,,332d9c1e632eab30
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,phaser_ingress,stereo_pair_call,98304,0.040752749261957606,99690,0,,0,,332d9c1e632eab30
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,phaser_egress,stereo_pair_call,98304,0.040993690490722656,99691,0,,0,,9d00aee5aaa6a325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,delay_ingress,stereo_pair_call,98304,0.040993690490722656,99691,0,,0,,9d00aee5aaa6a325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,held,98304,196608,delay_egress,stereo_pair_call,98304,0.07570347710013776,99674,0,,0,,f3f8033f323dd6e0
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,voice_pre_amp,synthesis_voice_call,1059,1.0161609649658203,196706,53,196684,53,196684,2f1bdec8b66472bf
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,voice_post_amp,synthesis_voice_call,1059,2.8622173637415926e-05,196608,0,,0,,a1d8fb2b91a472bf
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,sum_pre_static_gain,stereo_pair_call,65536,6.506424859509252e-05,196608,0,,0,,cba9340546f92325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,fx_ingress,stereo_pair_call,65536,9.940069748299194e-06,196608,0,,0,,81f8fcf5a64d7ad0
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,HP_ingress,scalar_channel_call_b0,131072,9.940069748299194e-06,196608,0,,0,,e8fa3331fac3d526
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,HP_bounded,scalar_channel_call_b0,131072,9.940069748299194e-06,196608,0,,0,,e8fa3331fac3d526
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,HP_egress,scalar_channel_call_b0,131072,7.033348083496094e-06,196608,0,,0,,59518d04c0642325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,EQ_ingress,stereo_pair_call,65536,7.033348083496094e-06,196608,0,,0,,0fe5d57cb6192325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,EQ_egress,stereo_pair_call,65536,1.5497207641601562e-05,196772,0,,0,,772fd57cb6192325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,distortion_ingress,stereo_pair_call,65536,1.5497207641601562e-05,196772,0,,0,,772fd57cb6192325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,distortion_egress,stereo_pair_call,65536,1.5497207641601562e-05,196773,0,,0,,ae58557cb6192325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,inserts_ingress,stereo_pair_call,65536,9.940069748299194e-06,196608,0,,0,,81f8fcf5a64d7ad0
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,inserts_egress,stereo_pair_call,65536,1.5497207641601562e-05,196773,0,,0,,ae58557cb6192325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,AB_ingress,stereo_pair_call,65536,0.0006092928175318815,198623,0,,0,,8f16c3d94233d939
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,AB_egress,stereo_pair_call,65536,0.000697016716003418,198625,0,,0,,0e69997cb6192325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,fx_egress,stereo_pair_call,65536,0.000697016716003418,198625,0,,0,,0e69997cb6192325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,post_fx_pre_output_clamp,stereo_pair_call,65536,0.000697016716003418,198625,0,,0,,0e69997cb6192325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,room_ingress_API,stereo_pair_call,65536,0.0006092928175318815,198623,0,,0,,8f16c3d94233d939
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,room_egress_API,stereo_pair_call,65536,0.0006092928175318815,198623,0,,0,,8f16c3d94233d939
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,chorus_ingress,stereo_pair_call,65536,1.5497207641601562e-05,196773,0,,0,,ae58557cb6192325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,chorus_egress,stereo_pair_call,65536,1.8550032097428614e-05,196802,0,,0,,ba4bad0a57964bb2
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,phaser_ingress,stereo_pair_call,65536,1.8550032097428614e-05,196802,0,,0,,ba4bad0a57964bb2
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,phaser_egress,stereo_pair_call,65536,1.8715858459472656e-05,196802,0,,0,,c26e157cb6192325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,delay_ingress,stereo_pair_call,65536,1.8715858459472656e-05,196802,0,,0,,c26e157cb6192325
+37,BassLeadBB,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,9,tail,196608,262144,delay_egress,stereo_pair_call,65536,0.0006092928175318815,198623,0,,0,,8f16c3d94233d939
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,voice_pre_amp,synthesis_voice_call,956838,2.618517002467888,224155,264506,65881,264506,65881,7add128cf34a223f
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,voice_post_amp,synthesis_voice_call,956838,2.2421585861738764,65912,10353,65881,10353,65881,e24f10990310ff4b
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,sum_pre_static_gain,stereo_pair_call,262144,7.623716271724409,65918,11809,65546,11809,65546,0627a65b845b7e25
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,fx_ingress,stereo_pair_call,262144,2.0202673049049222,65918,362,65885,362,65885,7123226ee5ef5a2d
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,HP_ingress,scalar_channel_call_b0,524288,0.9999998807907104,65884,0,,170,65884,4306172536322325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,HP_bounded,scalar_channel_call_b0,524288,0.9999998807907104,65884,0,,170,65884,4306172536322325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,HP_egress,scalar_channel_call_b0,524288,0.9999998807907104,65884,0,,1,65884,9d5d30bdf6322325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,EQ_ingress,stereo_pair_call,262144,2.0202673049049222,65918,362,65885,362,65885,7123226ee5ef5a2d
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,EQ_egress,stereo_pair_call,262144,0.9999998807907104,65884,0,,161,65884,a01bf946b9662325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,distortion_ingress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,distortion_egress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,inserts_ingress,stereo_pair_call,262144,2.0202673049049222,65918,362,65885,362,65885,7123226ee5ef5a2d
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,inserts_egress,stereo_pair_call,262144,0.9999998807907104,65884,0,,1,65884,f90b56b679662325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,AB_ingress,stereo_pair_call,262144,0.9202791351376417,70237,0,,0,,fb166a3a3b7f0e7c
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,AB_egress,stereo_pair_call,262144,0.9999998807907104,66629,0,,2,66629,7f4ac0fa79662325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,fx_egress,stereo_pair_call,262144,0.9999998807907104,66629,0,,2,66629,7f4ac0fa79662325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,post_fx_pre_output_clamp,stereo_pair_call,262144,0.9999998807907104,66629,0,,2,66629,7f4ac0fa79662325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,room_ingress_API,stereo_pair_call,262144,0.9202792448434767,70237,0,,0,,617f8cd2283a1a60
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,room_egress_API,stereo_pair_call,262144,0.9202791351376417,70237,0,,0,,fb166a3a3b7f0e7c
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,chorus_ingress,stereo_pair_call,262144,0.904423999457555,65885,0,,0,,88cae2a0732a0fbf
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,chorus_egress,stereo_pair_call,262144,0.9202792448434767,70237,0,,0,,617f8cd2283a1a60
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,phaser_ingress,stereo_pair_call,262144,0.9202792448434767,70237,0,,0,,617f8cd2283a1a60
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,phaser_egress,stereo_pair_call,262144,0.9202792448434767,70237,0,,0,,617f8cd2283a1a60
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,delay_ingress,stereo_pair_call,262144,0.9202792448434767,70237,0,,0,,617f8cd2283a1a60
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,delay_egress,stereo_pair_call,262144,0.9202792448434767,70237,0,,0,,617f8cd2283a1a60
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,voice_pre_amp,synthesis_voice_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,voice_post_amp,synthesis_voice_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,sum_pre_static_gain,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,fx_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,HP_ingress,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,HP_bounded,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,HP_egress,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,EQ_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,EQ_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,distortion_ingress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,distortion_egress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,inserts_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,inserts_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,AB_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,AB_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,fx_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,post_fx_pre_output_clamp,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,room_ingress_API,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,room_egress_API,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,chorus_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,chorus_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,phaser_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,phaser_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,delay_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,delay_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,voice_pre_amp,synthesis_voice_call,24576,2.4250935206223527,65912,6446,65881,6446,65881,8c54cfd8eb45322f
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,voice_post_amp,synthesis_voice_call,24576,2.2421585861738764,65912,5236,65881,5236,65881,68ed053285700fd8
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,sum_pre_static_gain,stereo_pair_call,4096,7.623716271724409,65918,2942,65546,2942,65546,c9cfb74aca90479e
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,fx_ingress,stereo_pair_call,4096,2.0202673049049222,65918,343,65885,343,65885,27d92dcf3cec59fc
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,HP_ingress,scalar_channel_call_b0,8192,0.9999998807907104,65884,0,,106,65884,273f6921f7e76325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,HP_bounded,scalar_channel_call_b0,8192,0.9999998807907104,65884,0,,106,65884,273f6921f7e76325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,HP_egress,scalar_channel_call_b0,8192,0.9999998807907104,65884,0,,1,65884,21d3de03b7e76325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,EQ_ingress,stereo_pair_call,4096,2.0202673049049222,65918,343,65885,343,65885,27d92dcf3cec59fc
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,EQ_egress,stereo_pair_call,4096,0.9999998807907104,65884,0,,100,65884,0bd242a735f2f325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,distortion_ingress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,distortion_egress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,inserts_ingress,stereo_pair_call,4096,2.0202673049049222,65918,343,65885,343,65885,27d92dcf3cec59fc
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,inserts_egress,stereo_pair_call,4096,0.9999998807907104,65884,0,,1,65884,2683f066f5f2f325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,AB_ingress,stereo_pair_call,4096,0.8833945648790332,66570,0,,0,,839e8c4269094064
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,AB_egress,stereo_pair_call,4096,0.9999998807907104,66629,0,,2,66629,741af906f5f2f325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,fx_egress,stereo_pair_call,4096,0.9999998807907104,66629,0,,2,66629,741af906f5f2f325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,post_fx_pre_output_clamp,stereo_pair_call,4096,0.9999998807907104,66629,0,,2,66629,741af906f5f2f325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,room_ingress_API,stereo_pair_call,4096,0.8833946701878842,66570,0,,0,,f16af9ff6d084595
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,room_egress_API,stereo_pair_call,4096,0.8833945648790332,66570,0,,0,,839e8c4269094064
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,chorus_ingress,stereo_pair_call,4096,0.904423999457555,65885,0,,0,,53a59ebd0cd6e866
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,chorus_egress,stereo_pair_call,4096,0.8833946701878842,66570,0,,0,,f16af9ff6d084595
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,phaser_ingress,stereo_pair_call,4096,0.8833946701878842,66570,0,,0,,f16af9ff6d084595
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,phaser_egress,stereo_pair_call,4096,0.8833946701878842,66570,0,,0,,f16af9ff6d084595
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,delay_ingress,stereo_pair_call,4096,0.8833946701878842,66570,0,,0,,f16af9ff6d084595
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,delay_egress,stereo_pair_call,4096,0.8833946701878842,66570,0,,0,,f16af9ff6d084595
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,voice_pre_amp,synthesis_voice_call,589824,2.6185150845225973,141152,163338,98304,163338,98304,966da301686dbf23
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,voice_post_amp,synthesis_voice_call,589824,0.34891078924580515,98350,0,,0,,eeaf0af00a7ce950
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,sum_pre_static_gain,stereo_pair_call,98304,0.8147926494559614,98523,0,,0,,7788ad622cc54901
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,fx_ingress,stereo_pair_call,98304,0.21591818101598959,98523,0,,0,,6982fafdcdb523ea
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,HP_ingress,scalar_channel_call_b0,196608,0.2746998071670532,99439,0,,0,,50455b933b732325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,HP_bounded,scalar_channel_call_b0,196608,0.2746998071670532,99439,0,,0,,50455b933b732325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,HP_egress,scalar_channel_call_b0,196608,0.22179949283599854,100826,0,,0,,4c1735d1bb732325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,EQ_ingress,stereo_pair_call,98304,0.21591818101598959,98523,0,,0,,6982fafdcdb523ea
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,EQ_egress,stereo_pair_call,98304,0.2746998071670532,99439,0,,0,,24d1428e2aa6a325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,distortion_ingress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,distortion_egress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,inserts_ingress,stereo_pair_call,98304,0.21591818101598959,98523,0,,0,,6982fafdcdb523ea
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,inserts_egress,stereo_pair_call,98304,0.22179949283599854,100826,0,,0,,389d1a2caaa6a325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,AB_ingress,stereo_pair_call,98304,0.15362074341523646,105666,0,,0,,25e7e343d025bec8
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,AB_egress,stereo_pair_call,98304,0.17560911178588867,105666,0,,0,,a21d5feaaaa6a325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,fx_egress,stereo_pair_call,98304,0.17560911178588867,105666,0,,0,,a21d5feaaaa6a325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,post_fx_pre_output_clamp,stereo_pair_call,98304,0.17560911178588867,105666,0,,0,,a21d5feaaaa6a325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,room_ingress_API,stereo_pair_call,98304,0.15083283525210464,105666,0,,0,,f1e6dfa7bbdfd9e0
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,room_egress_API,stereo_pair_call,98304,0.15362074341523646,105666,0,,0,,25e7e343d025bec8
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,chorus_ingress,stereo_pair_call,98304,0.16981308914978013,103024,0,,0,,3c2dc1853983a136
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,chorus_egress,stereo_pair_call,98304,0.15083283525210464,105666,0,,0,,f1e6dfa7bbdfd9e0
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,phaser_ingress,stereo_pair_call,98304,0.15083283525210464,105666,0,,0,,f1e6dfa7bbdfd9e0
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,phaser_egress,stereo_pair_call,98304,0.15083283525210464,105666,0,,0,,f1e6dfa7bbdfd9e0
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,delay_ingress,stereo_pair_call,98304,0.15083283525210464,105666,0,,0,,f1e6dfa7bbdfd9e0
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,delay_egress,stereo_pair_call,98304,0.15083283525210464,105666,0,,0,,f1e6dfa7bbdfd9e0
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,voice_pre_amp,synthesis_voice_call,170406,2.618517002467888,224155,47129,196608,47129,196608,eac7d5e14cf86144
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,voice_post_amp,synthesis_voice_call,170406,0.0009358918022679687,196761,0,,0,,dd4205649e04e8ae
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,sum_pre_static_gain,stereo_pair_call,65536,0.0021930575814508003,196949,0,,0,,65ad7b1f2fca06b3
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,fx_ingress,stereo_pair_call,65536,0.0005811552229470321,196949,0,,0,,c3ae5434f4ee2887
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,HP_ingress,scalar_channel_call_b0,131072,0.0008040666580200195,196948,0,,0,,9c446d04c0642325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,HP_bounded,scalar_channel_call_b0,131072,0.0008040666580200195,196948,0,,0,,9c446d04c0642325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,HP_egress,scalar_channel_call_b0,131072,0.0006372928619384766,196948,0,,0,,af491e04c0642325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,EQ_ingress,stereo_pair_call,65536,0.0005811552229470321,196949,0,,0,,c3ae5434f4ee2887
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,EQ_egress,stereo_pair_call,65536,0.0008040666580200195,196948,0,,0,,42ab577cb6192325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,distortion_ingress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,distortion_egress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,inserts_ingress,stereo_pair_call,65536,0.0005811552229470321,196949,0,,0,,c3ae5434f4ee2887
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,inserts_egress,stereo_pair_call,65536,0.0006372928619384766,196948,0,,0,,8a8b947cb6192325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,AB_ingress,stereo_pair_call,65536,0.00048342450488640974,196948,0,,0,,d3f3b70abeeff22a
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,AB_egress,stereo_pair_call,65536,0.0004919767379760742,196949,0,,0,,2d90a87cb6192325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,fx_egress,stereo_pair_call,65536,0.0004919767379760742,196949,0,,0,,2d90a87cb6192325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,post_fx_pre_output_clamp,stereo_pair_call,65536,0.0004919767379760742,196949,0,,0,,2d90a87cb6192325
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,room_ingress_API,stereo_pair_call,65536,0.0004855788378773882,196948,0,,0,,3ca878b9ade2efb8
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,room_egress_API,stereo_pair_call,65536,0.00048342450488640974,196948,0,,0,,d3f3b70abeeff22a
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,chorus_ingress,stereo_pair_call,65536,0.0005285159121267565,196949,0,,0,,c115616dee604e59
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,chorus_egress,stereo_pair_call,65536,0.0004855788378773882,196948,0,,0,,3ca878b9ade2efb8
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,phaser_ingress,stereo_pair_call,65536,0.0004855788378773882,196948,0,,0,,3ca878b9ade2efb8
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,phaser_egress,stereo_pair_call,65536,0.0004855788378773882,196948,0,,0,,3ca878b9ade2efb8
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,delay_ingress,stereo_pair_call,65536,0.0004855788378773882,196948,0,,0,,3ca878b9ade2efb8
+197,E.D.M  UXS,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,delay_egress,stereo_pair_call,65536,0.0004855788378773882,196948,0,,0,,3ca878b9ade2efb8
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,voice_pre_amp,synthesis_voice_call,956838,2.618517002467888,224155,264506,65881,264506,65881,7add128cf34a223f
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,voice_post_amp,synthesis_voice_call,956838,2.2421585861738764,65912,10353,65881,10353,65881,e24f10990310ff4b
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,sum_pre_static_gain,stereo_pair_call,262144,7.623716271724409,65918,11809,65546,11809,65546,0627a65b845b7e25
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,fx_ingress,stereo_pair_call,262144,2.0202673049049222,65918,362,65885,362,65885,7123226ee5ef5a2d
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,HP_ingress,scalar_channel_call_b0,524288,0.9999998807907104,65884,0,,170,65884,4306172536322325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,HP_bounded,scalar_channel_call_b0,524288,0.9999998807907104,65884,0,,170,65884,4306172536322325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,HP_egress,scalar_channel_call_b0,524288,0.9999998807907104,65884,0,,1,65884,9d5d30bdf6322325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,EQ_ingress,stereo_pair_call,262144,2.0202673049049222,65918,362,65885,362,65885,7123226ee5ef5a2d
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,EQ_egress,stereo_pair_call,262144,0.9999998807907104,65884,0,,161,65884,a01bf946b9662325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,distortion_ingress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,distortion_egress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,inserts_ingress,stereo_pair_call,262144,2.0202673049049222,65918,362,65885,362,65885,7123226ee5ef5a2d
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,inserts_egress,stereo_pair_call,262144,0.9999998807907104,65884,0,,1,65884,f90b56b679662325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,AB_ingress,stereo_pair_call,262144,0.860227263669631,66570,0,,0,,d519ba9ecfc3de3a
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,AB_egress,stereo_pair_call,262144,0.9999998807907104,65926,0,,10,65926,ff747afcb9662325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,fx_egress,stereo_pair_call,262144,0.9999998807907104,65926,0,,10,65926,ff747afcb9662325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,post_fx_pre_output_clamp,stereo_pair_call,262144,0.9999998807907104,65926,0,,10,65926,ff747afcb9662325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,room_ingress_API,stereo_pair_call,262144,0.8602273662167241,66570,0,,0,,49b40d73b6db0def
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,room_egress_API,stereo_pair_call,262144,0.860227263669631,66570,0,,0,,d519ba9ecfc3de3a
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,chorus_ingress,stereo_pair_call,262144,0.904423999457555,65885,0,,0,,88cae2a0732a0fbf
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,chorus_egress,stereo_pair_call,262144,0.8602273662167241,66570,0,,0,,49b40d73b6db0def
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,phaser_ingress,stereo_pair_call,262144,0.8602273662167241,66570,0,,0,,49b40d73b6db0def
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,phaser_egress,stereo_pair_call,262144,0.8602273662167241,66570,0,,0,,49b40d73b6db0def
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,delay_ingress,stereo_pair_call,262144,0.8602273662167241,66570,0,,0,,49b40d73b6db0def
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,full,0,262144,delay_egress,stereo_pair_call,262144,0.8602273662167241,66570,0,,0,,49b40d73b6db0def
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,voice_pre_amp,synthesis_voice_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,voice_post_amp,synthesis_voice_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,sum_pre_static_gain,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,fx_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,HP_ingress,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,HP_bounded,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,HP_egress,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,EQ_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,EQ_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,distortion_ingress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,distortion_egress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,inserts_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,inserts_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,AB_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,AB_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,fx_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,post_fx_pre_output_clamp,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,room_ingress_API,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,room_egress_API,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,chorus_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,chorus_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,phaser_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,phaser_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,delay_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,preroll,0,65536,delay_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,voice_pre_amp,synthesis_voice_call,24576,2.4250935206223527,65912,6446,65881,6446,65881,8c54cfd8eb45322f
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,voice_post_amp,synthesis_voice_call,24576,2.2421585861738764,65912,5236,65881,5236,65881,68ed053285700fd8
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,sum_pre_static_gain,stereo_pair_call,4096,7.623716271724409,65918,2942,65546,2942,65546,c9cfb74aca90479e
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,fx_ingress,stereo_pair_call,4096,2.0202673049049222,65918,343,65885,343,65885,27d92dcf3cec59fc
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,HP_ingress,scalar_channel_call_b0,8192,0.9999998807907104,65884,0,,106,65884,273f6921f7e76325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,HP_bounded,scalar_channel_call_b0,8192,0.9999998807907104,65884,0,,106,65884,273f6921f7e76325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,HP_egress,scalar_channel_call_b0,8192,0.9999998807907104,65884,0,,1,65884,21d3de03b7e76325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,EQ_ingress,stereo_pair_call,4096,2.0202673049049222,65918,343,65885,343,65885,27d92dcf3cec59fc
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,EQ_egress,stereo_pair_call,4096,0.9999998807907104,65884,0,,100,65884,0bd242a735f2f325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,distortion_ingress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,distortion_egress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,inserts_ingress,stereo_pair_call,4096,2.0202673049049222,65918,343,65885,343,65885,27d92dcf3cec59fc
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,inserts_egress,stereo_pair_call,4096,0.9999998807907104,65884,0,,1,65884,2683f066f5f2f325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,AB_ingress,stereo_pair_call,4096,0.860227263669631,66570,0,,0,,dc5f3af9b26fcc2d
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,AB_egress,stereo_pair_call,4096,0.9999998807907104,65926,0,,10,65926,c005113775f2f325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,fx_egress,stereo_pair_call,4096,0.9999998807907104,65926,0,,10,65926,c005113775f2f325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,post_fx_pre_output_clamp,stereo_pair_call,4096,0.9999998807907104,65926,0,,10,65926,c005113775f2f325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,room_ingress_API,stereo_pair_call,4096,0.8602273662167241,66570,0,,0,,33804b862653ff8f
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,room_egress_API,stereo_pair_call,4096,0.860227263669631,66570,0,,0,,dc5f3af9b26fcc2d
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,chorus_ingress,stereo_pair_call,4096,0.904423999457555,65885,0,,0,,53a59ebd0cd6e866
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,chorus_egress,stereo_pair_call,4096,0.8602273662167241,66570,0,,0,,33804b862653ff8f
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,phaser_ingress,stereo_pair_call,4096,0.8602273662167241,66570,0,,0,,33804b862653ff8f
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,phaser_egress,stereo_pair_call,4096,0.8602273662167241,66570,0,,0,,33804b862653ff8f
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,delay_ingress,stereo_pair_call,4096,0.8602273662167241,66570,0,,0,,33804b862653ff8f
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,first,65536,69632,delay_egress,stereo_pair_call,4096,0.8602273662167241,66570,0,,0,,33804b862653ff8f
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,voice_pre_amp,synthesis_voice_call,589824,2.6185150845225973,141152,163338,98304,163338,98304,966da301686dbf23
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,voice_post_amp,synthesis_voice_call,589824,0.34891078924580515,98350,0,,0,,eeaf0af00a7ce950
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,sum_pre_static_gain,stereo_pair_call,98304,0.8147926494559614,98523,0,,0,,7788ad622cc54901
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,fx_ingress,stereo_pair_call,98304,0.21591818101598959,98523,0,,0,,6982fafdcdb523ea
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,HP_ingress,scalar_channel_call_b0,196608,0.2746998071670532,99439,0,,0,,50455b933b732325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,HP_bounded,scalar_channel_call_b0,196608,0.2746998071670532,99439,0,,0,,50455b933b732325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,HP_egress,scalar_channel_call_b0,196608,0.22179949283599854,100826,0,,0,,4c1735d1bb732325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,EQ_ingress,stereo_pair_call,98304,0.21591818101598959,98523,0,,0,,6982fafdcdb523ea
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,EQ_egress,stereo_pair_call,98304,0.2746998071670532,99439,0,,0,,24d1428e2aa6a325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,distortion_ingress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,distortion_egress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,inserts_ingress,stereo_pair_call,98304,0.21591818101598959,98523,0,,0,,6982fafdcdb523ea
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,inserts_egress,stereo_pair_call,98304,0.22179949283599854,100826,0,,0,,389d1a2caaa6a325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,AB_ingress,stereo_pair_call,98304,0.14195760106977118,99196,0,,0,,b52925f5ec7d38fe
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,AB_egress,stereo_pair_call,98304,0.1704235076904297,98523,0,,0,,e3c09fe0aaa6a325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,fx_egress,stereo_pair_call,98304,0.1704235076904297,98523,0,,0,,e3c09fe0aaa6a325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,post_fx_pre_output_clamp,stereo_pair_call,98304,0.1704235076904297,98523,0,,0,,e3c09fe0aaa6a325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,room_ingress_API,stereo_pair_call,98304,0.14252540318679055,103023,0,,0,,a5741b3addb342e5
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,room_egress_API,stereo_pair_call,98304,0.14195760106977118,99196,0,,0,,b52925f5ec7d38fe
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,chorus_ingress,stereo_pair_call,98304,0.16981308914978013,103024,0,,0,,3c2dc1853983a136
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,chorus_egress,stereo_pair_call,98304,0.14252540318679055,103023,0,,0,,a5741b3addb342e5
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,phaser_ingress,stereo_pair_call,98304,0.14252540318679055,103023,0,,0,,a5741b3addb342e5
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,phaser_egress,stereo_pair_call,98304,0.14252540318679055,103023,0,,0,,a5741b3addb342e5
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,delay_ingress,stereo_pair_call,98304,0.14252540318679055,103023,0,,0,,a5741b3addb342e5
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,held,98304,196608,delay_egress,stereo_pair_call,98304,0.14252540318679055,103023,0,,0,,a5741b3addb342e5
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,voice_pre_amp,synthesis_voice_call,170406,2.618517002467888,224155,47129,196608,47129,196608,eac7d5e14cf86144
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,voice_post_amp,synthesis_voice_call,170406,0.0009358918022679687,196761,0,,0,,dd4205649e04e8ae
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,sum_pre_static_gain,stereo_pair_call,65536,0.0021930575814508003,196949,0,,0,,65ad7b1f2fca06b3
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,fx_ingress,stereo_pair_call,65536,0.0005811552229470321,196949,0,,0,,c3ae5434f4ee2887
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,HP_ingress,scalar_channel_call_b0,131072,0.0008040666580200195,196948,0,,0,,9c446d04c0642325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,HP_bounded,scalar_channel_call_b0,131072,0.0008040666580200195,196948,0,,0,,9c446d04c0642325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,HP_egress,scalar_channel_call_b0,131072,0.0006372928619384766,196948,0,,0,,af491e04c0642325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,EQ_ingress,stereo_pair_call,65536,0.0005811552229470321,196949,0,,0,,c3ae5434f4ee2887
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,EQ_egress,stereo_pair_call,65536,0.0008040666580200195,196948,0,,0,,42ab577cb6192325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,distortion_ingress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,distortion_egress,stereo_pair_call,0,0,0,0,,0,,cbf29ce484222325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,inserts_ingress,stereo_pair_call,65536,0.0005811552229470321,196949,0,,0,,c3ae5434f4ee2887
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,inserts_egress,stereo_pair_call,65536,0.0006372928619384766,196948,0,,0,,8a8b947cb6192325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,AB_ingress,stereo_pair_call,65536,0.000457812335988733,196948,0,,0,,7e01b559e95cc591
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,AB_egress,stereo_pair_call,65536,0.00046765804290771484,196949,0,,0,,f1c2f17cb6192325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,fx_egress,stereo_pair_call,65536,0.00046765804290771484,196949,0,,0,,f1c2f17cb6192325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,post_fx_pre_output_clamp,stereo_pair_call,65536,0.00046765804290771484,196949,0,,0,,f1c2f17cb6192325
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,room_ingress_API,stereo_pair_call,65536,0.0004608200058586777,196948,0,,0,,a38599a730b875f3
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,room_egress_API,stereo_pair_call,65536,0.000457812335988733,196948,0,,0,,7e01b559e95cc591
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,chorus_ingress,stereo_pair_call,65536,0.0005285159121267565,196949,0,,0,,c115616dee604e59
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,chorus_egress,stereo_pair_call,65536,0.0004608200058586777,196948,0,,0,,a38599a730b875f3
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,phaser_ingress,stereo_pair_call,65536,0.0004608200058586777,196948,0,,0,,a38599a730b875f3
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,phaser_egress,stereo_pair_call,65536,0.0004608200058586777,196948,0,,0,,a38599a730b875f3
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,delay_ingress,stereo_pair_call,65536,0.0004608200058586777,196948,0,,0,,a38599a730b875f3
+197,E.D.M  UXS,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,0,tail,196608,262144,delay_egress,stereo_pair_call,65536,0.0004608200058586777,196948,0,,0,,a38599a730b875f3
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,voice_pre_amp,synthesis_voice_call,394947,2.3154376848988005,86899,34214,65581,34214,65581,f00446ece3cf868f
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,voice_post_amp,synthesis_voice_call,394947,2.4931410362608575,65600,4845,65565,4845,65565,815fbb6fbb875ed5
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,sum_pre_static_gain,stereo_pair_call,262144,5.395135530710236,65600,16897,65558,16897,65558,fd1db657ebe8daf3
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,fx_ingress,stereo_pair_call,262144,0.5333060951285857,65600,0,,0,,d0ddd5aa772a6ffb
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,HP_ingress,scalar_channel_call_b0,524288,1,65618,0,,8062,65602,157e352bb6322325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,HP_bounded,scalar_channel_call_b0,524288,1,65618,0,,8062,65602,157e352bb6322325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,HP_egress,scalar_channel_call_b0,524288,1,65618,0,,1074,65602,b78f03e736322325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,EQ_ingress,stereo_pair_call,262144,0.5143052045274141,65600,0,,0,,23d25a315f48ba9b
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,EQ_egress,stereo_pair_call,262144,1,65618,0,,4031,65602,e2cdaac9b9662325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,distortion_ingress,stereo_pair_call,262144,0.5333060951285857,65600,0,,0,,d0ddd5aa772a6ffb
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,distortion_egress,stereo_pair_call,262144,0.5143052045274141,65600,0,,0,,23d25a315f48ba9b
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,inserts_ingress,stereo_pair_call,262144,0.5333060951285857,65600,0,,0,,d0ddd5aa772a6ffb
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,inserts_egress,stereo_pair_call,262144,1,65618,0,,537,65602,4842a5a039662325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,AB_ingress,stereo_pair_call,262144,1.1439235174022764,106658,1045,86826,1045,86826,f5088f5ef06570b4
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,AB_egress,stereo_pair_call,262144,1,65618,0,,279,65618,fef2b97ef9662325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,fx_egress,stereo_pair_call,262144,1,65618,0,,279,65618,fef2b97ef9662325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,post_fx_pre_output_clamp,stereo_pair_call,262144,1,65618,0,,279,65618,fef2b97ef9662325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,room_ingress_API,stereo_pair_call,262144,0.9999998807907104,65601,0,,3117,65601,a12d0274f9662325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,room_egress_API,stereo_pair_call,262144,1.1439235174022764,106658,1045,86826,1045,86826,f5088f5ef06570b4
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,chorus_ingress,stereo_pair_call,262144,1,65618,0,,537,65602,4842a5a039662325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,chorus_egress,stereo_pair_call,262144,1.371613959014569,107867,1300,65800,1300,65800,7c176a8ce763c75f
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,phaser_ingress,stereo_pair_call,262144,1.371613959014569,107867,1300,65800,1300,65800,7c176a8ce763c75f
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,phaser_egress,stereo_pair_call,262144,0.9999998807907104,65601,0,,3117,65601,a12d0274f9662325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,delay_ingress,stereo_pair_call,262144,0.9999998807907104,65601,0,,3117,65601,a12d0274f9662325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,delay_egress,stereo_pair_call,262144,0.9999998807907104,65601,0,,3117,65601,a12d0274f9662325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,voice_pre_amp,synthesis_voice_call,0,0,0,0,,0,,cbf29ce484222325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,voice_post_amp,synthesis_voice_call,0,0,0,0,,0,,cbf29ce484222325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,sum_pre_static_gain,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,fx_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,HP_ingress,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,HP_bounded,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,HP_egress,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,EQ_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,EQ_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,distortion_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,distortion_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,inserts_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,inserts_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,AB_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,AB_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,fx_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,post_fx_pre_output_clamp,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,room_ingress_API,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,room_egress_API,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,chorus_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,chorus_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,phaser_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,phaser_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,delay_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,delay_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,voice_pre_amp,synthesis_voice_call,12288,2.2013606503841467,69546,1082,65581,1082,65581,07bddbd17fe5f1ff
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,voice_post_amp,synthesis_voice_call,12288,2.4931410362608575,65600,630,65565,630,65565,c1a8c09aabc638c3
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,sum_pre_static_gain,stereo_pair_call,4096,5.395135530710236,65600,995,65558,995,65558,79e626844a7a353f
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,fx_ingress,stereo_pair_call,4096,0.5333060951285857,65600,0,,0,,45a5369dc15d11f7
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,HP_ingress,scalar_channel_call_b0,8192,1,65618,0,,440,65602,e59405fdb7e76325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,HP_bounded,scalar_channel_call_b0,8192,1,65618,0,,440,65602,e59405fdb7e76325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,HP_egress,scalar_channel_call_b0,8192,1,65618,0,,56,65602,5605351637e76325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,EQ_ingress,stereo_pair_call,4096,0.5143052045274141,65600,0,,0,,1d6d70e88fa58a2b
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,EQ_egress,stereo_pair_call,4096,1,65618,0,,220,65602,6931f57375f2f325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,distortion_ingress,stereo_pair_call,4096,0.5333060951285857,65600,0,,0,,45a5369dc15d11f7
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,distortion_egress,stereo_pair_call,4096,0.5143052045274141,65600,0,,0,,1d6d70e88fa58a2b
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,inserts_ingress,stereo_pair_call,4096,0.5333060951285857,65600,0,,0,,45a5369dc15d11f7
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,inserts_egress,stereo_pair_call,4096,1,65618,0,,28,65602,0c7e9b56f5f2f325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,AB_ingress,stereo_pair_call,4096,0.9999997615814351,65601,0,,0,,9e9e5b2407e8ee25
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,AB_egress,stereo_pair_call,4096,1,65618,0,,45,65618,bc20f47535f2f325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,fx_egress,stereo_pair_call,4096,1,65618,0,,45,65618,bc20f47535f2f325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,post_fx_pre_output_clamp,stereo_pair_call,4096,1,65618,0,,45,65618,bc20f47535f2f325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,room_ingress_API,stereo_pair_call,4096,0.9999998807907104,65601,0,,179,65601,ac0471e7f5f2f325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,room_egress_API,stereo_pair_call,4096,0.9999997615814351,65601,0,,0,,9e9e5b2407e8ee25
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,chorus_ingress,stereo_pair_call,4096,1,65618,0,,28,65602,0c7e9b56f5f2f325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,chorus_egress,stereo_pair_call,4096,1.2909051085756373,66309,71,65800,71,65800,439c8e0c3c43b803
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,phaser_ingress,stereo_pair_call,4096,1.2909051085756373,66309,71,65800,71,65800,439c8e0c3c43b803
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,phaser_egress,stereo_pair_call,4096,0.9999998807907104,65601,0,,179,65601,ac0471e7f5f2f325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,delay_ingress,stereo_pair_call,4096,0.9999998807907104,65601,0,,179,65601,ac0471e7f5f2f325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,delay_egress,stereo_pair_call,4096,0.9999998807907104,65601,0,,179,65601,ac0471e7f5f2f325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,voice_pre_amp,synthesis_voice_call,294912,2.309734910023819,164215,23835,98372,23835,98372,0a1d65beec5bfca7
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,voice_post_amp,synthesis_voice_call,294912,1.4275613500412303,164215,3209,98372,3209,98372,7d3fe4bc28a57fd1
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,sum_pre_static_gain,stereo_pair_call,98304,3.192382017813634,109234,12235,98372,12235,98372,66eb6c79ff5552c7
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,fx_ingress,stereo_pair_call,98304,0.3155651564984464,109234,0,,0,,f63097c5b2bf5e03
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,HP_ingress,scalar_channel_call_b0,196608,0.9999998807907104,98372,0,,5878,98372,58ca8c3fbb732325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,HP_bounded,scalar_channel_call_b0,196608,0.9999998807907104,98372,0,,5878,98372,58ca8c3fbb732325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,HP_egress,scalar_channel_call_b0,196608,0.9999998807907104,98553,0,,782,98553,46c068e2bb732325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,EQ_ingress,stereo_pair_call,98304,0.31141727394032026,109234,0,,0,,5992aa24d041d88f
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,EQ_egress,stereo_pair_call,98304,0.9999998807907104,98372,0,,2939,98372,9a86f7b5aaa6a325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,distortion_ingress,stereo_pair_call,98304,0.3155651564984464,109234,0,,0,,f63097c5b2bf5e03
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,distortion_egress,stereo_pair_call,98304,0.31141727394032026,109234,0,,0,,5992aa24d041d88f
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,inserts_ingress,stereo_pair_call,98304,0.3155651564984464,109234,0,,0,,f63097c5b2bf5e03
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,inserts_egress,stereo_pair_call,98304,0.9999998807907104,98553,0,,391,98553,2ac3119eaaa6a325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,AB_ingress,stereo_pair_call,98304,1.1439235174022764,106658,858,98423,858,98423,a9c71593b3362d2a
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,AB_egress,stereo_pair_call,98304,1,140487,0,,118,99963,3e8ee762aaa6a325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,fx_egress,stereo_pair_call,98304,1,140487,0,,118,99963,3e8ee762aaa6a325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,post_fx_pre_output_clamp,stereo_pair_call,98304,1,140487,0,,118,99963,3e8ee762aaa6a325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,room_ingress_API,stereo_pair_call,98304,0.9999998807907104,98471,0,,2265,98471,d87779dc6aa6a325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,room_egress_API,stereo_pair_call,98304,1.1439235174022764,106658,858,98423,858,98423,a9c71593b3362d2a
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,chorus_ingress,stereo_pair_call,98304,0.9999998807907104,98553,0,,391,98553,2ac3119eaaa6a325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,chorus_egress,stereo_pair_call,98304,1.371613959014569,107867,939,98553,939,98553,90982a84bc80f5cd
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,phaser_ingress,stereo_pair_call,98304,1.371613959014569,107867,939,98553,939,98553,90982a84bc80f5cd
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,phaser_egress,stereo_pair_call,98304,0.9999998807907104,98471,0,,2265,98471,d87779dc6aa6a325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,delay_ingress,stereo_pair_call,98304,0.9999998807907104,98471,0,,2265,98471,d87779dc6aa6a325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,delay_egress,stereo_pair_call,98304,0.9999998807907104,98471,0,,2265,98471,d87779dc6aa6a325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,voice_pre_amp,synthesis_voice_call,1731,2.0909800477652025,196927,349,196839,349,196839,e949daff1cd8603b
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,voice_post_amp,synthesis_voice_call,1731,0.4902224761838754,196608,0,,0,,b6cf7492022ebbb3
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,sum_pre_static_gain,stereo_pair_call,65536,0.5902001892762414,196609,0,,0,,49e2e35b2fd04cd3
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,fx_ingress,stereo_pair_call,65536,0.058340954827807386,196609,0,,0,,1e78e96ec8cd0e11
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,HP_ingress,scalar_channel_call_b0,131072,0.4856632947921753,196619,0,,0,,38337a26c0642325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,HP_bounded,scalar_channel_call_b0,131072,0.4856632947921753,196619,0,,0,,38337a26c0642325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,HP_egress,scalar_channel_call_b0,131072,0.4851539134979248,196619,0,,0,,9cc5106bc0642325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,EQ_ingress,stereo_pair_call,65536,0.06143539347419584,196609,0,,0,,87c9444499630221
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,EQ_egress,stereo_pair_call,65536,0.4856632947921753,196619,0,,0,,15b24333b6192325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,distortion_ingress,stereo_pair_call,65536,0.058340954827807386,196609,0,,0,,1e78e96ec8cd0e11
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,distortion_egress,stereo_pair_call,65536,0.06143539347419584,196609,0,,0,,87c9444499630221
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,inserts_ingress,stereo_pair_call,65536,0.058340954827807386,196609,0,,0,,1e78e96ec8cd0e11
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,inserts_egress,stereo_pair_call,65536,0.4851539134979248,196619,0,,0,,6cff570ab6192325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,AB_ingress,stereo_pair_call,65536,0.5256726129155149,196623,0,,0,,b1f06c17bf936099
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,AB_egress,stereo_pair_call,65536,0.504010796546936,196623,0,,0,,97e5922676192325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,fx_egress,stereo_pair_call,65536,0.504010796546936,196623,0,,0,,97e5922676192325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,post_fx_pre_output_clamp,stereo_pair_call,65536,0.504010796546936,196623,0,,0,,97e5922676192325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,room_ingress_API,stereo_pair_call,65536,0.5884420871734619,196618,0,,0,,b08ce26436192325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,room_egress_API,stereo_pair_call,65536,0.5256726129155149,196623,0,,0,,b1f06c17bf936099
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,chorus_ingress,stereo_pair_call,65536,0.4851539134979248,196619,0,,0,,6cff570ab6192325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,chorus_egress,stereo_pair_call,65536,0.5069696709839752,196619,0,,0,,66795f22676d0cc5
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,phaser_ingress,stereo_pair_call,65536,0.5069696709839752,196619,0,,0,,66795f22676d0cc5
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,phaser_egress,stereo_pair_call,65536,0.5884420871734619,196618,0,,0,,b08ce26436192325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,delay_ingress,stereo_pair_call,65536,0.5884420871734619,196618,0,,0,,b08ce26436192325
+244,CXS SQ2,baseline,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,delay_egress,stereo_pair_call,65536,0.5884420871734619,196618,0,,0,,b08ce26436192325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,voice_pre_amp,synthesis_voice_call,394947,2.3154376848988005,86899,34214,65581,34214,65581,f00446ece3cf868f
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,voice_post_amp,synthesis_voice_call,394947,2.4931410362608575,65600,4845,65565,4845,65565,815fbb6fbb875ed5
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,sum_pre_static_gain,stereo_pair_call,262144,5.395135530710236,65600,16897,65558,16897,65558,fd1db657ebe8daf3
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,fx_ingress,stereo_pair_call,262144,0.5333060951285857,65600,0,,0,,d0ddd5aa772a6ffb
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,HP_ingress,scalar_channel_call_b0,524288,1,65618,0,,8062,65602,157e352bb6322325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,HP_bounded,scalar_channel_call_b0,524288,1,65618,0,,8062,65602,157e352bb6322325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,HP_egress,scalar_channel_call_b0,524288,1,65618,0,,1074,65602,b78f03e736322325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,EQ_ingress,stereo_pair_call,262144,0.5143052045274141,65600,0,,0,,23d25a315f48ba9b
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,EQ_egress,stereo_pair_call,262144,1,65618,0,,4031,65602,e2cdaac9b9662325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,distortion_ingress,stereo_pair_call,262144,0.5333060951285857,65600,0,,0,,d0ddd5aa772a6ffb
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,distortion_egress,stereo_pair_call,262144,0.5143052045274141,65600,0,,0,,23d25a315f48ba9b
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,inserts_ingress,stereo_pair_call,262144,0.5333060951285857,65600,0,,0,,d0ddd5aa772a6ffb
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,inserts_egress,stereo_pair_call,262144,1,65618,0,,537,65602,4842a5a039662325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,AB_ingress,stereo_pair_call,262144,1.1322737871661877,107749,1357,86750,1357,86750,aab7de08c4cf9bcc
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,AB_egress,stereo_pair_call,262144,1,65618,0,,236,65618,56c30e30f9662325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,fx_egress,stereo_pair_call,262144,1,65618,0,,236,65618,56c30e30f9662325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,post_fx_pre_output_clamp,stereo_pair_call,262144,1,65618,0,,236,65618,56c30e30f9662325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,room_ingress_API,stereo_pair_call,262144,0.9999998807907104,65601,0,,3580,65601,659b5623b9662325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,room_egress_API,stereo_pair_call,262144,1.1322737871661877,107749,1357,86750,1357,86750,aab7de08c4cf9bcc
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,chorus_ingress,stereo_pair_call,262144,1,65618,0,,537,65602,4842a5a039662325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,chorus_egress,stereo_pair_call,262144,1.0380146660653553,142412,65,67099,65,67099,34776bed1a508691
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,phaser_ingress,stereo_pair_call,262144,1.0380146660653553,142412,65,67099,65,67099,34776bed1a508691
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,phaser_egress,stereo_pair_call,262144,0.9999998807907104,65601,0,,3580,65601,659b5623b9662325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,delay_ingress,stereo_pair_call,262144,0.9999998807907104,65601,0,,3580,65601,659b5623b9662325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,full,0,262144,delay_egress,stereo_pair_call,262144,0.9999998807907104,65601,0,,3580,65601,659b5623b9662325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,voice_pre_amp,synthesis_voice_call,0,0,0,0,,0,,cbf29ce484222325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,voice_post_amp,synthesis_voice_call,0,0,0,0,,0,,cbf29ce484222325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,sum_pre_static_gain,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,fx_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,HP_ingress,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,HP_bounded,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,HP_egress,scalar_channel_call_b0,131072,0,0,0,,0,,fb9bebe778e42325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,EQ_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,EQ_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,distortion_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,distortion_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,inserts_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,inserts_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,AB_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,AB_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,fx_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,post_fx_pre_output_clamp,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,room_ingress_API,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,room_egress_API,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,chorus_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,chorus_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,phaser_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,phaser_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,delay_ingress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,preroll,0,65536,delay_egress,stereo_pair_call,65536,0,0,0,,0,,92a1077453a12325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,voice_pre_amp,synthesis_voice_call,12288,2.2013606503841467,69546,1082,65581,1082,65581,07bddbd17fe5f1ff
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,voice_post_amp,synthesis_voice_call,12288,2.4931410362608575,65600,630,65565,630,65565,c1a8c09aabc638c3
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,sum_pre_static_gain,stereo_pair_call,4096,5.395135530710236,65600,995,65558,995,65558,79e626844a7a353f
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,fx_ingress,stereo_pair_call,4096,0.5333060951285857,65600,0,,0,,45a5369dc15d11f7
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,HP_ingress,scalar_channel_call_b0,8192,1,65618,0,,440,65602,e59405fdb7e76325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,HP_bounded,scalar_channel_call_b0,8192,1,65618,0,,440,65602,e59405fdb7e76325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,HP_egress,scalar_channel_call_b0,8192,1,65618,0,,56,65602,5605351637e76325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,EQ_ingress,stereo_pair_call,4096,0.5143052045274141,65600,0,,0,,1d6d70e88fa58a2b
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,EQ_egress,stereo_pair_call,4096,1,65618,0,,220,65602,6931f57375f2f325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,distortion_ingress,stereo_pair_call,4096,0.5333060951285857,65600,0,,0,,45a5369dc15d11f7
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,distortion_egress,stereo_pair_call,4096,0.5143052045274141,65600,0,,0,,1d6d70e88fa58a2b
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,inserts_ingress,stereo_pair_call,4096,0.5333060951285857,65600,0,,0,,45a5369dc15d11f7
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,inserts_egress,stereo_pair_call,4096,1,65618,0,,28,65602,0c7e9b56f5f2f325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,AB_ingress,stereo_pair_call,4096,0.9999997615814351,65601,0,,0,,7e78d0a6ef344625
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,AB_egress,stereo_pair_call,4096,1,65618,0,,36,65618,c1360fe3f5f2f325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,fx_egress,stereo_pair_call,4096,1,65618,0,,36,65618,c1360fe3f5f2f325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,post_fx_pre_output_clamp,stereo_pair_call,4096,1,65618,0,,36,65618,c1360fe3f5f2f325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,room_ingress_API,stereo_pair_call,4096,0.9999998807907104,65601,0,,177,65601,c015a44a75f2f325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,room_egress_API,stereo_pair_call,4096,0.9999997615814351,65601,0,,0,,7e78d0a6ef344625
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,chorus_ingress,stereo_pair_call,4096,1,65618,0,,28,65602,0c7e9b56f5f2f325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,chorus_egress,stereo_pair_call,4096,1.0010848589961685,69352,2,67099,2,67099,b195dd7f327169eb
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,phaser_ingress,stereo_pair_call,4096,1.0010848589961685,69352,2,67099,2,67099,b195dd7f327169eb
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,phaser_egress,stereo_pair_call,4096,0.9999998807907104,65601,0,,177,65601,c015a44a75f2f325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,delay_ingress,stereo_pair_call,4096,0.9999998807907104,65601,0,,177,65601,c015a44a75f2f325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,first,65536,69632,delay_egress,stereo_pair_call,4096,0.9999998807907104,65601,0,,177,65601,c015a44a75f2f325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,voice_pre_amp,synthesis_voice_call,294912,2.309734910023819,164215,23835,98372,23835,98372,0a1d65beec5bfca7
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,voice_post_amp,synthesis_voice_call,294912,1.4275613500412303,164215,3209,98372,3209,98372,7d3fe4bc28a57fd1
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,sum_pre_static_gain,stereo_pair_call,98304,3.192382017813634,109234,12235,98372,12235,98372,66eb6c79ff5552c7
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,fx_ingress,stereo_pair_call,98304,0.3155651564984464,109234,0,,0,,f63097c5b2bf5e03
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,HP_ingress,scalar_channel_call_b0,196608,0.9999998807907104,98372,0,,5878,98372,58ca8c3fbb732325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,HP_bounded,scalar_channel_call_b0,196608,0.9999998807907104,98372,0,,5878,98372,58ca8c3fbb732325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,HP_egress,scalar_channel_call_b0,196608,0.9999998807907104,98553,0,,782,98553,46c068e2bb732325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,EQ_ingress,stereo_pair_call,98304,0.31141727394032026,109234,0,,0,,5992aa24d041d88f
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,EQ_egress,stereo_pair_call,98304,0.9999998807907104,98372,0,,2939,98372,9a86f7b5aaa6a325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,distortion_ingress,stereo_pair_call,98304,0.3155651564984464,109234,0,,0,,f63097c5b2bf5e03
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,distortion_egress,stereo_pair_call,98304,0.31141727394032026,109234,0,,0,,5992aa24d041d88f
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,inserts_ingress,stereo_pair_call,98304,0.3155651564984464,109234,0,,0,,f63097c5b2bf5e03
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,inserts_egress,stereo_pair_call,98304,0.9999998807907104,98553,0,,391,98553,2ac3119eaaa6a325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,AB_ingress,stereo_pair_call,98304,1.1322737871661877,107749,1129,98372,1129,98372,893013ae9f5a7344
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,AB_egress,stereo_pair_call,98304,0.9999998807907104,98376,0,,104,98376,314a4011aaa6a325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,fx_egress,stereo_pair_call,98304,0.9999998807907104,98376,0,,104,98376,314a4011aaa6a325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,post_fx_pre_output_clamp,stereo_pair_call,98304,0.9999998807907104,98376,0,,104,98376,314a4011aaa6a325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,room_ingress_API,stereo_pair_call,98304,0.9999998807907104,98372,0,,2629,98372,1c93dcbbeaa6a325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,room_egress_API,stereo_pair_call,98304,1.1322737871661877,107749,1129,98372,1129,98372,893013ae9f5a7344
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,chorus_ingress,stereo_pair_call,98304,0.9999998807907104,98553,0,,391,98553,2ac3119eaaa6a325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,chorus_egress,stereo_pair_call,98304,1.0380146660653553,142412,52,101448,52,101448,5ee66930c357e093
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,phaser_ingress,stereo_pair_call,98304,1.0380146660653553,142412,52,101448,52,101448,5ee66930c357e093
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,phaser_egress,stereo_pair_call,98304,0.9999998807907104,98372,0,,2629,98372,1c93dcbbeaa6a325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,delay_ingress,stereo_pair_call,98304,0.9999998807907104,98372,0,,2629,98372,1c93dcbbeaa6a325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,held,98304,196608,delay_egress,stereo_pair_call,98304,0.9999998807907104,98372,0,,2629,98372,1c93dcbbeaa6a325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,voice_pre_amp,synthesis_voice_call,1731,2.0909800477652025,196927,349,196839,349,196839,e949daff1cd8603b
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,voice_post_amp,synthesis_voice_call,1731,0.4902224761838754,196608,0,,0,,b6cf7492022ebbb3
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,sum_pre_static_gain,stereo_pair_call,65536,0.5902001892762414,196609,0,,0,,49e2e35b2fd04cd3
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,fx_ingress,stereo_pair_call,65536,0.058340954827807386,196609,0,,0,,1e78e96ec8cd0e11
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,HP_ingress,scalar_channel_call_b0,131072,0.4856632947921753,196619,0,,0,,38337a26c0642325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,HP_bounded,scalar_channel_call_b0,131072,0.4856632947921753,196619,0,,0,,38337a26c0642325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,HP_egress,scalar_channel_call_b0,131072,0.4851539134979248,196619,0,,0,,9cc5106bc0642325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,EQ_ingress,stereo_pair_call,65536,0.06143539347419584,196609,0,,0,,87c9444499630221
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,EQ_egress,stereo_pair_call,65536,0.4856632947921753,196619,0,,0,,15b24333b6192325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,distortion_ingress,stereo_pair_call,65536,0.058340954827807386,196609,0,,0,,1e78e96ec8cd0e11
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,distortion_egress,stereo_pair_call,65536,0.06143539347419584,196609,0,,0,,87c9444499630221
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,inserts_ingress,stereo_pair_call,65536,0.058340954827807386,196609,0,,0,,1e78e96ec8cd0e11
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,inserts_egress,stereo_pair_call,65536,0.4851539134979248,196619,0,,0,,6cff570ab6192325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,AB_ingress,stereo_pair_call,65536,0.4492572698013676,196618,0,,0,,bf09c3cf32d5a42f
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,AB_egress,stereo_pair_call,65536,0.39940667152404785,196623,0,,0,,f1bfc5d6b6192325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,fx_egress,stereo_pair_call,65536,0.39940667152404785,196623,0,,0,,f1bfc5d6b6192325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,post_fx_pre_output_clamp,stereo_pair_call,65536,0.39940667152404785,196623,0,,0,,f1bfc5d6b6192325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,room_ingress_API,stereo_pair_call,65536,0.500807523727417,196618,0,,0,,582e9156b6192325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,room_egress_API,stereo_pair_call,65536,0.4492572698013676,196618,0,,0,,bf09c3cf32d5a42f
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,chorus_ingress,stereo_pair_call,65536,0.4851539134979248,196619,0,,0,,6cff570ab6192325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,chorus_egress,stereo_pair_call,65536,0.4229372371794968,196619,0,,0,,11d584fe00c16a57
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,phaser_ingress,stereo_pair_call,65536,0.4229372371794968,196619,0,,0,,11d584fe00c16a57
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,phaser_egress,stereo_pair_call,65536,0.500807523727417,196618,0,,0,,582e9156b6192325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,delay_ingress,stereo_pair_call,65536,0.500807523727417,196618,0,,0,,582e9156b6192325
+244,CXS SQ2,candidate,historical_H600_1b53_to_80c9_NOT_current_BP,7,tail,196608,262144,delay_egress,stereo_pair_call,65536,0.500807523727417,196618,0,,0,,582e9156b6192325

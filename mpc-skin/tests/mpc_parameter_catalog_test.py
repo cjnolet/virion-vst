@@ -195,6 +195,9 @@ class ParameterCatalogTests(unittest.TestCase):
                     latest_additions.extend(by_id[identity] for identity in MATRIX_CLEAR_CONTROLS)
                     latest_additions.extend(sorted((by_id[identity] for identity in ENVELOPE_FADE_LEVELS),
                                                    key=lambda i:host_name(self.parameters[i]).casefold()))
+                    latest_additions.extend(sorted((index for identity,index in by_id.items()
+                                                    if identity.startswith('visual.eqPath.')),
+                                                   key=lambda i:host_name(self.parameters[i]).casefold()))
                     self.assertEqual(mapping[-len(latest_additions):],latest_additions)
                     before_steppers=mapping[:-len(latest_additions)]
                     self.assertEqual(set(before_steppers[-len(eq_response):]),eq_response)

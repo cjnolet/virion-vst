@@ -125,6 +125,48 @@ template<class Exponential> inline Result triangleAtGivenPhase(std::int32_t phas
         }
     result.bipolarAccumulator=accumulator;return result;
 }
+// Exact P4F4EB callback VALUE law, factored without changing its arithmetic.
+// Signed24 phase, original expanded contour and authenticated original curves.
+// Pure: no source clock, phase/history update, fade or envelope selection.
+template<class Exponential,class Inverse> inline std::optional<Result> sawAtGivenPhase(
+    std::int32_t phase,std::int32_t contourWord,const Exponential& exponentialCurve,
+    const Inverse& inverseCurve) noexcept {
+    if(phase< -8388608||phase>8388607||contourWord<0||contourWord>0x7fffff)return {};
+    constexpr std::int64_t unit=std::int64_t{1}<<24;
+    Result result;std::optional<std::int64_t> accumulator;
+        const auto contour=2*(std::int64_t(contourWord)-0x400000);
+        if(contour==0) {
+            const auto value=-shared::detail::floorShiftI64<1>(std::int64_t(phase)*unit);
+            result={transfer(value),transfer(value+0x400000*unit)};accumulator=value;
+        } else if(contour>0) {
+            const auto coordinate=contour*32;
+            const auto ci=std::size_t(coordinate>>24);
+            const auto cf=std::int32_t((std::uint64_t(coordinate)&0xffffffu)>>1);
+            const auto coefficient=transfer(shared::interpolateSigned24Accumulator(exponentialCurve[0x4c+ci],exponentialCurve[0x4c+ci+1],cf));
+            const auto negated=transfer(-std::int64_t(phase)*unit);
+            const auto value=transfer(shiftedAccumulator(2*std::int64_t(coefficient)*negated,16));
+            const auto half=shared::detail::floorShiftI64<1>(std::int64_t(value)*unit);
+            result={transfer(half),transfer(half+0x400000*unit)};accumulator=half;
+        } else {
+            const auto u=transfer(shared::detail::floorShiftI64<1>(std::int64_t(phase)*unit)+0x400000*unit);
+            auto inverseInput=-contour;
+            if(inverseInput>=0x7e0000)inverseInput=2*(inverseInput-0x7e0000)+0x7e0000;
+            const auto invCoordinate=std::int64_t(transfer(inverseInput*unit))*8;
+            const auto ii=std::size_t(invCoordinate>>24);
+            const auto fraction=std::int32_t((std::uint64_t(invCoordinate)&0xffffffu)>>1);
+            if(ii+1>=inverseCurve.size())return {};
+            const auto inverse=transfer(shared::interpolateSigned24Accumulator(inverseCurve[ii],inverseCurve[ii+1],fraction));
+            const auto y0=transfer(2*std::int64_t(u)*inverse);
+            const auto coordinate=0x4b*unit-16*std::int64_t(y0);
+            const auto ci=shared::detail::floorShiftI64<24>(coordinate);
+            if(ci<0||std::uint64_t(ci+1)>=exponentialCurve.size())return {};
+            const auto cf=std::int32_t((std::uint64_t(coordinate)&0xffffffu)>>1);
+            const auto coefficient=transfer(shared::interpolateSigned24Accumulator(exponentialCurve[std::size_t(ci)],exponentialCurve[std::size_t(ci+1)],cf));
+            const auto value=2*std::int64_t(coefficient)*transfer((0x800000-std::int64_t(u))*unit);
+            result={transfer(value-0x400000*unit),transfer(value)};accumulator=value-0x400000*unit;
+        }
+    result.bipolarAccumulator=accumulator;return result;
+}
 // Execute the original callback after its common phase owner. statusY1 is the
 // captured pre-offset ADD status (bit5 extension), or the actual initializer
 // Y1. historyX1 is zero for service, full descriptor flags on initialization.
@@ -177,38 +219,9 @@ template<class Resource> inline std::optional<Result> dispatchWith(State& s,cons
         result={transfer(shared::detail::floorShiftI64<1>(*value)),transfer(shared::detail::floorShiftI64<1>(*value)+0x400000*unit)};
         accumulator=shared::detail::floorShiftI64<1>(*value);s.phaseHistory=historyX1;
     } else if(d.waveform==0x4f4eb) {
-        const auto contour=2*(std::int64_t(d.contour)-0x400000);
-        if(contour==0) {
-            const auto value=-shared::detail::floorShiftI64<1>(std::int64_t(phase)*unit);
-            result={transfer(value),transfer(value+0x400000*unit)};accumulator=value;
-        } else if(contour>0) {
-            const auto coordinate=contour*32;
-            const auto ci=std::size_t(coordinate>>24);
-            const auto cf=std::int32_t((std::uint64_t(coordinate)&0xffffffu)>>1);
-            const auto coefficient=transfer(shared::interpolateSigned24Accumulator(resources->exponential[0x4c+ci],resources->exponential[0x4c+ci+1],cf));
-            const auto negated=transfer(-std::int64_t(phase)*unit);
-            const auto value=transfer(shiftedAccumulator(2*std::int64_t(coefficient)*negated,16));
-            const auto half=shared::detail::floorShiftI64<1>(std::int64_t(value)*unit);
-            result={transfer(half),transfer(half+0x400000*unit)};accumulator=half;
-        } else {
-            const auto u=transfer(shared::detail::floorShiftI64<1>(std::int64_t(phase)*unit)+0x400000*unit);
-            auto inverseInput=-contour;
-            if(inverseInput>=0x7e0000)inverseInput=2*(inverseInput-0x7e0000)+0x7e0000;
-            const auto invCoordinate=std::int64_t(transfer(inverseInput*unit))*8;
-            const auto ii=std::size_t(invCoordinate>>24);
-            const auto fraction=std::int32_t((std::uint64_t(invCoordinate)&0xffffffu)>>1);
-            if(ii+1>=resources->inverse.size())return {};
-            const auto inverse=transfer(shared::interpolateSigned24Accumulator(resources->inverse[ii],resources->inverse[ii+1],fraction));
-            const auto y0=transfer(2*std::int64_t(u)*inverse);
-            const auto coordinate=0x4b*unit-16*std::int64_t(y0);
-            const auto ci=shared::detail::floorShiftI64<24>(coordinate);
-            if(ci<0||std::uint64_t(ci+1)>=resources->exponential.size())return {};
-            const auto cf=std::int32_t((std::uint64_t(coordinate)&0xffffffu)>>1);
-            const auto coefficient=transfer(shared::interpolateSigned24Accumulator(resources->exponential[std::size_t(ci)],resources->exponential[std::size_t(ci+1)],cf));
-            const auto value=2*std::int64_t(coefficient)*transfer((0x800000-std::int64_t(u))*unit);
-            result={transfer(value-0x400000*unit),transfer(value)};accumulator=value-0x400000*unit;
-        }
-        s.phaseHistory=historyX1;
+        const auto value=sawAtGivenPhase(phase,d.contour,resources->exponential,resources->inverse);
+        if(!value)return {};
+        result=*value;accumulator=value->bipolarAccumulator;s.phaseHistory=historyX1;
     } else if(d.waveform==0x334) {
         result=triangleAtGivenPhase(phase,d.contour,resources->exponential);
         accumulator=result.bipolarAccumulator;

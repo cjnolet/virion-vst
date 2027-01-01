@@ -153,10 +153,17 @@ def native_mpc_parameter_aliases(parameters):
 
 
 EQ_RESPONSE_POINTS = 49
+EQ_PATH_TILE_WIDTH = 128
+EQ_PATH_TILES = 9
+EQ_PATH_SEGMENTS_PER_TILE = 10
+EQ_PATH_COUNT = EQ_PATH_TILES * EQ_PATH_SEGMENTS_PER_TILE
 EQ_REPLACED_TABLE_HANDLES = {
     native_table_key(0, point // NATIVE_TABLE_POINTS, point % NATIVE_TABLE_POINTS)
     for point in range(120,120+EQ_RESPONSE_POINTS)
 }
+
+def eq_path_key(segment):
+    return f'visual.eqPath.{segment}'
 
 
 def make_atlas(path,step,height,colour,bands=1):

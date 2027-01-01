@@ -1,0 +1,27 @@
+{
+  "status": "ISOLATED_PLACEMENT_SUPPORTED_TARGETED_QUALITY_MIXED_NOT_ACTIVATED",
+  "source_file": "include/virion/extended_effects.hpp",
+  "before_sha256": "59d7f9143af556adb95f7c212ba658df23ca2c201b68470d4264caefa1fb2452",
+  "candidate_sha256": "cac6d8108600a85c789f8c49acb1115ffcb4410718dcd61d0858c3d8d0473ec0",
+  "candidate_patch_sha256": "959a7b7a8ab05e18408fd7e0f44a3d6d079a5f555836ff57bb049583b3d5bb56",
+  "unit_revision2": {
+    "data_rows": 80,
+    "compilers": 4,
+    "runs": 4,
+    "optout_bytes_compared": 1572864,
+    "independent_audit_sha256": "dfc234f7bc2b94ea915b56334cc8584ea4e27c7d00007f31912f35f2740e5af8"
+  },
+  "retained_failed_unit_revision1": "Missing Send resource in fixture made ReverbONsilent; stopped after1compiler/1launch, then separately versioned audible synthetic fixture; source patch unchanged. An earlier outer launcher timeout ran zero roles.",
+  "native_factor": {
+    "compilers": 2,
+    "captures": 12,
+    "baseline_current300_exact": 6,
+    "all_candidate_FULL18_exact": true,
+    "strict_CXS_whole_audio_null": true,
+    "independent_audit_sha256": "c55b9530a13c6162137dd6cbe90f5244b1a8ca10291e3c220cf63df0a745c2fb",
+    "regional_csv_sha256": "43d6761dc3397e139553406a598a7abf3d43812d4d18171cba29e7153a85a907"
+  },
+  "causal_result": "VerbPad remains whole WAV/raw exact and16.536dB quiet; placement does not explain it. Heave adds1rail; Shaven full/held worse and first/tail better. Retain source correction and investigate actual kernel/time-varying dependencies.",
+  "limits": "Conditional original source pointer closure; no absolute original bus/clock proof, new original waveform/audio comparison, production activation, MPC/performance or listening acceptance.",
+  "cleanup": "All twelve case workspaces,36audio/event paths, outer workspaces, renderers and unit binaries removed; unique sources/scalar recipes retained."
+}

@@ -49,6 +49,7 @@ struct Result {
     primary_word::Visit visit;
     bool dirtyPitch=false;
     unsigned ordinarySources=2;
+    bool splitRouting=false;
 };
 namespace detail {
 inline I shl(I a,unsigned n)noexcept {return arithmetic::wrap(I((std::uint64_t(a)<<n)&0x00ffffffffffffffULL));}

@@ -129,11 +129,15 @@ inline Status prepare(const part_control::PartSnapshot& part,const source_owner:
     gy(0x46a52)=Word(arithmetic::s24(py(-1)+0x800000+px(0xd)));s.xB1A=Word(px(0xd));
     // P88B -> P60A restores the alternate patch when requested. It compares
     // the retained outer count to literal64, not the normalized prior span.
-    const bool split=px(0x20)==0x50201;
-    if(split) {
+    const bool splitRouting=px(0x20)==0x50201;
+    const bool splitOutput=splitRouting&&!px(0x127)&&!py(0x127);
+    if(splitRouting) {
         gy(0x46a52)=0x10000;gy(0x46a5d)=1;gy(0x46a5c)=64;gy(0x46a5e)=0;
         code=quality_owner::OscillatorCode::ordinary;
-    } else if(in.qualityX4816D&&gy(0x46a5d)!=64) {
+    }
+    // The advanced descriptors retain Split routing, but select the P60A
+    // single-plane P430 body and reapply the requested quality after P61D.
+    if(!splitOutput&&in.qualityX4816D&&gy(0x46a5d)!=64) {
         gy(0x46a5d)=64;gy(0x46a5c)=2;gy(0x46a5e)=0xc000;
         code=quality_owner::OscillatorCode::alternate;
     }
@@ -155,10 +159,11 @@ inline Status prepare(const part_control::PartSnapshot& part,const source_owner:
     Result r;
     r.dirtyPitch=dirty;
     r.ordinarySources=unsigned(descriptors->ordinarySources);
+    r.splitRouting=splitRouting;
     // With an advanced source present, P56783 calls P70C. The instruction
     // copied into P4A1 is the ordinary operand load, bypassing P53F Ring.
     const bool ring=r.ordinarySources==2 && px(0xd)!=0;
-    r.visit={in.frames55FD9,in.exponent55FDA,0xc00,in.unitY16,code,Word(py(0xd)),Word(px(9)),ring,split};
+    r.visit={in.frames55FD9,in.exponent55FDA,0xc00,in.unitY16,code,Word(py(0xd)),Word(px(9)),ring,splitOutput};
     if(prepareNoise){*noise->shared=*noiseNext;*noise->expanded=*noiseExpanded;*noise->scratch=noiseScratch;}
     physical=p;cache=c;global=g;scratch=s;result=r;return Status::applied;
 }

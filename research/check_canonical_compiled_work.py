@@ -25,27 +25,42 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('firmware', 'original-source', 'original-build', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
-    parser.add_argument('--ubsan', action='store_true')
-    parser.add_argument('--gates', action='store_true', help='Qualify individual P565BA threaded work gates')
-    parser.add_argument('--engine', action='store_true', help='Also compare the joined Engine work call')
+    build_mode = parser.add_mutually_exclusive_group()
+    build_mode.add_argument('--ubsan', action='store_true')
+    build_mode.add_argument('--unoptimized', action='store_true', help='Run a bounded diagnostic build at O0')
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument('--gates', action='store_true', help='Qualify individual P565BA threaded work gates')
+    target.add_argument('--engine', action='store_true', help='Also compare the joined Engine work call')
+    target.add_argument('--tempo', action='store_true', help='Check live tempo selector arithmetic and retirement')
     engine_cohort = parser.add_mutually_exclusive_group()
     engine_cohort.add_argument('--transition', action='store_true',
                                help='Begin the Engine check before original P543D0')
     engine_cohort.add_argument('--dual-wavetable', action='store_true',
                                help='Compare two actual resident Wavetable sources')
+    engine_cohort.add_argument('--voice-schedule',
+                               choices=('ordinary', 'alternate', 'program', 'main-program',
+                                        'main-tail-program', 'main-insert-program', 'main-bus-program',
+                                        'main-primary-program', 'cache-primary-program', 'cache-primary-waits-program',
+                                        'cache-primary-retire-program', 'cache-primary-cycle-program',
+                                        'cache-primary-cycle-input-program',
+                                        'main-raw511-program',
+                                        'hypersaw-program',
+                                        'cache-program', 'ring-program', 'alternate-source-program', 'split-source-program', 'advanced',
+                                        'retained', 'retained-extra', 'primary', 'all'),
+                               help='Compare two retained voices through the original scheduler and cache paths')
     args = parser.parse_args()
     args.original_build = args.original_build.resolve(strict=True)
     args.original_source = args.original_source.resolve(strict=True)
-    require(not (args.gates and args.engine), 'Choose a gate or Engine comparison')
-    require(args.engine or not (args.transition or args.dual_wavetable),
-            'The transition and dual-Wavetable cohorts require --engine')
+    require(args.engine or not (args.transition or args.dual_wavetable or args.voice_schedule),
+            'The transition, dual-Wavetable and voice-schedule cohorts require --engine')
     require(not args.output.exists(), 'Use a fresh private receipt')
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root / 'comparison'))
     from reference_diagnostics import check_reference_log
 
     source = root / 'comparison/reference' / (
-        'canonical_work_gates_check.cpp' if args.gates else 'canonical_compiled_work_check.cpp'
+        'canonical_work_gates_check.cpp' if args.gates else
+        'canonical_tempo_frame_check.cpp' if args.tempo else 'canonical_compiled_work_check.cpp'
     )
     support = [root / 'tests/allocation_probe.cpp'] if args.gates else []
     includes = Path(get_include())
@@ -67,7 +82,13 @@ def main():
                'Classic first, Wavetable second; local control and ready allocator state')
     if args.dual_wavetable:
         fixture = 'Two Wavetable sources use original resident ROM0; local PART state'
-    report = dict(scope=scope, fixture=fixture, source_sha256=hashes, runs=[], ubsan=args.ubsan)
+    if args.voice_schedule:
+        fixture = f'Two retained voices across two original visits per {args.voice_schedule} scheduler'
+    if args.tempo:
+        scope = 'Actual P53842 call through live tempo selector return at P53107'
+        fixture = 'Authored phase and rate controls, three internal selectors, quiet board'
+    report = dict(scope=scope, fixture=fixture, source_sha256=hashes, runs=[], ubsan=args.ubsan,
+                  unoptimized=args.unoptimized)
     report['joined_engine'] = args.engine
     report['starts_before_live_copy'] = args.transition
     scratch = None
@@ -117,7 +138,7 @@ def main():
                         stream.write(f'{area:x} {address:x} {value:x}\n')
             report['seed_sha256'] = sha256(seed)
             extra = []
-            if not args.gates:
+            if not (args.gates or args.tempo):
                 bindings = scratch / 'source-bindings'
                 data, meta = recover(memory)
                 bindings.write_bytes(data)
@@ -147,7 +168,23 @@ def main():
                 extra.append('transition')
             if args.dual_wavetable:
                 extra.append('dual-wavetable')
-            flags = ['-O2']
+            advanced = tuple(f'model-{model}' for model in range(2, 8))
+            primary = ('main-primary-program', 'cache-primary-program', 'cache-primary-waits-program',
+                       'cache-primary-retire-program', 'cache-primary-cycle-program')
+            schedules = ()
+            if args.voice_schedule == 'all':
+                schedules = ('ordinary', 'alternate', 'program', 'main-program', 'hypersaw-program',
+                             'cache-program', 'ring-program', 'alternate-source-program',
+                             'split-source-program', 'main-tail-program', 'main-insert-program',
+                             'main-bus-program', 'main-raw511-program', *primary, 'retained', 'retained-extra', *advanced)
+            elif args.voice_schedule == 'advanced':
+                schedules = advanced
+            elif args.voice_schedule == 'primary':
+                schedules = primary
+            variants = [[f'schedule-{mode}'] for mode in schedules] if schedules else [
+                [f'schedule-{args.voice_schedule}'] if args.voice_schedule else []
+            ]
+            flags = ['-O0' if args.unoptimized else '-O2']
             if args.ubsan:
                 flags = ['-O1', '-fsanitize=undefined', '-fno-sanitize-recover=all']
             if args.engine:
@@ -161,9 +198,11 @@ def main():
                            '-isystem', cpu, '-isystem', cpu / 'asmjit/src',
                            snapshot / source.relative_to(root),
                            *(snapshot / path.relative_to(root) for path in support),
-                           *libraries, '-lpthread', '-o', binary]),
-                ('original', [binary, seed, *extra])
+                           *libraries, '-lpthread', '-o', binary])
             ]
+            for variant in variants:
+                name = f'original-{variant[0]}' if schedules else 'original'
+                commands.append((name, [binary, seed, *extra, *variant]))
             for name, command in commands:
                 command = list(map(str, command))
                 try:
@@ -181,10 +220,14 @@ def main():
                 else:
                     log = scratch / 'reference.log'
                     log.write_text(result.stdout)
-                    report['diagnostics'] = check_reference_log(log)
+                    diagnostics = check_reference_log(log)
                     require(result.stdout.count('MMU based DSP memory setup successful') == 1
                             and 'fallback' not in result.stdout.lower(), 'Genuine MMU required')
-                    report['diagnostics']['mmu_mappings'] = 1
+                    diagnostics['mmu_mappings'] = 1
+                    if schedules:
+                        report.setdefault('schedule_diagnostics', {})[name] = diagnostics
+                    else:
+                        report['diagnostics'] = diagnostics
                     for line in result.stdout.splitlines():
                         if line.startswith(('PASS ', 'node ', 'source ', 'mixer ')):
                             print(line, flush=True)

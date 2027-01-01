@@ -17,6 +17,9 @@ namespace virion::ti2::canonical_program_supervisor {
 using Word=wave_cache::Word;using I=wave_cache::I;using Registers=canonical_registers::State;using Space=wave_cache::Space;using Journal=program_context::Journal;
 enum class Status {applied,invalidInput,missingWord,invalidAddress,unsupportedAddressing,capacity,unsupportedEntry,unsupportedCall,unsupportedGraph,invalidSequence,missingContext};
 struct Result {Status status=Status::applied;unsigned endpoint=0,nextEntry=0;explicit operator bool()const noexcept{return status==Status::applied;}};
+enum class VoiceVisit {retired,skipped,work};
+struct VoiceLoop {bool active=false,alternate=false;unsigned remaining=0;};
+enum class ProgramVisit {next,selected,cache};
 // P53859 begins the asynchronous cache service. A main-loop owner must be
 // able to publish supervisor stores before running that staged service.
 enum class Boundary {complete,beforeCache53859};
@@ -26,6 +29,11 @@ struct Reject {
  template<class Read,class Writes>Status segment(unsigned,unsigned,Registers&,const Read&,Writes&)const noexcept{return Status::unsupportedCall;}
 };
 namespace detail {
+inline Result graphResult(Status status,unsigned entry)noexcept{return {status,entry};}
+inline Result graphResult(Result result,unsigned entry)noexcept {
+ if(!result.endpoint)result.endpoint=entry;
+ return result;
+}
 template<class Calls,class Read,class Writes>
 auto graph(Calls& calls,unsigned entry,unsigned stop,Registers& r,const Read& read,Writes& writes,const canonical_registers::ReturnStack* stack,std::optional<unsigned> la,int)noexcept
  ->decltype(calls.graph(entry,stop,r,read,writes,stack,la)){return calls.graph(entry,stop,r,read,writes,stack,la);}
@@ -98,7 +106,14 @@ public:
   const auto status=canonical_registers::callReceiver(calls,entry,r,read,this->writes,stackKnown?&actualStack:nullptr,actualLoopAddress);if(status!=Status::applied)issue={status,entry};return good();
  }
  bool graph(unsigned continuation)noexcept {
-  if(!good())return false;if(r.r[5]==continuation)return true;const auto read=reader();const auto status=detail::graph(calls,r.r[5],continuation,r,read,this->writes,stackKnown?&actualStack:nullptr,actualLoopAddress,0);if(status!=Status::applied)issue={status,r.r[5]};return good();
+  if(!good())return false;
+  const auto entry=r.r[5];
+  if(entry==continuation)return true;
+  const auto read=reader();
+  const auto result=detail::graphResult(detail::graph(calls,entry,continuation,r,read,this->writes,
+                                      stackKnown?&actualStack:nullptr,actualLoopAddress,0),entry);
+  if(!result)issue=result;
+  return good();
  }
  bool context()noexcept {
   if(!good())return false;const auto status=canonical_program_context::process(canonical_program_context::Entry::load5430B,r,this->original,this->writes);using S=canonical_program_context::Status;
@@ -188,42 +203,84 @@ public:
  void voiceTail()noexcept {
   r.y0=get(0x1f52);r.a=I(y(0x28))*q;r.a=wrap(r.a+I(r.y0)*q);r.x1=0x600;if(r.a>=I(r.x1)*q)r.a=wrap(r.a-I(r.x1)*q);put(0x54139,r.y0);put(0x1f52,wave_cache::transfer(r.a));r.a=I(get(0x54b6f))*q;r.x0=get(0x54140);r.a=wrap(r.a+I(r.x0)*q);put(0x54b6f,wave_cache::transfer(r.a));
  }
- void alternateVoice()noexcept {
-  // P5443D visits the declared retained work count directly. Its retirement
-  // branch consumes a DO iteration too; it does not use E8E's budget skip.
-  r.b=I(get(0x1f3e))*q;if(!r.b){voiceTail();return;}
-  r.x0=get(0x1f44);put(0x1f7b,r.x0);r.r[6]=0x1f58;beginCost();r.y0=y(0x29);if(!geometry())return;
-  r.x0=get(0x1f3e);const auto count=bits(r.x0);
-  for(unsigned i=0;i<count&&good();++i){
-   if(!external(0x54419))return;r.a=I(get(0x1f87))*q;r.b=I(get(0x543ce))*q;
-   if(r.a>=0&&r.b>r.a){if(!external(0x5457d))return;continue;}
-   r.y1=get(0x1f89);r.a=I(r.y1)*q;r.y0=y(0x22);r.a=wrap(r.a+I(r.y0)*q);r.x1=0x600;
-   put(0x54139,r.y1);if(r.a>=I(r.x1)*q)r.a=wrap(r.a-I(r.x1)*q);put(0x1f89,wave_cache::transfer(r.a));workGraph();if(!good())return;
-   r.x0=get(0x5413a);r.y0=get(0x1f86);r.a=wrap(2*I(r.y0)*r.x0);r.x0=get(0x1f87);
-   const auto magnitude=[](I value){return value<0?-value:value;};if(magnitude(r.a)>magnitude(I(r.x0)*q))r.a=wrap(-r.a);put(0x1f87,wave_cache::transfer(r.a));if(!external(0x54426))return;
-  }
-  if(!good())return;r.a=I(get(0x1f3e))*q;r.x0=get(0x1f7b);if(!r.a){voiceTail();return;}
+ void finishAlternateVoice(VoiceLoop& loop)noexcept {
+  loop.active=false;
+  r.a=I(get(0x1f3e))*q;r.x0=get(0x1f7b);if(!r.a){voiceTail();return;}
   put(0x1f44,r.x0);r.y1=get(0x1f3e);r.r[6]=0x1f58;endCost(false);if(good())voiceTail();
  }
- void voice()noexcept {
-  r.b=I(get(0x1f6f))*q;const bool disabled=r.b!=0;r.a=I(get(0x1f47))*q;if(disabled||!good())return;if(r.a&&!leaf(0x54714))return;r.a=I(get(0x1f70))*q;if(r.a){alternateVoice();return;}
+ void beginVoiceSchedule(VoiceLoop& loop,bool alternateEntry=false)noexcept {
+  loop={};
+  if(!alternateEntry){
+   r.b=I(get(0x1f6f))*q;const bool disabled=r.b!=0;r.a=I(get(0x1f47))*q;
+   if(disabled||!good())return;
+   if(r.a&&!leaf(0x54714))return;
+   r.a=I(get(0x1f70))*q;
+   alternateEntry=r.a!=0;
+  }
+  if(alternateEntry){
+   // P5443D's DO count is sampled once. A retired entry consumes a visit.
+   loop.alternate=true;
+   r.b=I(get(0x1f3e))*q;if(!r.b){voiceTail();return;}
+   r.x0=get(0x1f44);put(0x1f7b,r.x0);r.r[6]=0x1f58;beginCost();r.y0=y(0x29);if(!geometry())return;
+   r.x0=get(0x1f3e);loop.remaining=bits(r.x0);
+   loop.active=loop.remaining!=0;
+   if(!loop.active&&good())finishAlternateVoice(loop);
+   return;
+  }
   r.b=I(get(0x548d6))*q;r.x0=0x10000;r.a=dsp_lab::runtime::detail::floorShiftI64<6>(r.b);if(r.a>I(r.x0)*q)r.a=I(r.x0)*q;put(0x5413e,wave_cache::transfer(r.a));r.a=dsp_lab::runtime::detail::floorShiftI64<6>(r.b);if(r.a<I(r.x0)*q)r.a=I(r.x0)*q;put(0x5413f,wave_cache::transfer(r.a));
   r.x1=get(0x1f3f);r.b=I(get(0x5413d))*q;r.b=wrap(r.b-I(r.x1)*q);r.a=I(get(0x1f40))*q;if(r.b<0)r.b=0;r.b=wrap(r.b+r.a);r.y1=get(0x54ab3);rightA(bits(r.y1));r.b=wrap(r.b-r.a);r.a=I(get(0x5413c))*q;r.a=wrap(r.a-r.b);r.x0=0;put(0x1f40,r.x0);put(0x5413c,wave_cache::transfer(r.a));r.a=I(get(0x1f3e))*q;rightA(bits(r.y1));r.y0=get(0x54143);leftA(bits(r.y0));leftA(16);r.a=wrap(r.a+I(r.x1)*q);r.a=wrap(r.a+r.b);r.x0=0;put(0x54140,r.x0);put(0x1f3f,wave_cache::transfer(r.a));if(r.a<=0){voiceTail();return;}
-  r.x0=get(0x1f44);put(0x1f7b,r.x0);r.r[6]=0x1f58;beginCost();r.y0=y(0x2b);if(!geometry())return;
-  for(unsigned visits=0;visits<32768&&good();++visits){
-   if(!external(0x54419))return;r.a=I(get(0x1f87))*q;r.b=I(get(0x543ce))*q;
-   if(r.a>=0&&r.b>r.a){r.a=I(get(0x1f7e))*q;r.x0=0x20000;if(r.a<=I(r.x0)*q){if(!external(0x5457d))return;r.a=I(get(0x1f3e))*q;if(!r.a){voiceTail();return;}continue;}}
-   r.a=I(get(0x1f89))*q;r.b=I(get(0x1f52))*q;r.x1=0x600;if(r.b>r.a)r.b=wrap(r.b-I(r.x1)*q);r.y0=y(0x22);r.y1=wave_cache::transfer(r.a);r.b=wrap(r.b+I(r.y0)*q);bool execute=r.a<r.b;
-   if(!execute){r.b=wrap(r.b-I(r.y0)*q);r.x0=get(0x5413b);r.b=wrap(r.b+I(r.x0)*q);r.a=wrap(r.a+I(r.y0)*q);if(r.a<r.b){r.a=I(get(0x5413c))*q;execute=r.a>0;}}
-   if(execute){
-    r.a=I(get(0x5413c))*q;r.x0=get(0x5413f);r.a=wrap(r.a-I(r.x0)*q);put(0x5413c,wave_cache::transfer(r.a));r.a=I(r.y1)*q;r.a=wrap(r.a+I(r.y0)*q);if(r.a>=I(r.x1)*q)r.a=wrap(r.a-I(r.x1)*q);put(0x54139,r.y1);put(0x1f89,wave_cache::transfer(r.a));workGraph();if(!good())return;
-    r.x0=get(0x5413a);r.y0=get(0x1f86);r.a=wrap(2*I(r.y0)*r.x0);r.x0=get(0x1f87);const auto magnitude=[](I value){return value<0?-value:value;};if(magnitude(r.a)>magnitude(I(r.x0)*q))r.a=wrap(-r.a);put(0x1f87,wave_cache::transfer(r.a));r.a=I(get(0x54140))*q;r.a=wrap(r.a+q);put(0x54140,wave_cache::transfer(r.a));if(!external(0x54426))return;
-   }
-   r.a=I(get(0x5413c))*q;r.x0=0x10000;r.a=wrap(r.a+I(r.x0)*q);r.b=I(get(0x1f3f))*q;r.x1=get(0x5413e);r.b=wrap(r.b-I(r.x1)*q);put(0x5413c,wave_cache::transfer(r.a));put(0x1f3f,wave_cache::transfer(r.b));if(r.b>0)continue;
-   r.x0=get(0x1f7b);put(0x1f44,r.x0);r.x0=get(0x1f3f);put(0x5413d,r.x0);r.y1=get(0x54140);r.r[6]=0x1f58;endCost(false);voiceTail();return;
-  }
-  if(good())issue={Status::invalidSequence,0xe8e};
+  r.x0=get(0x1f44);put(0x1f7b,r.x0);r.r[6]=0x1f58;beginCost();r.y0=y(0x2b);
+  loop.active=geometry();
  }
+ VoiceVisit scheduleVoiceVisit(VoiceLoop& loop)noexcept {
+  if(!external(0x54419))return VoiceVisit::skipped;
+  r.a=I(get(0x1f87))*q;r.b=I(get(0x543ce))*q;
+  if(r.a>=0&&r.b>r.a){
+   bool retire=loop.alternate;
+   if(!retire){r.a=I(get(0x1f7e))*q;r.x0=0x20000;retire=r.a<=I(r.x0)*q;}
+   if(retire){
+    if(!external(0x5457d))return VoiceVisit::retired;
+    if(!loop.alternate){r.a=I(get(0x1f3e))*q;if(!r.a){voiceTail();loop.active=false;}}
+    return VoiceVisit::retired;
+   }
+  }
+  if(loop.alternate){
+   r.y1=get(0x1f89);r.a=I(r.y1)*q;r.y0=y(0x22);r.a=wrap(r.a+I(r.y0)*q);r.x1=0x600;
+   put(0x54139,r.y1);if(r.a>=I(r.x1)*q)r.a=wrap(r.a-I(r.x1)*q);put(0x1f89,wave_cache::transfer(r.a));
+   return VoiceVisit::work;
+  }
+  r.a=I(get(0x1f89))*q;r.b=I(get(0x1f52))*q;r.x1=0x600;if(r.b>r.a)r.b=wrap(r.b-I(r.x1)*q);r.y0=y(0x22);r.y1=wave_cache::transfer(r.a);r.b=wrap(r.b+I(r.y0)*q);bool execute=r.a<r.b;
+  if(!execute){r.b=wrap(r.b-I(r.y0)*q);r.x0=get(0x5413b);r.b=wrap(r.b+I(r.x0)*q);r.a=wrap(r.a+I(r.y0)*q);if(r.a<r.b){r.a=I(get(0x5413c))*q;execute=r.a>0;}}
+  if(!execute)return VoiceVisit::skipped;
+  r.a=I(get(0x5413c))*q;r.x0=get(0x5413f);r.a=wrap(r.a-I(r.x0)*q);put(0x5413c,wave_cache::transfer(r.a));r.a=I(r.y1)*q;r.a=wrap(r.a+I(r.y0)*q);if(r.a>=I(r.x1)*q)r.a=wrap(r.a-I(r.x1)*q);put(0x54139,r.y1);put(0x1f89,wave_cache::transfer(r.a));
+  return VoiceVisit::work;
+ }
+ void finishVoiceVisit(VoiceLoop& loop,VoiceVisit visit)noexcept {
+  if(visit==VoiceVisit::work){
+   r.x0=get(0x5413a);r.y0=get(0x1f86);r.a=wrap(2*I(r.y0)*r.x0);r.x0=get(0x1f87);
+   const auto magnitude=[](I value){return value<0?-value:value;};
+   if(magnitude(r.a)>magnitude(I(r.x0)*q))r.a=wrap(-r.a);
+   put(0x1f87,wave_cache::transfer(r.a));
+   if(!loop.alternate){r.a=I(get(0x54140))*q;r.a=wrap(r.a+q);put(0x54140,wave_cache::transfer(r.a));}
+   if(!external(0x54426))return;
+  }
+  if(loop.alternate){if(!--loop.remaining)finishAlternateVoice(loop);return;}
+  if(visit==VoiceVisit::retired)return;
+  r.a=I(get(0x5413c))*q;r.x0=0x10000;r.a=wrap(r.a+I(r.x0)*q);r.b=I(get(0x1f3f))*q;r.x1=get(0x5413e);r.b=wrap(r.b-I(r.x1)*q);put(0x5413c,wave_cache::transfer(r.a));put(0x1f3f,wave_cache::transfer(r.b));if(r.b>0)return;
+  r.x0=get(0x1f7b);put(0x1f44,r.x0);r.x0=get(0x1f3f);put(0x5413d,r.x0);r.y1=get(0x54140);r.r[6]=0x1f58;endCost(false);voiceTail();loop.active=false;
+ }
+ void runVoiceSchedule(bool alternateEntry)noexcept {
+  VoiceLoop loop;
+  beginVoiceSchedule(loop,alternateEntry);
+  for(unsigned visits=0;loop.active&&good();++visits){
+   if(!loop.alternate&&visits==32768){issue={Status::invalidSequence,0xe8e};return;}
+   const auto visit=scheduleVoiceVisit(loop);
+   if(visit==VoiceVisit::work&&good())workGraph();
+   if(good())finishVoiceVisit(loop,visit);
+  }
+ }
+ void alternateVoice()noexcept {runVoiceSchedule(true);}
+ void voice()noexcept {runVoiceSchedule(false);}
  bool allocateWork()noexcept {
   r.a=0;r.r[0]=0x1f77;
   for(unsigned i=0;i<0x15&&good();++i){put(r.r[0],wave_cache::transfer(r.a));step(0,1);}
@@ -239,51 +296,111 @@ public:
   r.b=0;r.x0=-1;put(0x1f87,r.x0);put(0x1f86,wave_cache::transfer(r.b));r.x0=get(0x54135);put(0x1f45,r.x0);
   r.a=I(get(0x1f3a))*q;if(r.a>=I(0x100000)*q&&!within(0x5468f,[&](){return external(0x56006);}))return;external(0x54426);
  }
+ bool beginRetainedAudio()noexcept {
+  r.a=I(get(0x1f3b))*q;r.x0=0x60000;return good()&&r.a<I(r.x0)*q;
+ }
  void retainedAudio()noexcept {
-  r.a=I(get(0x1f3b))*q;r.x0=0x60000;if(!good())return;
-  if(r.a<I(r.x0)*q){if(!within(0x54620,[&](){audio();return good();}))return;within(0x54622,[&](){account();return good();});}
+  const bool run=beginRetainedAudio();if(!good())return;
+  if(run){if(!within(0x54620,[&](){audio();return good();}))return;within(0x54622,[&](){account();return good();});}
   if(good())issue.nextEntry=0x5385f;
  }
- void extra()noexcept {
+ bool beginExtraWork()noexcept {
   // Original P54624 uses the actual ring meter and retained work owner.
-  r.b=I(get(0x5412e))*q;r.a=-I(0x800000)*q;if(r.b&&!leaf(0x55267))return;
+  r.b=I(get(0x5412e))*q;r.a=-I(0x800000)*q;if(r.b&&!leaf(0x55267))return false;
   r.x0=get(0x1f5b);r.a=wrap(r.a+I(r.x0)*q);r.x0=get(0x1f57);r.a=wrap(r.a+I(r.x0)*q);r.x0=0x400000;
-  if(!good())return;if(r.a>I(r.x0)*q){retainedAudio();return;}
-  r.a=I(get(0x54144))*q;if(!good())return;if(r.a){retainedAudio();return;}
+  if(!good()||r.a>I(r.x0)*q)return false;
+  r.a=I(get(0x54144))*q;if(!good()||r.a)return false;
   r.a=I(get(0x1f39))*q;r.x0=get(0x54131);if(!r.a)r.a=I(r.x0)*q;put(0x545fb,wave_cache::transfer(r.a));
-  r.a=I(get(0x1f6f))*q;if(!good())return;if(r.a){retainedAudio();return;}
-  r.a=I(get(0x1f45))*q;if(!r.a&&!within(0x54644,[&](){initializeExtra();return good();}))return;
-  r.a=I(0x400000)*q;put(0x545fd,wave_cache::transfer(r.a));if(!external(0x54a39))return;
-  r.r[6]=0x1f5a;beginCost();r.y0=y(0x2b);if(!geometry())return;r.r[0]=bits(get(0x1f45));if(!external(0x5441b))return;if(!within(0x54655,[&](){workGraph();return good();})||!external(0x54426))return;
-  r.r[6]=0x1f5a;endCost(true);r.x0=get(0x1f5b);put(0x545fc,r.x0);r.a=I(get(0x548d4))*q;if(!external(0x54a35))return;r.x0=0;put(0x545fd,r.x0);if(good())retainedAudio();
+  r.a=I(get(0x1f6f))*q;if(!good()||r.a)return false;
+  r.a=I(get(0x1f45))*q;if(!r.a&&!within(0x54644,[&](){initializeExtra();return good();}))return false;
+  r.a=I(0x400000)*q;put(0x545fd,wave_cache::transfer(r.a));if(!external(0x54a39))return false;
+  r.r[6]=0x1f5a;beginCost();r.y0=y(0x2b);if(!geometry())return false;r.r[0]=bits(get(0x1f45));return external(0x5441b);
  }
- void retained()noexcept {
-  r.a=I(get(0x545fb))*q;r.x0=0;put(0x545fc,r.x0);if(!good())return;
-  if(r.a<0){issue.nextEntry=0x5385f;return;}
+ bool finishExtraWork()noexcept {
+  if(!external(0x54426))return false;
+  r.r[6]=0x1f5a;endCost(true);r.x0=get(0x1f5b);put(0x545fc,r.x0);r.a=I(get(0x548d4))*q;
+  if(!external(0x54a35))return false;r.x0=0;put(0x545fd,r.x0);return good();
+ }
+ void extra()noexcept {
+  const bool run=beginExtraWork();if(!good())return;
+  if(run&&(!within(0x54655,[&](){workGraph();return good();})||!finishExtraWork()))return;
+  retainedAudio();
+ }
+ bool selectRetainedProgram()noexcept {
+  r.a=I(get(0x545fb))*q;r.x0=0;put(0x545fc,r.x0);if(!good())return false;
+  if(r.a<0){issue.nextEntry=0x5385f;return false;}
   // TEQ changes A without replacing the preceding TST flags. The JEQ
   // therefore skips this frame even when the default pointer is nonzero.
-  const bool empty=r.a==0;r.x0=get(0x54131);if(empty)r.a=I(r.x0)*q;put(0x545fb,wave_cache::transfer(r.a));if(!good())return;
-  if(empty){issue.nextEntry=0x5385f;return;}
-  r.r[1]=bits(wave_cache::transfer(r.a));if(!context())return;r.b=I(get(0x1f3b))*q;r.x0=0x80000;if(!good())return;
-  if(r.b>=I(r.x0)*q){issue.nextEntry=0x5385f;return;}
+  const bool empty=r.a==0;r.x0=get(0x54131);if(empty)r.a=I(r.x0)*q;put(0x545fb,wave_cache::transfer(r.a));if(!good())return false;
+  if(empty){issue.nextEntry=0x5385f;return false;}
+  r.r[1]=bits(wave_cache::transfer(r.a));if(!context())return false;r.b=I(get(0x1f3b))*q;r.x0=0x80000;if(!good())return false;
+  if(r.b>=I(r.x0)*q){issue.nextEntry=0x5385f;return false;}
+  return true;
+ }
+ void retained()noexcept {
+  if(!selectRetainedProgram())return;
   if(!within(0x54617,[&](){control();return good();})||!within(0x54618,[&](){voice();return good();}))return;extra();
  }
  void tail()noexcept {if(!external(0x5fbab)||!external(0x5cc42))return;retained();}
+ ProgramVisit scheduleProgramVisit(bool& fetch)noexcept {
+  // The false case resumes DE2 after P54183 has already selected a row.
+  if(fetch)this->next();
+  fetch=true;
+  if(!good())return ProgramVisit::next;
+  if(!r.a)return ProgramVisit::cache;
+  r.a=I(get(at(1,3)))*q;r.x0=0x70000;r.x1=0x50000;
+  if(r.a>=I(r.x0)*q)return ProgramVisit::next;
+  if(r.a!=I(r.x1)*q){
+   r.a=I(get(at(1,3)))*q;r.x0=0x60000;const bool suspended=r.a==I(r.x0)*q;r.x0=0x40000;
+   if(suspended){
+    r.b=I(get(at(1,0x11)))*q;r.x0=0x40;r.b=wrap(r.b-I(r.x0)*q);if(r.b<=0)r.b=0;put(at(1,0x11),wave_cache::transfer(r.b));
+    if(r.b>0)return ProgramVisit::next;
+    r.x0=get(at(1,1));put(0x54138,r.x0);
+    if(!within(0x54180,[&](){return external(0x541fe);}))return ProgramVisit::next;
+    r.r[1]=bits(get(0x54138));this->select();fetch=false;return ProgramVisit::next;
+   }
+   if(r.a!=I(r.x0)*q){
+    r.x0=0x30000;
+    if(r.a==I(r.x0)*q){
+     r.a=I(get(at(1,4)))*q;
+     if(r.a<=0){r.a=I(get(0x54130))*q;r.a=wrap(r.a+q);r.x0=0x20000;put(at(1,3),r.x0);put(0x54130,wave_cache::transfer(r.a));r.x0=y(0x17);put(at(1,0x13),r.x0);r.x0=0x89d;put(at(1,0x11),r.x0);}
+    }else {
+     r.x0=0x10000;
+     if(r.a==I(r.x0)*q){if(external(0x542b8))r.r[1]=0x1f38;return ProgramVisit::next;}
+    }
+   }
+  }
+  r.b=I(get(at(1,0x11)))*q;
+  if(!r.b){
+   r.a=I(get(at(1,3)))*q;r.x0=0x50000;const bool idle=r.a==I(r.x0)*q;r.x0=0x40000;
+   if(idle){
+    r.a=I(get(at(1,6)))*q;r.x0=get(at(1,4));r.a=wrap(r.a+I(r.x0)*q);
+    if(r.a<=0){
+     r.a=I(get(0x1fab))*q;
+     if(!r.a){r.x0=0x60000;put(at(1,3),r.x0);r.x0=0x204cc;put(at(1,0x11),r.x0);external(0x53dd1);return ProgramVisit::next;}
+    }
+   }else {
+    if(r.a<=I(r.x0)*q){if(external(0x542b8))r.r[1]=0x1f38;}
+    else issue={Status::invalidSequence,0x54152};
+    return ProgramVisit::next;
+   }
+  }
+  r.x0=get(0x54132);r.a=I(get(0x545fb))*q;
+  if(r.a==I(r.x0)*q||!context())return ProgramVisit::next;
+  return ProgramVisit::selected;
+ }
+ void finishProgramVisit()noexcept {account();r.r[1]=0x1f38;}
  void supervisor()noexcept {
   r.r[1]=0;bool fetch=true;
   for(unsigned visits=0;visits<32768&&good();++visits){
-   if(fetch)this->next();fetch=true;if(!good())return;if(!r.a){if(boundary==Boundary::beforeCache53859)issue.nextEntry=0x53859;else tail();return;}r.a=I(get(at(1,3)))*q;r.x0=0x70000;r.x1=0x50000;if(r.a>=I(r.x0)*q)continue;bool deadline=r.a==I(r.x1)*q;
-   if(!deadline){
-    r.a=I(get(at(1,3)))*q;r.x0=0x60000;const bool suspended=r.a==I(r.x0)*q;r.x0=0x40000;
-    if(suspended){r.b=I(get(at(1,0x11)))*q;r.x0=0x40;r.b=wrap(r.b-I(r.x0)*q);if(r.b<=0)r.b=0;put(at(1,0x11),wave_cache::transfer(r.b));if(r.b>0)continue;r.x0=get(at(1,1));put(0x54138,r.x0);if(!within(0x54180,[&](){return external(0x541fe);}))return;r.r[1]=bits(get(0x54138));this->select();fetch=false;continue;}
-    if(r.a==I(r.x0)*q)deadline=true;
-    else {r.x0=0x30000;if(r.a==I(r.x0)*q){r.a=I(get(at(1,4)))*q;if(r.a<=0){r.a=I(get(0x54130))*q;r.a=wrap(r.a+q);r.x0=0x20000;put(at(1,3),r.x0);put(0x54130,wave_cache::transfer(r.a));r.x0=y(0x17);put(at(1,0x13),r.x0);r.x0=0x89d;put(at(1,0x11),r.x0);}}else {r.x0=0x10000;if(r.a==I(r.x0)*q){if(!external(0x542b8))return;r.r[1]=0x1f38;continue;}}deadline=true;}
-   }
-   if(deadline){r.b=I(get(at(1,0x11)))*q;if(!r.b){r.a=I(get(at(1,3)))*q;r.x0=0x50000;const bool idle=r.a==I(r.x0)*q;r.x0=0x40000;
-    if(idle){r.a=I(get(at(1,6)))*q;r.x0=get(at(1,4));r.a=wrap(r.a+I(r.x0)*q);if(r.a<=0){r.a=I(get(0x1fab))*q;if(!r.a){r.x0=0x60000;put(at(1,3),r.x0);r.x0=0x204cc;put(at(1,0x11),r.x0);if(!external(0x53dd1))return;continue;}}}
-    else if(r.a<=I(r.x0)*q){if(!external(0x542b8))return;r.r[1]=0x1f38;continue;}else {issue={Status::invalidSequence,0x54152};return;}
-   }}
-   r.x0=get(0x54132);r.a=I(get(0x545fb))*q;if(r.a==I(r.x0)*q)continue;if(!context())return;control();if(!good())return;voice();if(!good())return;audio();if(!good())return;account();r.r[1]=0x1f38;
+   const auto visit=scheduleProgramVisit(fetch);
+   if(!good())return;
+   if(visit==ProgramVisit::cache){if(boundary==Boundary::beforeCache53859)issue.nextEntry=0x53859;else tail();return;}
+   if(visit==ProgramVisit::next)continue;
+   if(!within(0xdf9,[&](){control();return good();})||
+      !within(0xdfb,[&](){voice();return good();})||
+      !within(0xdfd,[&](){audio();return good();}))return;
+   within(0xdff,[&](){finishProgramVisit();return good();});
   }
   if(good())issue={Status::invalidSequence,0xde0};
  }

@@ -132,13 +132,14 @@ int main(){auto m=std::make_unique<Memory>();auto writes=std::make_unique<s::Jou
  checkLiveRecords();
  auto e=std::make_unique<d::Emission>(manifest());m->x[0x70000]=0x56798;m->x[0x70001]=0xc00;m->x[0x70002]=0xe00;m->y[0x16]=1;m->y[0x22]=64;m->y[0x25]=32;m->y[0x27]=7;
  for(unsigned i=0;i<80;++i){m->y[0xc00+i]=int(i)*15739-100000;m->x[0xc00+i]=int(i)*1713+900000;m->x[0xe00+i]=123;}
- const auto beforeX=m->x;const auto beforeY=m->y;s::Result result;result.model=77;
+ const auto beforeX=m->x;const auto beforeY=m->y;s::Result result;result.model=77;result.n3=0x21;
  allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
  assert(s::process(*e,0,read,*writes,result)==s::Status::applied);
  allocation_probe::trackAllocations=false;assert(!allocation_probe::allocations&&m->x==beforeX&&m->y==beforeY&&result.model==0&&result.output==0xe00&&result.frames==64&&result.offset==7);
+ assert(!result.n3);
  for(unsigned i=0;i<64;++i)assert(writes->latest(0xe00+7+i)==m->y[0xc00+7+i]);
- *saved=*writes;const auto oldResult=result;m->blocked=virion::ti2::wave_cache::key(s::Space::y,0xc00+7+65);
- assert(s::process(*e,0,read,*writes,result)==s::Status::missingWord&&writes->size()==saved->size()&&result.output==oldResult.output&&m->x==beforeX&&m->y==beforeY);m->blocked=0xffffffffu;
+ *saved=*writes;result.n3=0x21;const auto oldResult=result;m->blocked=virion::ti2::wave_cache::key(s::Space::y,0xc00+7+65);
+ assert(s::process(*e,0,read,*writes,result)==s::Status::missingWord&&writes->size()==saved->size()&&result.output==oldResult.output&&result.n3==oldResult.n3&&m->x==beforeX&&m->y==beforeY);m->blocked=0xffffffffu;
  auto bad=*e;bad.nodes[0].runtime=0x56799;assert(s::process(bad,0,read,*writes,result)==s::Status::invalidInput&&writes->size()==saved->size());bad=*e;bad.nodes[0].constructor=0;assert(s::process(bad,0,read,*writes,result)==s::Status::invalidInput);bad=*e;bad.nodes[0].constructor=0x54dfe;bad.nodes[0].count=41;assert(s::process(bad,0,read,*writes,result)==s::Status::invalidInput);bad=*e;bad.sources[0].nodeCount=1025;assert(s::process(bad,0,read,*writes,result)==s::Status::invalidInput);
  writes->clear();for(unsigned i=0;i<s::Journal::capacity();++i)assert(writes->stage(0x111,int(i)));assert(s::process(*e,0,read,*writes,result)==s::Status::capacity&&writes->size()==s::Journal::capacity());
  // Genuine bank alias contract: external Y/X share one physical payload. The
@@ -158,5 +159,21 @@ int main(){auto m=std::make_unique<Memory>();auto writes=std::make_unique<s::Jou
  writes->clear();m->y[0x22]=64;m->y[0x25]=32;m->y[0x26]=31;m->y[0x27]=0;m->y[0x17]=0x7fffff;m->y[0x34]=0;m->y[0x35]=0x5fb96;m->y[0x37]=0;m->y[0x38]=0x8000;m->y[0x39]=0;m->x[0x5fb96]=234567;m->x[0x5fb97]=-765432;
  assert(c::render(read,*writes,0x1000,0x1400)==c::Status::applied);for(unsigned i=0;i<64;++i)assert(writes->latest(0x1400+i)==234567);*saved=*writes;m->blocked=0x5fb97;assert(c::render(read,*writes,0x1000,0x1400)==c::Status::missingWord&&writes->size()==saved->size());m->blocked=0xffffffffu;
  writes->clear();m->y[0x37]=0x400000;m->y[0x39]=1;m->blocked=0x1000+66;assert(c::render(read,*writes,0x1000,0x1400)==c::Status::missingWord&&writes->size()==0);
- std::cout<<"PASS synthetic compiled-source contract: live records/continuation, bank/overlap/pending reads, atomic rollback/capacity, value/copy/generation ownership, Engine hooks, zero processing allocations\n";
+ writes->clear();
+ const auto programCode=[](unsigned at)->std::optional<int>{
+  if(at==0x58059||at==0x1444||at==0x74044)return 0x057415;
+  return {};
+ };
+ const s::HyperSawProgramState<decltype(programCode)> program{programCode};
+ d::EmittedNode event;
+ event.constructor=0x57ffb;event.descriptor=0x5800f;event.runtime=0x1400;
+ assert(program(event,false,*writes)==s::Status::applied&&writes->latest(0x2001444)==0x051415);
+ assert(program(event,true,*writes)==s::Status::applied&&writes->latest(0x2001444)==0x057415);
+ assert(writes->stage(0x2001444,0x005555));
+ assert(program(event,false,*writes)==s::Status::invalidInput&&writes->size()==3);
+ event.runtime=0x74000;
+ assert(program(event,false,*writes)==s::Status::applied&&writes->latest(0x74044)==0x051415);
+ event.runtime=0x1500;
+ assert(program(event,false,*writes)==s::Status::missingWord&&writes->size()==4);
+ std::cout<<"PASS compiled-source contracts, retained records, rollback, engine ownership and HyperSaw branch publication with external aliasing\n";
 }

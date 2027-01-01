@@ -72,10 +72,36 @@ int main(){
     assert(status==c::Status::applied&&vector.source.frames==64&&engineWrites.size());
     seed(c::Space::x,0x72060,0x50201);
     engineWrites.clear();vector.source.frames=999;
-    assert(engine->renderTI2CanonicalPrimarySource(input,code,read,readCode,engineWrites,vector,advance)==c::Status::vectorUnavailable);
+    assert(engine->renderTI2CanonicalPrimarySource(input,code,read,readCode,engineWrites,vector,advance)==c::Status::applied);
+    assert(vector.preparation.primary.splitRouting&&!vector.preparation.primary.visit.splitSources&&vector.source.frames==64);
+    for(unsigned i=0;i<64;++i)assert(!engineWrites.latest(0xc00+i));
+    const auto missingSplitCode=[](unsigned at)->std::optional<int>{if(at==0x712)return {};return 0;};
+    engineWrites.clear();vector.source.frames=999;
+    assert(engine->renderTI2CanonicalPrimarySource(input,code,read,missingSplitCode,engineWrites,vector,advance)==c::Status::missingWord);
     assert(!engineWrites.size()&&vector.source.frames==999);
     seed(c::Space::x,0x72060,0);
    }
+   // P72F updates its Alternate code words together with the geometry.
+   // Both a mixed vector and an admitted dual-compiled pair must retain
+   // those three words for the next supervisor visit.
+   namespace quality=virion::ti2::canonical_quality;
+   seed(c::Space::x,0x4816d,1);seed(c::Space::x,0x48167,0x400000);
+   for(unsigned i=0;i<quality::oscillatorCodeCells.size();++i)
+    seed(c::Space::x,quality::oscillatorCodeTemplates[1][i],int(i+1));
+   engineWrites.clear();vector.source.frames=999;
+   assert(engine->renderTI2CanonicalPrimarySource(input,code,read,readCode,engineWrites,vector,advance,dual)==c::Status::applied);
+   assert(vector.preparation.primary.visit.qualityCode==virion::ti2::quality_owner::OscillatorCode::alternate);
+   assert(vector.source.frames==(dual?0u:64u));
+   for(unsigned i=0;i<quality::oscillatorCodeCells.size();++i)
+    assert(engineWrites.latest((2u<<24)|quality::oscillatorCodeCells[i])==int(i+1));
+   const auto missingQualityWord=[&](c::Space space,unsigned at)->std::optional<int>{
+    if(space==c::Space::x&&at==quality::oscillatorCodeTemplates[1][2])return {};
+    return read(space,at);
+   };
+   engineWrites.clear();vector.source.frames=999;
+   assert(engine->renderTI2CanonicalPrimarySource(input,code,missingQualityWord,readCode,engineWrites,vector,advance,dual)==c::Status::missingWord);
+   assert(!engineWrites.size()&&vector.source.frames==999);
+   seed(c::Space::x,0x4816d,0);
   }
   seed(c::Space::x,0x72167,0);
   seed(c::Space::y,0x722d0,0);

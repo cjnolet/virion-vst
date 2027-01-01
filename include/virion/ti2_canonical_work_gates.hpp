@@ -9,7 +9,7 @@ using canonical_wave::Space;
 using canonical_wave::Journal;
 
 enum class Status {applied,notGate,invalidInput,missingWord,capacity};
-struct Result {unsigned successorRecord=0,r3=0,r5=0;bool jumped=false;};
+struct Result {unsigned successorRecord=0,r3=0,r5=0;bool jumped=false;std::optional<unsigned> n3{},n4{};};
 
 inline bool supported(unsigned constructor)noexcept {
  return constructor==0x54dea||constructor==0x54dfe||constructor==0x54e61||constructor==0x54e9a;
@@ -35,7 +35,8 @@ std::optional<bool> stageHistory(canonical_wave::Access<Read>& access,unsigned a
 
 // One original threaded gate at an authenticated live X record. The work
 // owner authenticates the input PC and the returned successor in its compiler
-// directory. This step returns only its actual canonical stores and R3/R5.
+// directory. The unconditional gate returns its fixup in N3 and the
+// conditional gates return theirs in N4.
 // P54E05/E6E/EAC prefetch the fallthrough runtime even when they branch.
 template<class Read>
 Status process(const descriptor_compiler::EmittedNode& node,unsigned liveRecord,unsigned r3,
@@ -94,8 +95,8 @@ Status process(const descriptor_compiler::EmittedNode& node,unsigned liveRecord,
    jump=*branch;
   }
  }
+ const unsigned offset=descriptor_compiler::b::bits(*relative);
  if(jump){
-  const unsigned offset=descriptor_compiler::b::bits(*relative);
   if(offset>=detail::addressEnd-fixup)return Status::invalidInput;
   nextRecord=fixup+offset;
   if(nextRecord<=liveRecord)return Status::invalidInput;
@@ -105,6 +106,8 @@ Status process(const descriptor_compiler::EmittedNode& node,unsigned liveRecord,
  if(!runtime||*runtime<=0||unsigned(*runtime)>=detail::addressEnd)return Status::invalidInput;
  writes=pending;
  result={nextRecord,nextRecord+1,unsigned(*runtime),jump};
+ if(node.constructor==0x54dea)result.n3=offset;
+ else result.n4=offset;
  return Status::applied;
 }
 } // namespace virion::ti2::canonical_work_gates

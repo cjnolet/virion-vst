@@ -1,0 +1,19 @@
+{
+  "status": "ISOLATED_NOT_ACTIVATED",
+  "baseline_head": "2d37b5705e8335e630a694e38a746ac51b24e56e",
+  "baseline": "Current local BP/A104/Rotary correction source; file hashes identify the actual dirty-source baseline",
+  "candidate": "Recovered Expanded imported Classic Chorus composition, P1 Phaser placement, P2 HP placement; excludes S1 and Cabinet",
+  "source_bindings": {
+    "virion/effects.hpp": {
+      "before_sha256": "16e3b28927be26500773b57239efdc5b11cee448236b1b1d20fca7cad9f1a0e7",
+      "candidate_sha256": "155a82f20604bfbd8074a7deb4b7172c2fda7dfcafe244c72ca8e5a501f67997"
+    },
+    "virion/extended_effects.hpp": {
+      "before_sha256": "59d7f9143af556adb95f7c212ba658df23ca2c201b68470d4264caefa1fb2452",
+      "candidate_sha256": "05c6126b508550fe3ca406324e40d56d81c64976aae9ce68d34f09e47081e637"
+    }
+  },
+  "patch_sha256": "07616f9d6545c534e06e16a419c8b9efe7c1ae9ac6d1bfe243e1a02254c14712",
+  "qualification": "190+194 optimized/sanitizer guard streams, callback20, P1 factor20 and P2 factor20; mixed level/rail outcomes retained",
+  "activation": "No production source/pin change. Full-bank and wrapper qualification not yet performed for this prototype."
+}

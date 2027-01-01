@@ -62,7 +62,7 @@ int main(int argc,char** argv)try {
   require(dsp.writeReg(Reg_SC,TReg5(char(0))),"bad SC write");
   for(unsigned i=0;i<8;++i)setReg(EReg(Reg_M0+i),0xffffffu);
   require(dsp.writeReg(Reg_A,TReg56(0))&&dsp.writeReg(Reg_B,TReg56(0)),"bad accumulator write");
-  setReg(Reg_R3,r3);dsp.setPC(pc);
+  setReg(Reg_N3,0x4321);setReg(Reg_N4,0x1234);setReg(Reg_R3,r3);dsp.setPC(pc);
  };
  const auto stop=[&]{
   unsigned steps=0;
@@ -129,7 +129,11 @@ int main(int argc,char** argv)try {
     std::cerr<<"continuation mismatch: constructor "<<std::hex<<entry.constructor<<std::dec<<" vector "<<test<<'\n';
     return 1;
    }
-   comparisons+=5;
+   require(getReg(Reg_N3)==result.n3.value_or(0x4321),"original gate N3 mismatch");
+   require(result.n3.has_value()==(entry.constructor==0x54dea),"incorrect N3 ownership");
+   require(getReg(Reg_N4)==result.n4.value_or(0x1234),"original gate N4 mismatch");
+   require(result.n4.has_value()==(entry.constructor!=0x54dea),"incorrect N4 ownership");
+   comparisons+=9;
    for(unsigned i=0;i<nativeWords.size();++i){
     if(nativeWords[i]!=get(MemArea_X,live+i)){
      std::cerr<<"live record mismatch: constructor "<<std::hex<<entry.constructor<<std::dec<<" vector "<<test<<" offset "<<i<<'\n';

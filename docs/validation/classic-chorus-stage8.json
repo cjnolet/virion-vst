@@ -1,0 +1,47 @@
+{
+  "status": "HISTORICAL_H600_2BUILD_8OBSERVED_NATIVE_PASS",
+  "scope": "Old1b53\u2192Classic104/UB80c9 only; no BP change. All4baselineanchorsfirst andall8ownarmWAV/raw/FULL18exact.",
+  "first_detected_changed_boundary": "chorus_egress in full/first/held/tail for all4unique patches. Prior matching fingerprints are not intermediate equality proof.",
+  "output_PCM24_near_rails": {
+    "Pressure56_alias120": [
+      1564,
+      1681
+    ],
+    "BassLead37": [
+      8,
+      32
+    ],
+    "EDM197": [
+      2,
+      10
+    ],
+    "CXS244": [
+      406,
+      310
+    ]
+  },
+  "source_relative_original_rail_context": {
+    "Pressure": 6704,
+    "BassLead": 0,
+    "EDM": 0,
+    "CXS": 26
+  },
+  "causal_limits": "Pressure dry AnalogBoost guard isolates first downstream observed bounded Phaser boundary. BassLead/EDM lower Chorus maxima still yield more final AnalogBoost endpoint references; no global gain trim or wrong-processor conclusion. Endpoint references are not universal clipping faults; all>1finalmarkersabsent.",
+  "CSV": {
+    "path": "classic-chorus-stage8.csv",
+    "rows": 1000,
+    "sha256": "9bfc2ca2017b12ec4d4f52e06ac48a40d57b7c6b9b960dc24f306d951cf8a7fc"
+  },
+  "evidence_sha256": {
+    "result": "6b3e2355e1b1271654b2b146386f72de794433e5f886b96199702d498ef6791f",
+    "independent_final_audit": "2b40f04d7e1d304ffb87087eba123d5ff58fc2a9f09e0544c033a19e1f67fa99",
+    "summary": "b9e0d30d865fabb17ceb60e31c48fe275978630709e5fee346fe8734dbf21a0a"
+  },
+  "cleanup": "8caseworkspaces/24WAV-raw-eventpaths and2binaries/archive absent;all561inputs stable.",
+  "not_claimed": [
+    "original intermediate fidelity",
+    "universal word/float domain equivalence",
+    "hardware/listening/CPU acceptance",
+    "preset exceptions or compensating gain"
+  ]
+}

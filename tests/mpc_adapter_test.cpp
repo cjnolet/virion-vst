@@ -1896,6 +1896,91 @@ void testSharedVisualCurveCache() {
     std::cout<<"PASS: shared Main/detail curve cache, preview-bin reuse, independent invalidation, unchanged page geometry and rate/reset behavior\n";
 }
 
+void testStoredPlots() {
+    using namespace virion;
+    using namespace virion_native_graph;
+    const auto plugin=std::make_unique<Virion>(false);
+    const auto& samples=plugin->previewStoredWavePlots();
+    const auto* oscillators=plugin->previewOscillatorTables();
+    check(samples.hasClassic(oscillators),"the wrapper built and loaded the Classic plot samples");
+
+    double waveError=0,pwmError=0;
+    unsigned tables=0;
+    for(unsigned id=0;id<StoredWavePlots::tableCount;++id) {
+        const auto source=plugin->previewTableReference(id);
+        if(!source.frames())continue;
+        ++tables;
+        check(samples.hasTable(source),"the stored wave rows cover the loaded table source");
+        Patch patch;
+        for(double position:{0.,.13,.38,.52,.991,1.}) {
+            const auto trace=samples.table(source,patch,0,position,true);
+            for(unsigned i=0;i<=StoredWavePlots::phases;++i) {
+                const double phase=double(i)/StoredWavePlots::phases;
+                waveError=std::max(waveError,std::abs(trace.sample(phase)-source.sample(patch,0,phase,position,true)));
+            }
+        }
+        if(source.frames()==1) {
+            patch.ti2WavePWM[0]=true;
+            for(unsigned width:{0,1,31,63,64,65,96,127}) {
+                patch.ti2WavePWMWidth[0]=uint8_t(width);
+                const auto trace=samples.table(source,patch,0,.5,false);
+                for(unsigned i=0;i<=StoredWavePlots::phases;++i) {
+                    const double phase=double(i)/StoredWavePlots::phases;
+                    pwmError=std::max(pwmError,std::abs(trace.sample(phase)-source.sample(patch,0,phase,.5,false)));
+                }
+            }
+        }
+    }
+    check(tables>0 && waveError<.00013,"all projected reference tables stay within one stored sample step");
+    check(pwmError<.012,"single-frame PWM lookup preserves the original active trace to within one display pixel");
+
+    if(oscillators && oscillators->hasSubMix && oscillators->hasPitchWarp) {
+        check(samples.hasHyperSaw(),"the offline HyperSaw grid is loaded");
+        std::array<float,virion_visual::wavePoints+1> live{},baked{};
+        for(unsigned d:{0,32,64,96,127})for(unsigned s:{0,48,104,127})for(unsigned sync:{0,64,127}) {
+            hyperSawScope(live.data(),*oscillators,d,s,sync);
+            samples.hyperScope(baked.data(),d,s,sync);
+            check(live==baked,"HyperSaw grid nodes reproduce the original quantized trace");
+        }
+    }
+
+    std::ifstream filterFile(mpc::contentPath("ti2-filter.tables"));
+    ti2::FilterTables filters;
+    check(filterFile && ti2::loadFilterTables(filterFile,filters),"stored filter contrast requires the packaged filter tables");
+    constexpr std::array modes{FilterMode::lowpass12,FilterMode::lowpass24,FilterMode::highpass12,
+        FilterMode::highpass24,FilterMode::bandpass,FilterMode::notch,FilterMode::bypass,
+        FilterMode::analog1,FilterMode::analog2,FilterMode::analog3,FilterMode::analog4};
+    using namespace virion_visual;
+    filter_plot::Axis axis;
+    double filterError=0;
+    unsigned responses=0;
+    for(double rate:{44100.,48000.,96000.}) {
+        axis.updateRate(rate);
+        for(auto mode:modes)for(double cutoff:{20.,42.,600.,4700.,21000.})for(double q:{.5,1.5,5.,10.})
+            for(unsigned drive:{0,64,127})for(bool cascade:{false,true}) {
+                if(analogFilterMode(mode) && !filters.hasAnalog)continue;
+                Filter filter;
+                configureTI2FilterModel(filter,filters,cutoff,q,mode,cascade,rate,drive);
+                const ConfiguredFilterResponse original(filter,mode,rate);
+                const filter_plot::Response stored(filter,mode,cutoff,q,rate,cascade,true);
+                const filter_plot::Response fallback(filter,mode,cutoff,q,rate,cascade,false);
+                for(int point=0;point<=filterPoints;++point) {
+                    const double hz=filterResponseFrequency(point,filterPoints,rate);
+                    const auto& basis=axis.atBin(point);
+                    const double exact=filterResponseLevel(original(hz)), actual=filterResponseLevel(stored(basis));
+                    const double generic=filterResponseLevel(response(mode,cutoff,q,hz,rate,cascade));
+                    filterError=std::max({filterError,std::abs(actual-exact),
+                        std::abs(filterResponseLevel(fallback(basis))-generic)});
+                    responses+=2;
+                }
+            }
+    }
+    std::cout<<"Stored plots: "<<tables<<" tables, max reference error "<<waveError
+        <<", max PWM error "<<pwmError<<", "<<responses<<" filter points (analog "<<filters.hasAnalog
+        <<"), max level error "<<filterError<<'\n';
+    check(filterError<1e-5,"stored filter basis retains the original clean, analog and generic curve shapes");
+}
+
 void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths=false) {
     using namespace virion;
     for(int position=0;position<=100;++position) {
@@ -2234,7 +2319,7 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
           host.notificationCallbacks.load()==settledCallbacks,
           "settled automatic plots do not repeat host callbacks");
     // Exercise the plugin boundary used when the native host revisits cached
-    // OSC/Main controls. This models parameter reads and harmless readbacks,
+    // OSC, FILTER and MAIN controls. This models parameter reads and harmless readbacks,
     // not native skin construction or its component/listener lifetime.
     const std::array<int,10> oscillatorReadbacks{{kOscillatorTypeParameters[0],
         kClassicUIShapeParameters[0],kClassicDualParameters[0],kWavetableIdParameters[0],
@@ -2247,13 +2332,18 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
         indexOf(*plugin,"resonance2Q"),kClassicUIShapeParameters[0],
         kClassicDualParameters[0],kNativeTableAvailableParameters[0],
         kNativeTablePathParameters[0][1]}};
+    const std::array<int,10> filterReadbacks{{kFilterBaseCutoffParameters[0],kFilterBaseCutoffParameters[1],
+        indexOf(*plugin,"resonanceQ"),indexOf(*plugin,"resonance2Q"),kFilterResponseParameters[0],
+        kFilterResponseParameters[1],virion_native_graph::parameter(3,0),virion_native_graph::parameter(3,288),
+        virion_native_graph::parameter(4,0),virion_native_graph::parameter(4,288)}};
+    const std::array pageReadbacks{mainReadbacks,oscillatorReadbacks,filterReadbacks};
     const std::array<int,2> ordinaryEchoes{{indexOf(*plugin,"unison"),indexOf(*plugin,"cutoffHz")}};
     const auto revisitComputations=plugin->visualComputeCount();
     const auto revisitGraphCallbacks=host.graphCallbacks.load();
     const auto revisitCallbacks=host.notificationCallbacks.load();
     const auto revisitScans=plugin->hostUpdateScanCount();
     for(int revisit=0;revisit<50;++revisit) {
-        const auto& readbacks=revisit%2?mainReadbacks:oscillatorReadbacks;
+        const auto& readbacks=pageReadbacks[size_t(revisit)%pageReadbacks.size()];
         size_t readCount=0;
         for(const int index:readbacks) {
             const int physical=plugin->hostParameter(index);
@@ -2268,7 +2358,7 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
                   "native value/name/display reads leave their parameter unchanged");
             ++readCount;
         }
-        check(readCount>0,"each simulated OSC/Main revisit reads published native handles");
+        check(readCount>0,"each simulated OSC, FILTER or MAIN revisit reads published native handles");
         for(const int index:ordinaryEchoes) {
             const int physical=plugin->hostParameter(index);
             check(physical>=0,"ordinary host readbacks use published sound controls");
@@ -4985,7 +5075,8 @@ void testNativeParameterAliases() {
     }
     const auto state=plugin->internalSaveState();size_t position=12;
     for(int canonical=0;canonical<kParamCount;++canonical) {
-        if(!durableStateParameter(*plugin,canonical))continue;
+        // A native project chunk omits whether the preset popup was open.
+        if(canonical==kUIBrowserOpenIndex || !durableStateParameter(*plugin,canonical))continue;
         check(position<state.size(),"native alias state retains every durable record");
         const size_t length=state[position++];const std::string id(state.begin()+std::ptrdiff_t(position),state.begin()+std::ptrdiff_t(position+length));
         check(id==plugin->param(canonical).id,"native aliasing preserves durable canonical IDs and relative state ordering");
@@ -5972,7 +6063,8 @@ void testHeldNoteLiveEdits(bool requireNative=false) {
             case 3:mapped=std::abs(audible.cutoffHz-600)<.01;break;
             case 4:mapped=std::abs(audible.resonanceQ-5)<1e-6;break;
             case 5:mapped=std::abs(audible.oscillatorMix-.8)<1e-6;break;
-            case 6:mapped=std::abs(audible.detuneCents-37)<1e-6;break;
+            case 6:mapped=audible.ti2PitchControls && audible.ti2FineRaw==37 &&
+                std::abs(audible.detuneCents-100.*37/127.)<1e-6;break;
             case 7:mapped=audible.oscillator1==Waveform::saw && audible.ti2HyperSaw[0] && !edited->getBool(sourceChoice->open);break;
             default:mapped=audible.ti2WaveFmMode==1 && (edited->sourcePhaseRoutingMask()&2u)!=0;break;
         }
@@ -8590,11 +8682,22 @@ void testCompactHostParameters() {
     auto& plugin=*static_cast<Virion*>(effect->object);
     const bool grouped=plugin.groupedHostParameters();
     const bool reordered=grouped || plugin.sortedHostParameters();
+    std::ifstream profile(mpc::contentPath("virion-mpc-parameters.profile"));
+    std::string version;
+    int internal=0,advertised=0;
+    check(bool(profile>>version>>internal>>advertised) && internal==kParamCount && advertised==effect->numParams,
+          "the declared compact profile matches the effect");
     int holes=0,canonicalAliases=0,automation=0;
     for(int physical=0;physical<effect->numParams;++physical) {
+        int listed=-1;
+        check(bool(profile>>listed),"the profile identifies every host slot");
         const int canonical=plugin.canonicalHostParameter(physical);
         const auto canAutomate=effect->dispatcher(effect,effCanBeAutomated,physical,0,nullptr,0);
         if(canonical<0) {
+            if(reordered)
+                check(std::find(kRetainedInsertBypassParameters.begin(),kRetainedInsertBypassParameters.end(),listed)
+                          !=kRetainedInsertBypassParameters.end(),
+                      "only retired insert bypass slots are holes in a reordered profile");
             ++holes;
             effect->setParameter(effect,physical,.43f);
             char name[64]={'?'};
@@ -8616,7 +8719,7 @@ void testCompactHostParameters() {
               "published parameters have a reversible, readable canonical binding");
     }
     check(canonicalAliases && automation,"compact build exercises canonical editor aliases and sound automation");
-    check(reordered?holes==0:holes>0,"reordered host slots are dense and legacy slots preserve their holes");
+    if(!reordered)check(holes>0,"legacy slots preserve their holes");
     if(grouped) {
         int previous=-1;
         for(const char* id:{"gain","oscillatorMix","amplitude.attack","cutoffHz","lfo0.rateHz",
@@ -8910,6 +9013,19 @@ void testNativeEQResponse() {
             if(host.values[size_t(kFirstEQResponseParameter)+point].load()!=expected[point])return false;
         return response()==expected;
     };
+    const auto displayPaths=[&] {
+        std::array<std::string,kEQPathParameterCount> paths{};
+        for(size_t segment=0;segment<paths.size();++segment) {
+            const auto physical=plugin.hostParameter(kFirstEQPathParameter+int(segment));
+            check(physical>=0 && !effect->dispatcher(effect,effCanBeAutomated,physical,0,nullptr,0),
+                  "EQ Paths are published display bindings");
+            char text[32]{};
+            effect->dispatcher(effect,effGetParamDisplay,physical,0,text,0);
+            paths[segment]=text;
+            check(paths[segment].empty() || paths[segment].back()=='z',"each active EQ Path is closed");
+        }
+        return paths;
+    };
     set("effects.eqLowGainDb",112);
     // The former18dB fixture exceeds the original TI2 gain range. Exercise
     // its actual +16dB endpoint, keeping the positive shelf/bell assertions.
@@ -8930,10 +9046,14 @@ void testNativeEQResponse() {
         std::cerr<<" ready="<<plugin.ready()<<'\n';
     }
     check(editedReady,"edited shelves and bell update the complete curve delivered to the host");
+    const auto editedPaths=displayPaths();
+    const auto segments=std::count_if(editedPaths.begin(),editedPaths.end(),[](const auto& path){return !path.empty();});
+    check(size_t(segments)>virion_visual::eqTileCount,"the edited bands refine the response beyond a flat trace");
     set("effects.eqMidFrequencyHz",84);
     set("effects.eqMidQ",90);
     check(wait([&]{const auto moved=response();return moved!=edited && displayed(moved);}),
           "the frequency and Q controls update the displayed response");
+    check(displayPaths()!=editedPaths,"the frequency and Q controls invalidate the actual Path display");
     const auto allBands=response();
     constexpr std::array switches{"effects.eqEnabled","effects.eqLowEnabled","effects.eqMidEnabled","effects.eqHighEnabled"};
     constexpr std::array gains{"effects.eqLowGainDb","effects.eqMidGainDb","effects.eqHighGainDb"};
@@ -8969,7 +9089,8 @@ void testNativeEQResponse() {
     check(response().front()>.6f,"host echo cannot overwrite the EQ response");
     const auto saved=plugin.internalSaveState();
     const std::string_view chunk(reinterpret_cast<const char*>(saved.data()),saved.size());
-    check(chunk.find("visual.eq.")==std::string_view::npos,"EQ points stay out of the project chunk");
+    check(chunk.find("visual.eq.")==std::string_view::npos &&
+          chunk.find("visual.eqPath.")==std::string_view::npos,"EQ points and Paths stay out of the project chunk");
     const auto eqValues=[&](const auto& indices) {
         std::array<float,kEqualizerParameters.size()> values{};
         for(size_t axis=0;axis<indices.size();++axis)values[axis]=plugin.get(indices[axis]);
@@ -9571,6 +9692,7 @@ int main(int argc,char** argv) {
     if(argc==2 && (std::string(argv[1])=="--native-tab-graphs-test" || std::string(argv[1])=="--native-graph-demand-test")){testNativeGraphDemand();return 0;}
     if(argc==2 && (std::string(argv[1])=="--native-filter-latest-frame-test" || std::string(argv[1])=="--native-filter-frame-test")){testNativeFilterLatestFrame();return 0;}
     if(argc==2 && std::string(argv[1])=="--shared-visual-cache-test"){testSharedVisualCurveCache();return 0;}
+    if(argc==2 && std::string(argv[1])=="--stored-plots-test"){testStoredPlots();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-wavetable-surface-test"){testAutomaticNativeOscillatorPlots(true);return 0;}
     if(argc==2 && std::string(argv[1])=="--native-wavetable-path-test"){testAutomaticNativeOscillatorPlots(true,true);return 0;}
     if(argc==2 && std::string(argv[1])=="--patch-complexity-test"){testPatchComplexityReadbacks();return 0;}
@@ -9766,6 +9888,10 @@ int main(int argc,char** argv) {
         check(plugin->getInt(kAmplitudeVelocityParameter)==int(raw) && plugin->getInt(kRawAmplitudeVelocityParameter)==int(raw) &&
               plugin->getInt(kTIOriginalAmplitudeVelocityParameter)==int(raw),
               "each amplitude velocity coordinate reaches the native input, alias and retained raw188 byte");
+        if(!plugin->audiblePatch().ti2AmplitudeVelocity || plugin->audiblePatch().ti2AmplitudeVelocityDepth!=raw)
+            std::cerr<<"amplitude velocity: requested="<<raw<<" actual="
+                     <<unsigned(plugin->audiblePatch().ti2AmplitudeVelocityDepth)
+                     <<" enabled="<<plugin->audiblePatch().ti2AmplitudeVelocity<<" ready="<<plugin->ready()<<'\n';
         check(plugin->audiblePatch().ti2AmplitudeVelocity && plugin->audiblePatch().ti2AmplitudeVelocityDepth==raw,
               "amplitude velocity edits reach the actual native renderer input");
     }

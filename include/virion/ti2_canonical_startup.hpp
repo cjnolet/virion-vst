@@ -1,6 +1,8 @@
 #pragma once
+#include "ti2_boot_ram.hpp"
 #include "ti2_part_snapshot.hpp"
 #include "ti2_canonical_memory.hpp"
+#include "ti2_canonical_bus.hpp"
 #include "ti2_linked_allocation.hpp"
 #include "ti2_canonical_resources.hpp"
 #include "ti2_descriptor_compiler.hpp"
@@ -11,6 +13,7 @@ namespace virion::ti2::canonical_startup {
 namespace cm=canonical_memory;namespace rc=resource_completion;namespace dc=descriptor_compiler;namespace pc=program_code;
 using Word=cm::Word;using Area=cm::Area;using Space=wave_cache::Space;
 enum class Status {applied,unprepared,invalidResource,missingMemory,invalidState,capacity,exhausted};
+inline constexpr unsigned controlClearBase=0x49951,controlClearWords=0xe0;
 // This owner represents actual loader/startup stages, not renderer admission.
 // Its sole RAM image is canonical_memory::Owner. The manager's heap is a
 // rebound borrow into that image, including after copies, moves and resets.
@@ -37,6 +40,51 @@ public:
         if(unsigned(area)>2)return {};if(invalidScratchAddress(at)&&invalidScratch_.size()==0x100000)return invalidScratch_[at&0xfffff];return memory_.read(area,at);
     }
     bool writable(unsigned key)const noexcept{return memory_.writableKey(key)||(invalidScratchAddress(key)&&invalidScratch_.size()==0x100000);}
+
+    // Cold control routines precede P53871 heap setup. Their transaction may
+    // update peripheral registers and RAM (including RAM-backed vectors).
+    // The caller retains the journal order and admits actual device events.
+    template<class Journal>
+    Status publishBootStores(canonical_bus::Peripherals& peripherals, const Journal& writes) noexcept {
+        if (!loaded_ || !peripherals.prepared()) return Status::unprepared;
+        if (heapReady_) return Status::invalidState;
+        const auto status = canonical_bus::publish(memory_, peripherals, writes);
+        return status == canonical_bus::Status::applied ? Status::applied : Status::invalidState;
+    }
+
+    // Publish a clocked runtime journal with the free-table view refreshed
+    // from its actual pending RAM. The mixed RAM and I/O writes are checked
+    // together; a rejected DMA or allocation state publishes neither side.
+    template<class Journal>
+    Status publishRuntimeStores(canonical_bus::Peripherals& peripherals, const Journal& writes) noexcept {
+        if(!heapReady_)return Status::unprepared;
+        return publishRuntimeStores(peripherals,writes,manager_);
+    }
+
+    // The cold scratch owner transfers precisely these two pools only after
+    // P4F129 queues them. The enlarged borrow grants access while DMA is still
+    // in flight. Only original P53C24 reclamation adds their free-table rows.
+    template<class Journal>
+    Status publishColdScratchRelease(canonical_bus::Peripherals& peripherals, const Journal& writes) noexcept {
+        if(!heapReady_)return Status::unprepared;
+        if(manager_.heap.coldScratch||memory_.read(Area::x,0x53b09)!=0||memory_.read(Area::x,0x53b0b)!=0)
+            return Status::invalidState;
+        const auto& first=rc::coldScratchPools[0];
+        const auto& second=rc::coldScratchPools[1];
+        const std::array<std::pair<unsigned,Word>,12> expected{{
+            {0x53b09,Word(first.first)},{0x53b0a,Word(second.first)},
+            {0x53b0b,Word(first.first)},{0x53b0c,Word(second.first)},
+            {first.first,first.size},{first.first+1,Word(second.first)},
+            {second.first,second.size},{second.first+1,0},
+            {0xffffef,0x4d},{0xffffee,Word(first.first+unsigned(first.size))},
+            {0xffffed,first.size-3},{0xffffec,rc::pointer(0xd802c1)},
+        }};
+        for(const auto& [at,word]:expected)if(writes.latest(at)!=word)return Status::invalidState;
+        auto next=manager_;
+        next.heap=heapView(true);
+        if(!next.heap.validBacking())return Status::missingMemory;
+        return publishRuntimeStores(peripherals,writes,next);
+    }
 
     // Explicit actual-reference construction, not firmware BSS or a default
     // for missing words. OsTIrus fresh mmap backing is zero; its MMU self-test
@@ -127,8 +175,13 @@ public:
         if(!loaded_)return Status::unprepared;
         wave_cache::Writes writes;
         const auto put=[&](Area area,unsigned at,Word v){return writes.stage(*cm::Owner::key(area,at),v);};
-        for(unsigned i=0;i<0xe0;++i)if(!put(Area::y,0x49951+i,0))return Status::capacity; //51B0B
-        for(auto s:std::array<cm::Seed,20>{{{Area::x,0xc2e,0x80000},{Area::x,0xc1a,0x334},{Area::x,0xc22,0x334},{Area::x,0xc2a,0x334},{Area::x,0x7c,-65536},{Area::y,0x7c,-262144},{Area::x,0x49237,0x50},{Area::x,0x49236,1},{Area::x,0x80,0},{Area::x,0xd58,0},{Area::x,0xcd7,0xce1},{Area::y,0xcd7,0xce1},{Area::x,0xcda,0},{Area::x,0xc87,0x334},{Area::x,0xcd3,0},{Area::x,0x49940,0},{Area::x,0x49941,0},{Area::x,0x4994b,0},{Area::x,0x4994f,0},{Area::x,0x4994e,0}}})if(!put(s.area,s.address,s.value))return Status::capacity;
+        for(unsigned i=0;i<controlClearWords;++i)if(!put(Area::y,controlClearBase+i,0))return Status::capacity; //51B0B
+        for(const auto& store:boot_ram::controlDefaultStores)
+            if(!put(store.area,store.address,store.value))return Status::capacity;
+        for(auto s:std::array<cm::Seed,3>{{{Area::x,0xcd7,0xce1},{Area::y,0xcd7,0xce1},{Area::x,0xcda,0}}})
+            if(!put(s.area,s.address,s.value))return Status::capacity;
+        for(const auto& store:boot_ram::lateControlDefaultStores)
+            if(!put(store.area,store.address,store.value))return Status::capacity;
         //51DC1 exact Single matrix lists. P1D6 gives R4=R1=C40.
         if(!put(Area::y,2,-65536))return Status::capacity;
         for(unsigned i=0;i<20;++i)if(!put(Area::x,0x481ab+i,0))return Status::capacity;
@@ -290,19 +343,33 @@ public:
         return result==wave_cache::Status::applied?Status::applied:result==wave_cache::Status::capacity?Status::capacity:result==wave_cache::Status::missingWord?Status::missingMemory:Status::invalidState;
     }
     Status publish(const wave_cache::Plan& plan)noexcept{
-        if(!heapReady_||!plan.manager.valid()||plan.manager.heap.data!=manager_.heap.data||plan.manager.heap.base!=manager_.heap.base||plan.manager.heap.count!=manager_.heap.count)return Status::invalidState;
+        if(!heapReady_||!plan.manager.valid()||plan.manager.heap.data!=manager_.heap.data||plan.manager.heap.base!=manager_.heap.base||plan.manager.heap.count!=manager_.heap.count||plan.manager.heap.coldScratch!=manager_.heap.coldScratch)return Status::invalidState;
         auto writes=plan.writes;if(!stageFree(plan.manager,writes))return Status::capacity;const auto result=publish(writes);if(result==Status::applied){manager_=plan.manager;rebind();}return result;
     }
 private:
-    static constexpr unsigned heapFirst=0x6f8bd,heapCount=0x50743;
+    static constexpr unsigned heapFirst=rc::heapFirst,heapCount=rc::heapEnd-heapFirst;
     void forget()noexcept{manager_={};allocationReady_=loaded_=heapReady_=false;}
-    void rebind()noexcept{if(heapReady_)manager_.heap={memory_.initializedSpan(Area::x,heapFirst,heapCount),heapFirst,heapCount};}
+    rc::HeapWords heapView(bool coldScratch)noexcept {
+        const auto base=coldScratch?rc::coldScratchPools.front().first:heapFirst;
+        const auto count=rc::heapEnd-base;
+        return {memory_.initializedSpan(Area::x,base,count),base,count,coldScratch};
+    }
+    void rebind()noexcept{if(heapReady_)manager_.heap=heapView(manager_.heap.coldScratch);}
+    template<class Journal>
+    Status publishRuntimeStores(canonical_bus::Peripherals& peripherals,const Journal& writes,rc::State next)noexcept {
+        const auto read=[&](Space area,unsigned at){return memory_.read(area,at);};
+        if(canonical_resources::forwardManager(read,writes,next)!=wave_cache::Status::applied ||
+           canonical_bus::publish(memory_,peripherals,writes)!=canonical_bus::Status::applied)
+            return Status::invalidState;
+        manager_=next;
+        return Status::applied;
+    }
     template<class Read> bool gatherManager(rc::State& next,const Read& read)const noexcept{
         const auto both=[&](Space area,unsigned at)->std::optional<Word>{return area==Space::x?read(at):memory_.read(area,at);};return canonical_resources::gatherManager(both,next)==wave_cache::Status::applied;
     }
     bool refreshManager()noexcept{return gatherManager(manager_,[&](unsigned at){return memory_.read(Area::x,at);});}
     template<class Journal> static bool stageFree(const rc::State& manager,Journal& writes)noexcept{
-        const auto& f=manager.free;if(!f.valid())return false;
+        const auto& f=manager.free;if(!f.valid(manager.heap.coldScratch))return false;
         if(!writes.stage(0x53b03,Word(f.base))||!writes.stage(0x53b04,Word(f.end))||!writes.stage(0x53b05,Word(f.limit))||!writes.stage(0x53b06,f.total))return false;
         for(unsigned i=0;i<f.entries.size();++i)if(!writes.stage(0x53983+2*i,Word(f.entries[i].first))||!writes.stage(0x53984+2*i,f.entries[i].size))return false;return true;
     }

@@ -1,4 +1,5 @@
 #include <virion/ti2_canonical_global_frame.hpp>
+#include <virion/ti2_canonical_pre_serial_frame.hpp>
 #include <virion/ti2_canonical_startup.hpp>
 #include <virion/ti2_canonical_frame_utilities.hpp>
 #include "dsp56kEmu/dsp.h"
@@ -7,6 +8,7 @@
 #include <iostream>
 #include <memory>
 #include <random>
+#include <string_view>
 #include <vector>
 using namespace dsp56k;
 namespace c=virion::ti2::canonical_global_frame;
@@ -17,7 +19,8 @@ namespace s=virion::ti2::canonical_startup;
 struct NoteReject {template<class Read,class Writes>v::canonical_arpeggiator::Status operator()(unsigned,c::Registers&,const Read&,Writes&)noexcept{return v::canonical_arpeggiator::Status::unsupportedCall;}};
 static_assert(!g_useJIT,"Matching interpreter reference required");
 int main(int argc,char** argv){try {
-    if(argc!=2)return 2;
+    const bool joined=argc==3&&std::string_view(argv[2])=="--joined-clock";
+    if(argc!=2&&!joined)return 2;
     DefaultMemoryValidator validator;Peripherals56367 py;Peripherals56362 px(&py);
     Memory original(validator,0x100000,0x100000,0x20000);
     auto dspOwner=std::make_unique<DSP>(original,&px,&py);auto& dsp=*dspOwner;
@@ -43,9 +46,14 @@ int main(int argc,char** argv){try {
     auto writes=std::make_unique<c::Journal>();std::uint64_t checked=0;unsigned visits=0,maximumWrites=0,controls=0,copies=0,resets=0,selected=0,arpPrograms=0,releases=0,saturationChanges=0;
     constexpr std::array<unsigned,15> entries{{0x560d8,0x560a6,0x53632,0x523cd,0x530b6,0x51a80,0x52f9d,0x922,0x50565,0xd84,0x25d,0x5231d,0x5148c,0x53045,0x524d1}};
     std::array<unsigned,15> positives{};
+    constexpr std::array<unsigned,7> prefixEntries{{0x5f236,0x53105,0x53111,0x53c6f,0x5586e,0x529fd,0xd8f}};
+    std::array<unsigned,7> prefixHits{};
+    unsigned scenes=0,capturedPairs=0,rxVisits=0,txVisits=0;
     const std::array<unsigned,6> descriptors{{0x47b4d,0x47b4f,0x47b53,0x47b5f,0x47b67,0x47bd1}};
     std::array<int,6> authentic{};for(unsigned i=0;i<6;++i)authentic[i]=*native.read(cm::Area::x,descriptors[i]+1);bus::Peripherals peripherals;
     for(unsigned scene=0;scene<528;++scene){
+        if(joined&&scene%4!=(scene/8)%4)continue;
+        ++scenes;
         constexpr unsigned part=0x72040,partY=part+0x169;
         for(unsigned i=0;i<0x400;++i)fixture(cm::Area::x,part+i,0);
         fixture(cm::Area::y,0x48468,part);fixture(cm::Area::x,0x54131,0);fixture(cm::Area::x,0x54133,0);fixture(cm::Area::x,0x49236,0);fixture(cm::Area::x,0x4923c,0);
@@ -103,6 +111,27 @@ int main(int argc,char** argv){try {
             // Actual dump startup can terminate at the genuine catalog sentinel.
             fixture(cm::Area::x,0x482e3,-1);fixture(cm::Area::x,0x482bf,0);fixture(cm::Area::x,0x48169,0x10000);
         }
+        if(joined){
+            const unsigned index=scene/4;
+            const auto x=[&](unsigned at,int value){fixture(cm::Area::x,at,value);};
+            const auto y=[&](unsigned at,int value){fixture(cm::Area::y,at,value);};
+            y(0x4a,scene?word():0x400000);y(0x4b,scene?word():0x400000);
+            for(unsigned at:{0x53eb7u,0x53eb8u,0x53eb5u,0x53eb6u,0x48574u,0x48573u,0xb57u})y(at,0);
+            y(0x53ebf,0x30000+int(index%11)*0x1000);y(0x53ebb,int(index%17));
+            y(0x53ecc,index%4?0x101:0x53f00);y(0x53ec1,0);y(0x53ec2,0);y(0x53ec3,0);y(0x53ebd,0x12345);
+            y(0x53eb2,1);y(0x53ec4,0);x(0xb57,0);x(0x53eba,0);
+            x(0x48572,index%2?0:0x140000);x(0x29,0x4cc00);x(0x480c9,0);
+            y(0x4a00b,index%4?0:s::rc::pointer(0xedc987));x(0x53c5c,0);x(0x53c5d,0);
+            // The idle transport cue is relative to this scene's ring base.
+            y(0x4a000+(scene%64)*32+27,0);
+            x(0x5413b,0x1c0+int(index%18)*0x040);y(0x2a,0x200);
+            x(0x5586b,0x300+int(index%11));x(0x5595e,0x101);x(0x5412e,index%3);
+            x(0x55865,0x10000+int(index%16)*1024);x(0x55867,0);x(0x55868,int(index%2)*0x7fff);x(0x483d7,0);
+            x(0x48157,0);x(0x55866,0);x(0x5586a,0);x(0x482be,0);x(0x482bf,0);
+            x(0x482c0,0x101);x(0x482c2,0x522be);x(0x482c8,0);x(0x482c9,0);x(0x482e2,0);
+            x(0x25,index%3?0x4ca80:0x4ca81);x(0x26,0x4ca80);x(0x4ca80,s::rc::pointer(0xfe0000));
+            x(0x27,0x4c400);x(0x28,0x4c400);
+        }
         const std::array<bus::Seed,2> seeds{{{c::Space::x,0xffff8f,0x2800},{c::Space::x,0xffffc2,0x40}}};
         px.write(0xffff8f,0x2800);px.write(0xffffc2,0x40);if(peripherals.prepareActual(seeds.data(),seeds.size())!=bus::Status::applied)return 2;
         c::Registers initial;initial.m.fill(0xffffff);for(unsigned i=0;i<8;++i){initial.r[i]=random()&0xffffffu;initial.n[i]=random()&0xffffffu;}
@@ -116,11 +145,35 @@ int main(int argc,char** argv){try {
             for(unsigned i=0;i<8;++i){wr(EReg(Reg_R0+i),initial.r[i]);wr(EReg(Reg_M0+i),initial.m[i]);wr(EReg(Reg_N0+i),initial.n[i]);}
             for(unsigned i=0;i<4;++i)wr(EReg(Reg_X0+i),unsigned(std::array<int,4>{{initial.x0,initial.x1,initial.y0,initial.y1}}[i]));
             dsp.writeReg(Reg_A,TReg56(std::uint64_t(initial.a)&0xffffffffffffffULL));dsp.writeReg(Reg_B,TReg56(std::uint64_t(initial.b)&0xffffffffffffffULL));
-            original.set(MemArea_P,0x1ef0,0xbf080);original.set(MemArea_P,0x1ef1,0x5630a);original.set(MemArea_P,0x1ef2,0xc1ef2);dsp.setPC(0x1ef0);
+            original.set(MemArea_P,0x1ef0,0xbf080);original.set(MemArea_P,0x1ef1,joined?0x53840:0x5630a);original.set(MemArea_P,0x1ef2,0xc1ef2);dsp.setPC(0x1ef0);
             const auto previousSaturation=native.read(cm::Area::y,partY+0x24);
-            unsigned steps=0;while(unsigned(dsp.getPC().var)!=0x5633f&&steps++<200000){for(unsigned i=0;i<entries.size();++i)positives[i]+=unsigned(dsp.getPC().var)==entries[i];dsp.execInterpreter();}if(unsigned(dsp.getPC().var)!=0x5633f)throw std::runtime_error("original watchdog");
+            const auto oldRx=read(c::Space::x,0x26),oldTx=read(c::Space::x,0x29);
+            std::array<int,2> phasePair{};
+            unsigned steps=0;
+            while(unsigned(dsp.getPC().var)!=0x5633f&&steps++<200000){
+                const unsigned pc=dsp.getPC().var;
+                for(unsigned i=0;i<entries.size();++i)positives[i]+=pc==entries[i];
+                if(joined){
+                    for(unsigned i=0;i<prefixEntries.size();++i)prefixHits[i]+=pc==prefixEntries[i];
+                    if(pc==0x53844){
+                        phasePair={s::rc::pointer(original.get(MemArea_Y,0x4a)),s::rc::pointer(original.get(MemArea_Y,0x4b))};
+                        ++capturedPairs;
+                    }
+                }
+                dsp.execInterpreter();
+            }
+            if(unsigned(dsp.getPC().var)!=0x5633f)throw std::runtime_error("original watchdog");
             auto result=initial;writes->clear();c::ReturnStack stack;stack.size=1;stack.top[0]=0x1ef2;
-            const auto status=c::prepare(result,read,program,*writes,dependencies,stack,0x12345);
+            c::Result status;
+            if(joined){
+                const auto combined=v::canonical_pre_serial_frame::prepare(result,read,program,*writes,dependencies,stack,0x12345);
+                if(!combined){std::cerr<<"joined scene="<<scene<<" tick="<<tick<<" status="<<unsigned(combined.status)<<" at="<<std::hex<<combined.endpoint<<" dependency="<<combined.dependencyStatus<<'\n';return 1;}
+                if(combined.serialCallerStack.size!=2||combined.serialCallerStack.top[0]!=0x5384d||combined.serialCallerStack.top[1]!=0x1ef2||combined.continuation!=0x5633f)
+                    throw std::runtime_error("native joined continuation or stack");
+                if(writes->latest(*bus::key(c::Space::y,0x4a))!=phasePair[0]||writes->latest(*bus::key(c::Space::y,0x4b))!=phasePair[1])
+                    throw std::runtime_error("shared phase pair diverged before the global call");
+                status=combined.globals;
+            }else status=c::prepare(result,read,program,*writes,dependencies,stack,0x12345);
             if(!status){std::cerr<<"native scene="<<scene<<" tick="<<tick<<" status="<<unsigned(status.status)<<" at="<<std::hex<<status.endpoint<<" dependency="<<status.dependencyStatus<<'\n';return 1;}
             // DSP::do_start executes the entire DO recursively in one outer
             // step. PC counters cannot see that nested Saturation receiver.
@@ -142,12 +195,26 @@ int main(int argc,char** argv){try {
             if(!expected||*expected!=actual){std::cerr<<"memory scene="<<scene<<" area="<<unsigned(area)<<" address="<<std::hex<<at<<" native="<<(expected?*expected:0)<<" original="<<actual<<'\n';return 1;}
         }
         if(peripherals.read(c::Space::x,0xffff8f)!=s::rc::pointer(px.read(0xffff8f,Instruction(0)))){std::cerr<<"peripheral scene="<<scene<<" tick="<<tick<<" entry="<<std::hex<<0x5630a<<" native="<<*peripherals.read(c::Space::x,0xffff8f)<<" original="<<s::rc::pointer(px.read(0xffff8f,Instruction(0)))<<" stores="<<std::dec<<writes->size()<<"\n";throw std::runtime_error("peripheral mismatch");}++checked;
+        if(joined){
+            if(peripherals.read(c::Space::x,0xffffc2)!=s::rc::pointer(px.read(0xffffc2,Instruction(0))))throw std::runtime_error("transmit peripheral mismatch");
+            rxVisits+=read(c::Space::x,0x26)!=oldRx;txVisits+=read(c::Space::x,0x29)!=oldTx;
+            ++checked;
+        }
         TReg5 stackCount;dsp.readReg(Reg_SC,stackCount);
-        if(reg(Reg_SP)!=(1u)||unsigned(stackCount.var)!=(1u)||reg(Reg_SSH)!=0x1ef2||reg(Reg_LA)!=0x12345||reg(Reg_LC)!=7||dsp.hasPendingInterrupts())throw std::runtime_error("stack/loop/IRQ boundary mismatch");
+        const unsigned depth=joined?2:1;
+        if(reg(Reg_SP)!=depth||unsigned(stackCount.var)!=depth||reg(Reg_SSH)!=(joined?0x5384d:0x1ef2)||
+           reg(Reg_LA)!=0x12345||reg(Reg_LC)!=7||dsp.hasPendingInterrupts())throw std::runtime_error("stack/loop/IRQ boundary mismatch");
+        if(joined&&unsigned(hiword(dsp.readRegs().ss[1]).var)!=0x1ef2)throw std::runtime_error("lower frame caller changed");
             initial=result;++visits;
         }
     }
     if(!controls||!selected||!resets||!arpPrograms||!releases||!saturationChanges)throw std::runtime_error("missing selected/control positives");
     for(unsigned i=0;i<positives.size();++i){std::cout<<"outerObservedPC="<<std::hex<<entries[i]<<" visits="<<std::dec<<positives[i]<<"\n";if(!positives[i])throw std::runtime_error("missing global service PC "+std::to_string(entries[i]));}
-    std::cout<<"PASS native pre-serial global frame scenes=528 retainedVisits="<<visits<<" callbacks="<<controls<<" saturationChanges="<<saturationChanges<<" selectedCalls="<<selected<<" arpPrograms="<<arpPrograms<<" pendingReleases="<<releases<<" resetMessages="<<resets<<" inputWrites="<<copies<<" checks="<<checked<<" maximumWrites="<<maximumWrites<<" maxError=0; independent physical RAM/I-O and complete represented State at actual PC5633F, caller SSH/LA retained; no serial completion or ordinary playback claim\n";
+    if(joined){
+        for(unsigned i=0;i<prefixHits.size();++i)if(prefixHits[i]!=visits)throw std::runtime_error("missing prefix service PC "+std::to_string(prefixEntries[i]));
+        if(capturedPairs!=visits||!rxVisits||!txVisits)throw std::runtime_error("missing original clock or MIDI queue coverage");
+        std::cout<<"Joined source clock retention through genuine JSR at P5384B: pairs="<<capturedPairs
+                 <<" receiveVisits="<<rxVisits<<" transmitVisits="<<txVisits<<'\n';
+    }
+    std::cout<<"PASS native pre-serial global frame scenes="<<scenes<<" retainedVisits="<<visits<<" callbacks="<<controls<<" saturationChanges="<<saturationChanges<<" selectedCalls="<<selected<<" arpPrograms="<<arpPrograms<<" pendingReleases="<<releases<<" resetMessages="<<resets<<" inputWrites="<<copies<<" checks="<<checked<<" maximumWrites="<<maximumWrites<<" maxError=0; independent physical RAM/I-O and complete represented State at actual PC5633F, caller SSH/LA retained; no serial completion or ordinary playback claim\n";
 }catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}return 0;}

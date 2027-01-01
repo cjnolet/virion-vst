@@ -12,6 +12,13 @@ enum class Result {applied,invalidInput,memory,capacity,address,clock,peripheral
 struct Execution {
  Clock clock;Channel channel;std::uint64_t instructions=0;
  unsigned mask=3;bool prepared=false,preventInterrupt=false;
+ bool validEpoch()const noexcept {
+  const auto now=clock.now();
+  if(!prepared||!channel.valid()||mask>3||!now||*now>instructions)return false;
+  if(!channel.active)return clock.size()==0;
+  const auto event=clock.next();
+  return clock.size()==1&&event&&event->token==0x18&&event->at==channel.completionAt;
+ }
  bool prepareActualDisabled(std::uint64_t actualInstructions,unsigned actualMask,Word dcr,Word dsr,Word ddr,Word dco,bool actualPending,bool actualPrevent)noexcept {
   if(actualMask>3)return false;Execution next;
   if(!next.clock.reset(actualInstructions)||!next.channel.prepareActualDisabled(dcr,dsr,ddr,dco,actualPending))return false;

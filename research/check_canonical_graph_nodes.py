@@ -3,6 +3,7 @@
 import argparse
 import importlib.metadata
 import json
+import shutil
 import subprocess
 import importlib.util
 from pathlib import Path
@@ -17,7 +18,16 @@ def main():
     for name in ('firmware', 'original-source', 'original-build', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--ubsan', action='store_true')
-    parser.add_argument('--work-call', action='store_true')
+    cohort = parser.add_mutually_exclusive_group()
+    cohort.add_argument('--work-call', action='store_true')
+    cohort.add_argument('--main-prefix', action='store_true',
+                        help='Check the actual MAIN detector reset, cell copy, history gate and ring drain')
+    cohort.add_argument('--main-output-nodes', action='store_true',
+                        help='Check MAIN high-pass coefficient/filter and dry gain register boundaries')
+    cohort.add_argument('--main-analog-boost', action='store_true',
+                        help='Check MAIN Analog Boost interpolation and shaping register boundaries')
+    cohort.add_argument('--main-raw511', action='store_true',
+                        help='Check the retained late MAIN Raw511 allocation and delay nodes')
     parser.add_argument('--force-interpreter', action='store_true')
     args = parser.parse_args()
     if args.output.exists():
@@ -26,15 +36,32 @@ def main():
     spec = importlib.util.spec_from_file_location('virion_reference_diagnostics', root / 'comparison/reference_diagnostics.py')
     diagnostics = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(diagnostics)
-    frozen = [*sorted((root / 'include/virion').glob('*.hpp')),
-              root / 'requirements-dsp-lab.txt',
-              root / 'comparison/reference/canonical_graph_nodes_check.cpp',
-              root / 'tests/ti2_canonical_graph_nodes_test.cpp', Path(__file__).resolve()]
-    before = {str(p.relative_to(root)): sha256(p) for p in frozen}
-    report = dict(scope='Actual5EE65/5AF96/5AFC4/5AFF2 gain/mix/ramp nodes, optional supervisor0F59/0F60/ring-meter55267 join; independently retained whole physical P/X/Y and data/address/accumulator registers. Condition flags, complete stack and production renderer activation are not outputs',
-                  source_sha256=before, runs=[], ubsan=args.ubsan, work_call=args.work_call)
+    scripts = (Path(__file__).resolve(), root / 'research/extract_effect_presets.py',
+               root / 'comparison/reference_diagnostics.py', root / 'requirements-dsp-lab.txt')
+    probe = 'comparison/reference/canonical_graph_nodes_check.cpp'
+    native_test = 'tests/ti2_canonical_graph_nodes_test.cpp'
+    allocation = 'tests/allocation_probe.cpp'
+    script_hashes = {str(path.relative_to(root)): sha256(path) for path in scripts}
+    scope = ('MAIN detector reset, scalar copy, current/previous gate, and voice-ring drain'
+             if args.main_prefix else 'MAIN high-pass and dry gain memory and register boundaries'
+             if args.main_output_nodes else 'MAIN Analog Boost interpolation and shaping'
+             if args.main_analog_boost else 'MAIN Raw511 retained allocation and delay'
+             if args.main_raw511 else 'Gain/mix/ramp nodes with optional supervisor and ring-meter join')
+    report = dict(scope=scope, runs=[], ubsan=args.ubsan, work_call=args.work_call,
+                  main_prefix=args.main_prefix, main_output_nodes=args.main_output_nodes,
+                  main_analog_boost=args.main_analog_boost, main_raw511=args.main_raw511)
+    scratch = None
     try:
         with audio_workspace() as scratch:
+            snapshot = scratch / 'source'
+            shutil.copytree(root / 'include', snapshot / 'include')
+            for name in (probe, native_test, allocation, 'tests/allocation_probe.hpp'):
+                target = snapshot / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(root / name, target)
+            source_hashes = {str(path.relative_to(snapshot)): sha256(path)
+                             for path in sorted(snapshot.rglob('*')) if path.is_file()}
+            report['source_sha256'] = {**script_hashes, **source_hashes}
             from extract_effect_presets import extract
             _, _, memory, origin = extract(args.firmware.read_bytes())
             if origin['firmware_sha256'] != '8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a':
@@ -62,7 +89,7 @@ def main():
             report['dependency_install'] = json.loads(importlib.metadata
                 .distribution('freqheads-dsp-lab').read_text('direct_url.json'))
             flags = ['-std=c++17', '-Wall', '-Wextra', '-Werror', '-pedantic',
-                     '-I' + str(root / 'include'), '-I' + str(get_include()),
+                     '-I' + str(snapshot / 'include'), '-I' + str(get_include()),
                      '-isystem', '/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1']
             flags += ['-O1', '-fsanitize=undefined', '-fno-sanitize-recover=all'] if args.ubsan else ['-O2']
             if args.force_interpreter:
@@ -71,11 +98,14 @@ def main():
             commands = [
                 ('original-build', ['c++', *flags, '-DDSP56300_DEBUGGER=0', '-DASMJIT_STATIC',
                                     '-isystem', cpu, '-isystem', cpu / 'asmjit/src',
-                                    root / 'comparison/reference/canonical_graph_nodes_check.cpp',
+                                    snapshot / probe,
                                     *libraries, '-lpthread', '-o', original]),
-                ('original', [original, seed] + (['--work-call'] if args.work_call else [])),
-                ('native-build', ['c++', *flags, root / 'tests/ti2_canonical_graph_nodes_test.cpp',
-                                  root / 'tests/allocation_probe.cpp', '-o', native]),
+                ('original', [original, seed] + (['--work-call'] if args.work_call else
+                                                 ['--main-prefix'] if args.main_prefix else
+                                                 ['--main-output-nodes'] if args.main_output_nodes else
+                                                 ['--main-analog-boost'] if args.main_analog_boost else
+                                                 ['--main-raw511'] if args.main_raw511 else [])),
+                ('native-build', ['c++', *flags, snapshot / native_test, snapshot / allocation, '-o', native]),
                 ('native', [native])]
             for name, command in commands:
                 result = subprocess.run(list(map(str, command)), capture_output=True, text=True, timeout=600)
@@ -90,11 +120,12 @@ def main():
                     report['reference_diagnostics'] = diagnostics.check_reference_log(log)
                     if result.stdout.count('MMU based DSP memory setup successful') != 1 or 'fallback' in result.stdout.lower() or 'set_m@' in result.stdout or 'Configured multiple' in result.stdout:
                         raise RuntimeError('Genuine MMU mapping required')
-            report['source_stable'] = before == {str(p.relative_to(root)): sha256(p) for p in frozen}
+            report['source_stable'] = (all(sha256(root / name) == value for name, value in script_hashes.items())
+                                       and all(sha256(snapshot / name) == value for name, value in source_hashes.items()))
             if not report['source_stable']:
                 raise RuntimeError('Source changed')
     finally:
-        report['scratch_removed'] = not scratch.exists()
+        report['scratch_removed'] = scratch is None or not scratch.exists()
         args.output.parent.mkdir(parents=True, exist_ok=True)
         write_json(args.output, report)
 
