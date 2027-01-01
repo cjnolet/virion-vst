@@ -1380,7 +1380,7 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
             p=params[slot['index']];x=slot['x'];y=slot['y'];w=slot['w'];style=slot['style']
             if 'eq_band_enabled' in slot and not params[slot['eq_band_enabled']]['default']:
                 continue
-            if style in ('mode','fxmini','fxheader','fxenable','fxswitch','chip','arpSetting','modSelect','modDepth','browser','source.mode','source.tableSelector','source.fmSelector','subWaveSwitch','filterChoice') or style.startswith('step.'):continue
+            if style in ('mode','fxmini','fxheader','fxenable','fxswitch','chip','arpSetting','modSelect','modDepth','browser','source.mode','source.tableSelector','subWaveSwitch','filterChoice') or style.startswith('step.'):continue
             if style in ('sourceFMMode','filterSelect'):
                 d.text((x+w/2,y+11),slot.get('caption') or theme.title(p),font=font(14),fill=WHITE,anchor='mm')
                 if page['kind']=='oscCommon':

@@ -1056,11 +1056,11 @@ void testNativeGraphScalars() {
     check(kParamCount>kUINavigationOpenIndex && kUIPageIndex==4725 && kNativeCurveEndParameters==std::array<int,7>{{4717,4718,4719,4720,4721,4722,4723}} &&
           kNativeCurveTimeIndex==4724,"eight native curve parameters append after every old parameter ID");
     constexpr int starts[]={0,97,194,291,580,869,966};
-    constexpr int counts[3][8]={{4,4,3,5,4,6,4,6},{5,5,6,8,7,9,7,9},{4,5,4,6,5,7,5,7}};
+    constexpr int counts[3][8]={{4,4,3,5,4,6,4,6},{5,5,4,6,5,7,5,7},{4,5,4,6,5,7,5,7}};
     for(int osc=0;osc<3;++osc)for(int type=0;type<8;++type) {
         check(sourceControlCount(osc,type)==counts[osc][type],"native scalar geometry matches all 24 source layouts");
         const auto g=geometry({Kind::source,osc,0},type);
-        const int columns=(counts[osc][type]+3)/4;
+        const int columns=std::max(osc==1?2:1,(counts[osc][type]+3)/4);
         check(g.step==(columns==1?11:columns==2?9:8) && g.height==416,"source layout sizes do not depend on display strings");
     }
     std::array<bool,kParamCount> unique{};
@@ -4660,7 +4660,7 @@ void testNativePageQLinks() {
     verify("ui.osc1.link15","wavetable0.id","WAVETABLE");
     verify("ui.osc1.link2","wavetable0.sharpness","INTERP");
     change("source1.algorithm",3);
-    verify("ui.osc2.link16","source1.wavetable.fmMode","FM MODE");
+    verify("ui.oscCommon.link7","source1.wavetable.fmMode","FM MODE");
     verify("ui.oscCommon.link16","ti2WaveFmAmount","FM");
     verify("ui.oscCommon.link5",nullptr,"Unassigned");
     change("source0.algorithm",0);
@@ -4738,8 +4738,8 @@ void testSharedKnobs() {
             <<" readoutLive="<<plugin->getNormalised(binding.readout)<<'\n';
         return result;
     };
-    check(std::count_if(kSharedKnobs.begin(),kSharedKnobs.end(),[](const auto& binding){return binding.caption>=0;})==28,
-          "all 27 source slots and the Filter 2 slot have legacy display bindings");
+    check(std::count_if(kSharedKnobs.begin(),kSharedKnobs.end(),[](const auto& binding){return binding.caption>=0;})==24,
+          "all 23 source slots and the Filter 2 slot have legacy display bindings");
     unsigned active=0,inactive=0;
     // This independent list describes the physical editor's public controls,
     // rather than decoding expected targets from the generated routing table.
@@ -4757,7 +4757,6 @@ void testSharedKnobs() {
             if(mode==3){add("wavePWM"+number+".width","PULSE WIDTH");add("wavePWM"+number+".detune","DETUNE");}
             if(mode>=4)add("grain"+number+".shift","FORMANT");
             if(mode==5 || mode==7){add("grain"+number+".spread","SPREAD");add("grain"+number+".detune","DETUNE");}
-            if(osc==1)add("ti2WaveFmAmount","FM AMOUNT");
         }
         add("oscillator"+std::to_string(osc+1)+"Semitones","SEMITONE");
         if(osc)add(osc==1?"detuneCents":"oscillator3DetuneCents",

@@ -43168,192 +43168,6 @@
           }
         },
         {
-          "key": "SourceFMHeader",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Parameter 1141",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Toggle Switch",
-                "handleName": "Parameter 2206",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Toggle Switch",
-                "handleName": "Parameter 2206",
-                "additionalData": ""
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "ff18191d",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "ff18191d",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Proportional",
-                  "bounds": "0 0 1 1"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "caption",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 13.0
-                      },
-                      "colour": "ffaeb0b7",
-                      "justification": "left",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "FM MODE"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "8 0 70 36"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "value",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 18.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left",
-                      "case": "Original"
-                    },
-                    "type": "Value",
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "80 0 58 36"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "arrow",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 20.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "left",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "v"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "150 0 20 36"
-                }
-              }
-            ]
-          }
-        },
-        {
           "key": "NativeWavetableReferenceSlicesEditorDetail1",
           "value": {
             "version": 2,
@@ -51954,7 +51768,7 @@
           }
         },
         {
-          "key": "p23-sourceRow-osc-185x110-qlink5799",
+          "key": "p23-sourceRow-osc-137x146-qlink5799",
           "value": {
             "version": 2,
             "actions": [
@@ -52020,7 +51834,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 185 110"
+                  "bounds": "0 0 137 146"
                 }
               },
               {
@@ -52058,7 +51872,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 185 18"
+                  "bounds": "0 0 137 18"
                 }
               },
               {
@@ -52085,7 +51899,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "57 18 71 71"
+                  "bounds": "20 18 96 96"
                 }
               },
               {
@@ -52122,14 +51936,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 90 185 20"
+                  "bounds": "0 126 137 20"
                 }
               }
             ]
           }
         },
         {
-          "key": "p4202-sourceRow-osc-185x110-qlink5800",
+          "key": "p4202-sourceRow-osc-137x146-qlink5800",
           "value": {
             "version": 2,
             "actions": [
@@ -52195,7 +52009,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 185 110"
+                  "bounds": "0 0 137 146"
                 }
               },
               {
@@ -52233,7 +52047,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 185 18"
+                  "bounds": "0 0 137 18"
                 }
               },
               {
@@ -52260,7 +52074,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "57 18 71 71"
+                  "bounds": "20 18 96 96"
                 }
               },
               {
@@ -52297,14 +52111,714 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 90 185 20"
+                  "bounds": "0 126 137 20"
                 }
               }
             ]
           }
         },
         {
-          "key": "p4185-sourceRow-osc-186x110-qlink5801",
+          "key": "p159-sourceRow-137x146-semitone-osc-137x146",
+          "value": {
+            "version": 2,
+            "actions": [
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Data",
+                "additionalData": ""
+              },
+              {
+                "version": 1,
+                "onAction": "Double Click",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob bipolar"
+              },
+              {
+                "version": 1,
+                "onAction": "Enter Pressed",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob bipolar"
+              }
+            ],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "focus",
+                  "type": "Focus",
+                  "data": {
+                    "version": 1,
+                    "backgroundColour": "00000000",
+                    "outlineColour": "fff4f3ef",
+                    "backgroundInset": 4.0,
+                    "outlineThickness": 2.0
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "WhenFocussed",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 137 146"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "name",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 18.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "SEMITONE"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 137 18"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "dial",
+                  "type": "Knob",
+                  "data": {
+                    "version": 5,
+                    "knobType": "GenericNoLabel",
+                    "polarity": "BiPolar",
+                    "dragOrientation": "Vertical",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "20 18 96 96"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "value",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 16.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Value",
+                    "handleName": "WithSuffix[ st]/Parameter 159"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 126 137 20"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "p154-sourceRow-137x146-detune-osc-137x146",
+          "value": {
+            "version": 2,
+            "actions": [
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Data",
+                "additionalData": ""
+              },
+              {
+                "version": 1,
+                "onAction": "Double Click",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob bipolar"
+              },
+              {
+                "version": 1,
+                "onAction": "Enter Pressed",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob bipolar"
+              }
+            ],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "focus",
+                  "type": "Focus",
+                  "data": {
+                    "version": 1,
+                    "backgroundColour": "00000000",
+                    "outlineColour": "fff4f3ef",
+                    "backgroundInset": 4.0,
+                    "outlineThickness": 2.0
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "WhenFocussed",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 137 146"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "name",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 18.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "DETUNE"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 137 18"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "dial",
+                  "type": "Knob",
+                  "data": {
+                    "version": 5,
+                    "knobType": "GenericNoLabel",
+                    "polarity": "BiPolar",
+                    "dragOrientation": "Vertical",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "20 18 96 96"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "value",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 16.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Value",
+                    "handleName": "WithSuffix[ ct]/Parameter 154"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 126 137 20"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "p23-sourceRow-88x146-position-osc-88x146-qlink5799",
+          "value": {
+            "version": 2,
+            "actions": [
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Parameter 1134",
+                "additionalData": ""
+              },
+              {
+                "version": 1,
+                "onAction": "Double Click",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
+              },
+              {
+                "version": 1,
+                "onAction": "Enter Pressed",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
+              }
+            ],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "focus",
+                  "type": "Focus",
+                  "data": {
+                    "version": 1,
+                    "backgroundColour": "00000000",
+                    "outlineColour": "fff4f3ef",
+                    "backgroundInset": 4.0,
+                    "outlineThickness": 2.0
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "WhenFocussed",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 88 146"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "name",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 17.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "POSITION"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 88 18"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "dial",
+                  "type": "Knob",
+                  "data": {
+                    "version": 5,
+                    "knobType": "GenericNoLabel",
+                    "polarity": "UniPolar",
+                    "dragOrientation": "Vertical",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "2 18 84 84"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "value",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 16.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Value",
+                    "handleName": "WithSuffix[ %]/Parameter 23"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 126 88 20"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "p4202-sourceRow-89x146-interp-osc-89x146-qlink5800",
+          "value": {
+            "version": 2,
+            "actions": [
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Parameter 1135",
+                "additionalData": ""
+              },
+              {
+                "version": 1,
+                "onAction": "Double Click",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
+              },
+              {
+                "version": 1,
+                "onAction": "Enter Pressed",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
+              }
+            ],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "focus",
+                  "type": "Focus",
+                  "data": {
+                    "version": 1,
+                    "backgroundColour": "00000000",
+                    "outlineColour": "fff4f3ef",
+                    "backgroundInset": 4.0,
+                    "outlineThickness": 2.0
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "WhenFocussed",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 89 146"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "name",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 18.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "INTERP"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 89 18"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "dial",
+                  "type": "Knob",
+                  "data": {
+                    "version": 5,
+                    "knobType": "GenericNoLabel",
+                    "polarity": "UniPolar",
+                    "dragOrientation": "Vertical",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "2 18 85 85"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "value",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 16.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Value",
+                    "handleName": "Parameter 2044"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 126 89 20"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "p4208-sourceRow-osc-89x146-qlink5801",
           "value": {
             "version": 2,
             "actions": [
@@ -52370,7 +52884,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 186 110"
+                  "bounds": "0 0 89 146"
                 }
               },
               {
@@ -52387,7 +52901,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 18.0
+                        "height": 12.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -52395,7 +52909,7 @@
                     },
                     "type": "Text",
                     "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "FM AMOUNT"
+                    "text": "PULSE WIDTH"
                   }
                 },
                 "handle remapping": {
@@ -52408,7 +52922,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 186 18"
+                  "bounds": "0 0 89 18"
                 }
               },
               {
@@ -52435,7 +52949,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "57 18 71 71"
+                  "bounds": "2 18 85 85"
                 }
               },
               {
@@ -52459,7 +52973,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "Parameter 2027"
+                    "handleName": "Parameter 2050"
                   }
                 },
                 "handle remapping": {
@@ -52472,14 +52986,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 90 186 20"
+                  "bounds": "0 126 89 20"
                 }
               }
             ]
           }
         },
         {
-          "key": "p159-sourceRow-191x110-semitone-osc-191x110",
+          "key": "p4209-sourceRow-osc-88x146-qlink5802",
           "value": {
             "version": 2,
             "actions": [
@@ -52487,7 +53001,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Data",
+                "handleName": "Parameter 1137",
                 "additionalData": ""
               },
               {
@@ -52495,14 +53009,14 @@
                 "onAction": "Double Click",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               },
               {
                 "version": 1,
                 "onAction": "Enter Pressed",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob bipolar"
+                "additionalData": "knob overlay"
               }
             ],
             "backgroundData": {
@@ -52545,182 +53059,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 191 110"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "name",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 18.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "SEMITONE"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 191 18"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "dial",
-                  "type": "Knob",
-                  "data": {
-                    "version": 5,
-                    "knobType": "GenericNoLabel",
-                    "polarity": "BiPolar",
-                    "dragOrientation": "Vertical",
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "60 18 71 71"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "value",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 16.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Value",
-                    "handleName": "WithSuffix[ st]/Parameter 159"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 90 191 20"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "p154-sourceRow-191x110-detune-osc-191x110",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Data",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob bipolar"
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob bipolar"
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 191 110"
+                  "bounds": "0 0 88 146"
                 }
               },
               {
@@ -52758,7 +53097,182 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 191 18"
+                  "bounds": "0 0 88 18"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "dial",
+                  "type": "Knob",
+                  "data": {
+                    "version": 5,
+                    "knobType": "GenericNoLabel",
+                    "polarity": "UniPolar",
+                    "dragOrientation": "Vertical",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "2 18 84 84"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "value",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 16.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Value",
+                    "handleName": "Parameter 2051"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 126 88 20"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "p159-sourceRow-89x146-semitone-osc-89x146",
+          "value": {
+            "version": 2,
+            "actions": [
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Data",
+                "additionalData": ""
+              },
+              {
+                "version": 1,
+                "onAction": "Double Click",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob bipolar"
+              },
+              {
+                "version": 1,
+                "onAction": "Enter Pressed",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob bipolar"
+              }
+            ],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "focus",
+                  "type": "Focus",
+                  "data": {
+                    "version": 1,
+                    "backgroundColour": "00000000",
+                    "outlineColour": "fff4f3ef",
+                    "backgroundInset": 4.0,
+                    "outlineThickness": 2.0
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "WhenFocussed",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 89 146"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "name",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 16.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "SEMITONE"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 89 18"
                 }
               },
               {
@@ -52785,7 +53299,182 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "60 18 71 71"
+                  "bounds": "2 18 85 85"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "value",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 16.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Value",
+                    "handleName": "WithSuffix[ st]/Parameter 159"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 126 89 20"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "p154-sourceRow-89x146-fine-tune-osc-89x146",
+          "value": {
+            "version": 2,
+            "actions": [
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Data",
+                "additionalData": ""
+              },
+              {
+                "version": 1,
+                "onAction": "Double Click",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob bipolar"
+              },
+              {
+                "version": 1,
+                "onAction": "Enter Pressed",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob bipolar"
+              }
+            ],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "focus",
+                  "type": "Focus",
+                  "data": {
+                    "version": 1,
+                    "backgroundColour": "00000000",
+                    "outlineColour": "fff4f3ef",
+                    "backgroundInset": 4.0,
+                    "outlineThickness": 2.0
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "WhenFocussed",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 89 146"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "name",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 15.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "FINE TUNE"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 89 18"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "dial",
+                  "type": "Knob",
+                  "data": {
+                    "version": 5,
+                    "knobType": "GenericNoLabel",
+                    "polarity": "BiPolar",
+                    "dragOrientation": "Vertical",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "2 18 85 85"
                 }
               },
               {
@@ -52822,7 +53511,532 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 90 191 20"
+                  "bounds": "0 126 89 20"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "p23-sourceRow-108x146-position-osc-108x146-qlink5799",
+          "value": {
+            "version": 2,
+            "actions": [
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Parameter 1134",
+                "additionalData": ""
+              },
+              {
+                "version": 1,
+                "onAction": "Double Click",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
+              },
+              {
+                "version": 1,
+                "onAction": "Enter Pressed",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
+              }
+            ],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "focus",
+                  "type": "Focus",
+                  "data": {
+                    "version": 1,
+                    "backgroundColour": "00000000",
+                    "outlineColour": "fff4f3ef",
+                    "backgroundInset": 4.0,
+                    "outlineThickness": 2.0
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "WhenFocussed",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 108 146"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "name",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 18.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "POSITION"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 108 18"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "dial",
+                  "type": "Knob",
+                  "data": {
+                    "version": 5,
+                    "knobType": "GenericNoLabel",
+                    "polarity": "UniPolar",
+                    "dragOrientation": "Vertical",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "6 18 96 96"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "value",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 16.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Value",
+                    "handleName": "WithSuffix[ %]/Parameter 23"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 126 108 20"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "p4202-sourceRow-108x146-interp-osc-108x146-qlink5800",
+          "value": {
+            "version": 2,
+            "actions": [
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Parameter 1135",
+                "additionalData": ""
+              },
+              {
+                "version": 1,
+                "onAction": "Double Click",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
+              },
+              {
+                "version": 1,
+                "onAction": "Enter Pressed",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
+              }
+            ],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "focus",
+                  "type": "Focus",
+                  "data": {
+                    "version": 1,
+                    "backgroundColour": "00000000",
+                    "outlineColour": "fff4f3ef",
+                    "backgroundInset": 4.0,
+                    "outlineThickness": 2.0
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "WhenFocussed",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 108 146"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "name",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 18.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "INTERP"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 108 18"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "dial",
+                  "type": "Knob",
+                  "data": {
+                    "version": 5,
+                    "knobType": "GenericNoLabel",
+                    "polarity": "UniPolar",
+                    "dragOrientation": "Vertical",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "6 18 96 96"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "value",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 16.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Value",
+                    "handleName": "Parameter 2044"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 126 108 20"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "p4205-sourceRow-osc-108x146-qlink5801",
+          "value": {
+            "version": 2,
+            "actions": [
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Parameter 1136",
+                "additionalData": ""
+              },
+              {
+                "version": 1,
+                "onAction": "Double Click",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
+              },
+              {
+                "version": 1,
+                "onAction": "Enter Pressed",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob overlay"
+              }
+            ],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "focus",
+                  "type": "Focus",
+                  "data": {
+                    "version": 1,
+                    "backgroundColour": "00000000",
+                    "outlineColour": "fff4f3ef",
+                    "backgroundInset": 4.0,
+                    "outlineThickness": 2.0
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "WhenFocussed",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 108 146"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "name",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 18.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "FORMANT"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 108 18"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "dial",
+                  "type": "Knob",
+                  "data": {
+                    "version": 5,
+                    "knobType": "GenericNoLabel",
+                    "polarity": "UniPolar",
+                    "dragOrientation": "Vertical",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "6 18 96 96"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "value",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 16.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Value",
+                    "handleName": "Parameter 2047"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 126 108 20"
                 }
               }
             ]
@@ -53179,882 +54393,7 @@
           }
         },
         {
-          "key": "p4208-sourceRow-osc-137x110-qlink5801",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Parameter 1136",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 137 110"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "name",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 18.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "PULSE WIDTH"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 137 18"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "dial",
-                  "type": "Knob",
-                  "data": {
-                    "version": 5,
-                    "knobType": "GenericNoLabel",
-                    "polarity": "UniPolar",
-                    "dragOrientation": "Vertical",
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "33 18 71 71"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "value",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 16.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Value",
-                    "handleName": "Parameter 2050"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 90 137 20"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "p4209-sourceRow-osc-137x110-qlink5802",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Parameter 1137",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 137 110"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "name",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 18.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "DETUNE"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 137 18"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "dial",
-                  "type": "Knob",
-                  "data": {
-                    "version": 5,
-                    "knobType": "GenericNoLabel",
-                    "polarity": "UniPolar",
-                    "dragOrientation": "Vertical",
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "33 18 71 71"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "value",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 16.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Value",
-                    "handleName": "Parameter 2051"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 90 137 20"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "p4185-sourceRow-124x110-fm-amount-osc-124x110-qlink5803",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Parameter 1138",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 124 110"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "name",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 18.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "FM AMOUNT"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 124 18"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "dial",
-                  "type": "Knob",
-                  "data": {
-                    "version": 5,
-                    "knobType": "GenericNoLabel",
-                    "polarity": "UniPolar",
-                    "dragOrientation": "Vertical",
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "26 18 71 71"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "value",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 16.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Value",
-                    "handleName": "Parameter 2027"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 90 124 20"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "p159-sourceRow-125x110-semitone-osc-125x110",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Data",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob bipolar"
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob bipolar"
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 125 110"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "name",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 18.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "SEMITONE"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 125 18"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "dial",
-                  "type": "Knob",
-                  "data": {
-                    "version": 5,
-                    "knobType": "GenericNoLabel",
-                    "polarity": "BiPolar",
-                    "dragOrientation": "Vertical",
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "27 18 71 71"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "value",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 16.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Value",
-                    "handleName": "WithSuffix[ st]/Parameter 159"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 90 125 20"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "p154-sourceRow-125x110-fine-tune-osc-125x110",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Data",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob bipolar"
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob bipolar"
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 125 110"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "name",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 18.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "FINE TUNE"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 125 18"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "dial",
-                  "type": "Knob",
-                  "data": {
-                    "version": 5,
-                    "knobType": "GenericNoLabel",
-                    "polarity": "BiPolar",
-                    "dragOrientation": "Vertical",
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "27 18 71 71"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "value",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 16.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Value",
-                    "handleName": "WithSuffix[ ct]/Parameter 154"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 90 125 20"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "p4205-sourceRow-osc-137x110-qlink5801",
+          "key": "p4205-sourceRow-137x110-formant-osc-137x110-qlink5801",
           "value": {
             "version": 2,
             "actions": [
@@ -54229,7 +54568,7 @@
           }
         },
         {
-          "key": "p4185-sourceRow-137x110-fm-amount-osc-137x110-qlink5802",
+          "key": "p4204-sourceRow-osc-137x110-qlink5802",
           "value": {
             "version": 2,
             "actions": [
@@ -54296,706 +54635,6 @@
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
                   "bounds": "0 0 137 110"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "name",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 18.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "FM AMOUNT"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 137 18"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "dial",
-                  "type": "Knob",
-                  "data": {
-                    "version": 5,
-                    "knobType": "GenericNoLabel",
-                    "polarity": "UniPolar",
-                    "dragOrientation": "Vertical",
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "33 18 71 71"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "value",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 16.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Value",
-                    "handleName": "Parameter 2027"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 90 137 20"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "p23-sourceRow-108x110-position-osc-108x110-qlink5799",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Parameter 1134",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 108 110"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "name",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 18.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "POSITION"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 108 18"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "dial",
-                  "type": "Knob",
-                  "data": {
-                    "version": 5,
-                    "knobType": "GenericNoLabel",
-                    "polarity": "UniPolar",
-                    "dragOrientation": "Vertical",
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "18 18 71 71"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "value",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 16.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Value",
-                    "handleName": "WithSuffix[ %]/Parameter 23"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 90 108 20"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "p4202-sourceRow-108x110-interp-osc-108x110-qlink5800",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Parameter 1135",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 108 110"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "name",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 18.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "INTERP"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 108 18"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "dial",
-                  "type": "Knob",
-                  "data": {
-                    "version": 5,
-                    "knobType": "GenericNoLabel",
-                    "polarity": "UniPolar",
-                    "dragOrientation": "Vertical",
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "18 18 71 71"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "value",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 16.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Value",
-                    "handleName": "Parameter 2044"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 90 108 20"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "p4205-sourceRow-108x110-formant-osc-108x110-qlink5801",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Parameter 1136",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 108 110"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "name",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 18.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Text",
-                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "FORMANT"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 108 18"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "dial",
-                  "type": "Knob",
-                  "data": {
-                    "version": 5,
-                    "knobType": "GenericNoLabel",
-                    "polarity": "UniPolar",
-                    "dragOrientation": "Vertical",
-                    "handleName": "Data"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "18 18 71 71"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "value",
-                  "type": "Label",
-                  "data": {
-                    "version": 1,
-                    "textStyle": {
-                      "version": 1,
-                      "font": {
-                        "version": 1,
-                        "name": "Titillium Web",
-                        "style": "Regular",
-                        "height": 16.0
-                      },
-                      "colour": "fff4f3ef",
-                      "justification": "horizontallyCentred verticallyCentred",
-                      "case": "Original"
-                    },
-                    "type": "Value",
-                    "handleName": "Parameter 2047"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 90 108 20"
-                }
-              }
-            ]
-          }
-        },
-        {
-          "key": "p4204-sourceRow-osc-108x110-qlink5802",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Parameter 1137",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Double Click",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Show Overlay",
-                "handleName": "Data",
-                "additionalData": "knob overlay"
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 108 110"
                 }
               },
               {
@@ -55033,7 +54672,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 108 18"
+                  "bounds": "0 0 137 18"
                 }
               },
               {
@@ -55060,7 +54699,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "18 18 71 71"
+                  "bounds": "33 18 71 71"
                 }
               },
               {
@@ -55097,14 +54736,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 90 108 20"
+                  "bounds": "0 90 137 20"
                 }
               }
             ]
           }
         },
         {
-          "key": "p4206-sourceRow-osc-108x110-qlink5803",
+          "key": "p4206-sourceRow-osc-185x110-qlink5803",
           "value": {
             "version": 2,
             "actions": [
@@ -55170,7 +54809,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 108 110"
+                  "bounds": "0 0 185 110"
                 }
               },
               {
@@ -55208,7 +54847,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 108 18"
+                  "bounds": "0 0 185 18"
                 }
               },
               {
@@ -55235,7 +54874,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "18 18 71 71"
+                  "bounds": "57 18 71 71"
                 }
               },
               {
@@ -55272,14 +54911,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 90 108 20"
+                  "bounds": "0 90 185 20"
                 }
               }
             ]
           }
         },
         {
-          "key": "p4185-sourceRow-124x110-fm-amount-osc-124x110-qlink5804",
+          "key": "p159-sourceRow-185x110-semitone-osc-185x110",
           "value": {
             "version": 2,
             "actions": [
@@ -55287,7 +54926,7 @@
                 "version": 1,
                 "onAction": "Mouse Down",
                 "handler": "Q-Link",
-                "handleName": "Parameter 1139",
+                "handleName": "Data",
                 "additionalData": ""
               },
               {
@@ -55295,14 +54934,14 @@
                 "onAction": "Double Click",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob overlay"
+                "additionalData": "knob bipolar"
               },
               {
                 "version": 1,
                 "onAction": "Enter Pressed",
                 "handler": "Show Overlay",
                 "handleName": "Data",
-                "additionalData": "knob overlay"
+                "additionalData": "knob bipolar"
               }
             ],
             "backgroundData": {
@@ -55345,7 +54984,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 124 110"
+                  "bounds": "0 0 185 110"
                 }
               },
               {
@@ -55370,7 +55009,7 @@
                     },
                     "type": "Text",
                     "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "FM AMOUNT"
+                    "text": "SEMITONE"
                   }
                 },
                 "handle remapping": {
@@ -55383,7 +55022,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 124 18"
+                  "bounds": "0 0 185 18"
                 }
               },
               {
@@ -55395,7 +55034,7 @@
                   "data": {
                     "version": 5,
                     "knobType": "GenericNoLabel",
-                    "polarity": "UniPolar",
+                    "polarity": "BiPolar",
                     "dragOrientation": "Vertical",
                     "handleName": "Data"
                   }
@@ -55410,7 +55049,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "26 18 71 71"
+                  "bounds": "57 18 71 71"
                 }
               },
               {
@@ -55434,7 +55073,7 @@
                       "case": "Original"
                     },
                     "type": "Value",
-                    "handleName": "Parameter 2027"
+                    "handleName": "WithSuffix[ st]/Parameter 159"
                   }
                 },
                 "handle remapping": {
@@ -55447,7 +55086,182 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 90 124 20"
+                  "bounds": "0 90 185 20"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "p154-sourceRow-186x110-fine-tune-osc-186x110",
+          "value": {
+            "version": 2,
+            "actions": [
+              {
+                "version": 1,
+                "onAction": "Mouse Down",
+                "handler": "Q-Link",
+                "handleName": "Data",
+                "additionalData": ""
+              },
+              {
+                "version": 1,
+                "onAction": "Double Click",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob bipolar"
+              },
+              {
+                "version": 1,
+                "onAction": "Enter Pressed",
+                "handler": "Show Overlay",
+                "handleName": "Data",
+                "additionalData": "knob bipolar"
+              }
+            ],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "focus",
+                  "type": "Focus",
+                  "data": {
+                    "version": 1,
+                    "backgroundColour": "00000000",
+                    "outlineColour": "fff4f3ef",
+                    "backgroundInset": 4.0,
+                    "outlineThickness": 2.0
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "WhenFocussed",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 186 110"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "name",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 18.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                    "text": "FINE TUNE"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 186 18"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "dial",
+                  "type": "Knob",
+                  "data": {
+                    "version": 5,
+                    "knobType": "GenericNoLabel",
+                    "polarity": "BiPolar",
+                    "dragOrientation": "Vertical",
+                    "handleName": "Data"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "57 18 71 71"
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "value",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 16.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Value",
+                    "handleName": "WithSuffix[ ct]/Parameter 154"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 90 186 20"
                 }
               }
             ]
@@ -59894,7 +59708,7 @@
           }
         },
         {
-          "key": "p4185-sourceRow-248x130-fm-flat-osc-248x130-qlink5811",
+          "key": "p4185-sourceRow-osc-248x130-qlink5811",
           "value": {
             "version": 2,
             "actions": [
@@ -367151,38 +366965,6 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Source 2 FM mode",
-                "type": "SourceFMHeader",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 2205"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Show",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "1070 542 174 36",
-                "additionalInvalidatingHandles": [
-                  "RangedEnabling/2/7/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
                 "name": "Source 2 waveform backdrop",
                 "type": "SourcePlotWidth580",
                 "data": {
@@ -369751,6 +369533,70 @@
               "version": 2,
               "componentData": {
                 "version": 1,
+                "name": "SEMITONE",
+                "type": "p159-sourceRow-osc-108x146",
+                "data": {
+                  "version": 1,
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 159"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1016 433 108 146",
+                "additionalInvalidatingHandles": [
+                  "IndexedEnabling/4/8/Parameter 2194"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "SEMITONE",
+                "type": "p159-sourceRow-osc-108x146",
+                "data": {
+                  "version": 1,
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 159"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1016 433 108 146",
+                "additionalInvalidatingHandles": [
+                  "IndexedEnabling/6/8/Parameter 2194"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
                 "name": "OSC 2 DETUNE",
                 "type": "p154-sourceRow-osc-108x146",
                 "data": {
@@ -369776,6 +369622,70 @@
                 "bounds": "1132 433 108 146",
                 "additionalInvalidatingHandles": [
                   "RangedEnabling/0/1/8/Parameter 2194"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "OSC 2 DETUNE",
+                "type": "p154-sourceRow-osc-108x146",
+                "data": {
+                  "version": 1,
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 154"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1132 433 108 146",
+                "additionalInvalidatingHandles": [
+                  "IndexedEnabling/4/8/Parameter 2194"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "OSC 2 DETUNE",
+                "type": "p154-sourceRow-osc-108x146",
+                "data": {
+                  "version": 1,
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 154"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1132 433 108 146",
+                "additionalInvalidatingHandles": [
+                  "IndexedEnabling/6/8/Parameter 2194"
                 ]
               }
             },
@@ -369880,7 +369790,7 @@
               "componentData": {
                 "version": 1,
                 "name": "POSITION",
-                "type": "p23-sourceRow-osc-185x110-qlink5799",
+                "type": "p23-sourceRow-osc-137x146-qlink5799",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -369901,7 +369811,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "668 396 185 110",
+                "bounds": "668 433 137 146",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/2/8/Parameter 2194"
                 ]
@@ -369912,7 +369822,7 @@
               "componentData": {
                 "version": 1,
                 "name": "INTERPOLATE",
-                "type": "p4202-sourceRow-osc-185x110-qlink5800",
+                "type": "p4202-sourceRow-osc-137x146-qlink5800",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -369933,39 +369843,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "861 396 185 110",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/2/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "OSC FM WAVETABLE AMOUNT",
-                "type": "p4185-sourceRow-osc-186x110-qlink5801",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 2027"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "1054 396 186 110",
+                "bounds": "813 433 137 146",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/2/8/Parameter 2194"
                 ]
@@ -369976,7 +369854,7 @@
               "componentData": {
                 "version": 1,
                 "name": "SEMITONE",
-                "type": "p159-sourceRow-191x110-semitone-osc-191x110",
+                "type": "p159-sourceRow-137x146-semitone-osc-137x146",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -369997,103 +369875,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "668 508 191 110",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/2/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "SEMITONE",
-                "type": "p159-sourceRow-191x110-semitone-osc-191x110",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 159"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "668 508 191 110",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/4/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "SEMITONE",
-                "type": "p159-sourceRow-191x110-semitone-osc-191x110",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 159"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "668 508 191 110",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/6/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "OSC 2 DETUNE",
-                "type": "p154-sourceRow-191x110-detune-osc-191x110",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 154"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "867 508 191 110",
+                "bounds": "958 433 137 146",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/2/8/Parameter 2194"
                 ]
@@ -370104,7 +369886,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 DETUNE",
-                "type": "p154-sourceRow-191x110-detune-osc-191x110",
+                "type": "p154-sourceRow-137x146-detune-osc-137x146",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -370125,41 +369907,9 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "867 508 191 110",
+                "bounds": "1103 433 137 146",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/4/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "OSC 2 DETUNE",
-                "type": "p154-sourceRow-191x110-detune-osc-191x110",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 154"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "867 508 191 110",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/6/8/Parameter 2194"
+                  "IndexedEnabling/2/8/Parameter 2194"
                 ]
               }
             },
@@ -370168,7 +369918,7 @@
               "componentData": {
                 "version": 1,
                 "name": "POSITION",
-                "type": "p23-sourceRow-137x110-position-osc-137x110-qlink5799",
+                "type": "p23-sourceRow-88x146-position-osc-88x146-qlink5799",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -370189,41 +369939,9 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "668 396 137 110",
+                "bounds": "668 433 88 146",
                 "additionalInvalidatingHandles": [
-                  "RangedEnabling/3/4/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "POSITION",
-                "type": "p23-sourceRow-137x110-position-osc-137x110-qlink5799",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 23"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "668 396 137 110",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/6/8/Parameter 2194"
+                  "IndexedEnabling/3/8/Parameter 2194"
                 ]
               }
             },
@@ -370232,7 +369950,7 @@
               "componentData": {
                 "version": 1,
                 "name": "INTERPOLATE",
-                "type": "p4202-sourceRow-137x110-interp-osc-137x110-qlink5800",
+                "type": "p4202-sourceRow-89x146-interp-osc-89x146-qlink5800",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -370253,41 +369971,9 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "813 396 137 110",
+                "bounds": "764 433 89 146",
                 "additionalInvalidatingHandles": [
-                  "RangedEnabling/3/4/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "INTERPOLATE",
-                "type": "p4202-sourceRow-137x110-interp-osc-137x110-qlink5800",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 2044"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "813 396 137 110",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/6/8/Parameter 2194"
+                  "IndexedEnabling/3/8/Parameter 2194"
                 ]
               }
             },
@@ -370296,7 +369982,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 WAVE PWM WIDTH",
-                "type": "p4208-sourceRow-osc-137x110-qlink5801",
+                "type": "p4208-sourceRow-osc-89x146-qlink5801",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -370317,7 +370003,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "958 396 137 110",
+                "bounds": "861 433 89 146",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/3/8/Parameter 2194"
                 ]
@@ -370328,7 +370014,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 WAVE PWM DETUNE",
-                "type": "p4209-sourceRow-osc-137x110-qlink5802",
+                "type": "p4209-sourceRow-osc-88x146-qlink5802",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -370349,39 +370035,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1103 396 137 110",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/3/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "OSC FM WAVETABLE AMOUNT",
-                "type": "p4185-sourceRow-124x110-fm-amount-osc-124x110-qlink5803",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 2027"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "668 508 124 110",
+                "bounds": "958 433 88 146",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/3/8/Parameter 2194"
                 ]
@@ -370392,7 +370046,7 @@
               "componentData": {
                 "version": 1,
                 "name": "SEMITONE",
-                "type": "p159-sourceRow-125x110-semitone-osc-125x110",
+                "type": "p159-sourceRow-89x146-semitone-osc-89x146",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -370413,7 +370067,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "800 508 125 110",
+                "bounds": "1054 433 89 146",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/3/8/Parameter 2194"
                 ]
@@ -370423,8 +370077,8 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "SEMITONE",
-                "type": "p159-sourceRow-125x110-semitone-osc-125x110",
+                "name": "OSC 2 DETUNE",
+                "type": "p154-sourceRow-89x146-fine-tune-osc-89x146",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -370435,7 +370089,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 159"
+                    "value": "Parameter 154"
                   }
                 ]
               },
@@ -370445,7 +370099,231 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "800 508 125 110",
+                "bounds": "1151 433 89 146",
+                "additionalInvalidatingHandles": [
+                  "IndexedEnabling/3/8/Parameter 2194"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "POSITION",
+                "type": "p23-sourceRow-108x146-position-osc-108x146-qlink5799",
+                "data": {
+                  "version": 1,
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 23"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "668 433 108 146",
+                "additionalInvalidatingHandles": [
+                  "IndexedEnabling/4/8/Parameter 2194"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "POSITION",
+                "type": "p23-sourceRow-108x146-position-osc-108x146-qlink5799",
+                "data": {
+                  "version": 1,
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 23"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "668 433 108 146",
+                "additionalInvalidatingHandles": [
+                  "IndexedEnabling/6/8/Parameter 2194"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "INTERPOLATE",
+                "type": "p4202-sourceRow-108x146-interp-osc-108x146-qlink5800",
+                "data": {
+                  "version": 1,
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 2044"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "784 433 108 146",
+                "additionalInvalidatingHandles": [
+                  "IndexedEnabling/4/8/Parameter 2194"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "INTERPOLATE",
+                "type": "p4202-sourceRow-108x146-interp-osc-108x146-qlink5800",
+                "data": {
+                  "version": 1,
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 2044"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "784 433 108 146",
+                "additionalInvalidatingHandles": [
+                  "IndexedEnabling/6/8/Parameter 2194"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "OSC 2 FORMANT SHIFT",
+                "type": "p4205-sourceRow-osc-108x146-qlink5801",
+                "data": {
+                  "version": 1,
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 2047"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "900 433 108 146",
+                "additionalInvalidatingHandles": [
+                  "IndexedEnabling/4/8/Parameter 2194"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "OSC 2 FORMANT SHIFT",
+                "type": "p4205-sourceRow-osc-108x146-qlink5801",
+                "data": {
+                  "version": 1,
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 2047"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "900 433 108 146",
+                "additionalInvalidatingHandles": [
+                  "IndexedEnabling/6/8/Parameter 2194"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "POSITION",
+                "type": "p23-sourceRow-137x110-position-osc-137x110-qlink5799",
+                "data": {
+                  "version": 1,
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 23"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "668 396 137 110",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/8/Parameter 2194"
                 ]
@@ -370455,8 +370333,8 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "SEMITONE",
-                "type": "p159-sourceRow-125x110-semitone-osc-125x110",
+                "name": "POSITION",
+                "type": "p23-sourceRow-137x110-position-osc-137x110-qlink5799",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -370467,7 +370345,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 159"
+                    "value": "Parameter 23"
                   }
                 ]
               },
@@ -370477,7 +370355,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "800 508 125 110",
+                "bounds": "668 396 137 110",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/7/8/Parameter 2194"
                 ]
@@ -370487,8 +370365,8 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "OSC 2 DETUNE",
-                "type": "p154-sourceRow-125x110-fine-tune-osc-125x110",
+                "name": "INTERPOLATE",
+                "type": "p4202-sourceRow-137x110-interp-osc-137x110-qlink5800",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -370499,7 +370377,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 154"
+                    "value": "Parameter 2044"
                   }
                 ]
               },
@@ -370509,39 +370387,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "933 508 125 110",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/3/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "OSC 2 DETUNE",
-                "type": "p154-sourceRow-125x110-fine-tune-osc-125x110",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 154"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "933 508 125 110",
+                "bounds": "813 396 137 110",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/8/Parameter 2194"
                 ]
@@ -370551,8 +370397,8 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "OSC 2 DETUNE",
-                "type": "p154-sourceRow-125x110-fine-tune-osc-125x110",
+                "name": "INTERPOLATE",
+                "type": "p4202-sourceRow-137x110-interp-osc-137x110-qlink5800",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -370563,7 +370409,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 154"
+                    "value": "Parameter 2044"
                   }
                 ]
               },
@@ -370573,7 +370419,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "933 508 125 110",
+                "bounds": "813 396 137 110",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/7/8/Parameter 2194"
                 ]
@@ -370584,7 +370430,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 FORMANT SHIFT",
-                "type": "p4205-sourceRow-osc-137x110-qlink5801",
+                "type": "p4205-sourceRow-137x110-formant-osc-137x110-qlink5801",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -370607,7 +370453,7 @@
                 "boundsType": "Absolute",
                 "bounds": "958 396 137 110",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/4/8/Parameter 2194"
+                  "IndexedEnabling/5/8/Parameter 2194"
                 ]
               }
             },
@@ -370616,7 +370462,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 FORMANT SHIFT",
-                "type": "p4205-sourceRow-osc-137x110-qlink5801",
+                "type": "p4205-sourceRow-137x110-formant-osc-137x110-qlink5801",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -370639,262 +370485,6 @@
                 "boundsType": "Absolute",
                 "bounds": "958 396 137 110",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/6/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "OSC FM WAVETABLE AMOUNT",
-                "type": "p4185-sourceRow-137x110-fm-amount-osc-137x110-qlink5802",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 2027"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "1103 396 137 110",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/4/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "OSC FM WAVETABLE AMOUNT",
-                "type": "p4185-sourceRow-137x110-fm-amount-osc-137x110-qlink5802",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 2027"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "1103 396 137 110",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/6/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "POSITION",
-                "type": "p23-sourceRow-108x110-position-osc-108x110-qlink5799",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 23"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "668 396 108 110",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/5/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "POSITION",
-                "type": "p23-sourceRow-108x110-position-osc-108x110-qlink5799",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 23"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "668 396 108 110",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/7/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "INTERPOLATE",
-                "type": "p4202-sourceRow-108x110-interp-osc-108x110-qlink5800",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 2044"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "784 396 108 110",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/5/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "INTERPOLATE",
-                "type": "p4202-sourceRow-108x110-interp-osc-108x110-qlink5800",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 2044"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "784 396 108 110",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/7/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "OSC 2 FORMANT SHIFT",
-                "type": "p4205-sourceRow-108x110-formant-osc-108x110-qlink5801",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 2047"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "900 396 108 110",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/5/8/Parameter 2194"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "OSC 2 FORMANT SHIFT",
-                "type": "p4205-sourceRow-108x110-formant-osc-108x110-qlink5801",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 2047"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "900 396 108 110",
-                "additionalInvalidatingHandles": [
                   "IndexedEnabling/7/8/Parameter 2194"
                 ]
               }
@@ -370904,7 +370494,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 GRAIN SPREAD",
-                "type": "p4204-sourceRow-osc-108x110-qlink5802",
+                "type": "p4204-sourceRow-osc-137x110-qlink5802",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -370925,7 +370515,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1016 396 108 110",
+                "bounds": "1103 396 137 110",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/8/Parameter 2194"
                 ]
@@ -370936,7 +370526,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 GRAIN SPREAD",
-                "type": "p4204-sourceRow-osc-108x110-qlink5802",
+                "type": "p4204-sourceRow-osc-137x110-qlink5802",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -370957,7 +370547,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1016 396 108 110",
+                "bounds": "1103 396 137 110",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/7/8/Parameter 2194"
                 ]
@@ -370968,7 +370558,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 GRAIN DETUNE",
-                "type": "p4206-sourceRow-osc-108x110-qlink5803",
+                "type": "p4206-sourceRow-osc-185x110-qlink5803",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -370989,7 +370579,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1132 396 108 110",
+                "bounds": "668 508 185 110",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/8/Parameter 2194"
                 ]
@@ -371000,7 +370590,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC 2 GRAIN DETUNE",
-                "type": "p4206-sourceRow-osc-108x110-qlink5803",
+                "type": "p4206-sourceRow-osc-185x110-qlink5803",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -371021,7 +370611,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1132 396 108 110",
+                "bounds": "668 508 185 110",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/7/8/Parameter 2194"
                 ]
@@ -371031,8 +370621,8 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "OSC FM WAVETABLE AMOUNT",
-                "type": "p4185-sourceRow-124x110-fm-amount-osc-124x110-qlink5804",
+                "name": "SEMITONE",
+                "type": "p159-sourceRow-185x110-semitone-osc-185x110",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -371043,7 +370633,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 2027"
+                    "value": "Parameter 159"
                   }
                 ]
               },
@@ -371053,7 +370643,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "668 508 124 110",
+                "bounds": "861 508 185 110",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/8/Parameter 2194"
                 ]
@@ -371063,8 +370653,8 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "OSC FM WAVETABLE AMOUNT",
-                "type": "p4185-sourceRow-124x110-fm-amount-osc-124x110-qlink5804",
+                "name": "SEMITONE",
+                "type": "p159-sourceRow-185x110-semitone-osc-185x110",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -371075,7 +370665,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 2027"
+                    "value": "Parameter 159"
                   }
                 ]
               },
@@ -371085,7 +370675,71 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "668 508 124 110",
+                "bounds": "861 508 185 110",
+                "additionalInvalidatingHandles": [
+                  "IndexedEnabling/7/8/Parameter 2194"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "OSC 2 DETUNE",
+                "type": "p154-sourceRow-186x110-fine-tune-osc-186x110",
+                "data": {
+                  "version": 1,
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 154"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1054 508 186 110",
+                "additionalInvalidatingHandles": [
+                  "IndexedEnabling/5/8/Parameter 2194"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "OSC 2 DETUNE",
+                "type": "p154-sourceRow-186x110-fine-tune-osc-186x110",
+                "data": {
+                  "version": 1,
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 154"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1054 508 186 110",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/7/8/Parameter 2194"
                 ]
@@ -371303,38 +370957,6 @@
                 "bounds": "0 0 1280 628",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/1/2/Parameter 2201"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Selection options",
-                "type": "ChoicePanel4363",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 2557"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "0 0 1280 628",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/1/2/Parameter 2206"
                 ]
               }
             }
@@ -371636,7 +371258,7 @@
               "componentData": {
                 "version": 1,
                 "name": "OSC FM WAVETABLE AMOUNT",
-                "type": "p4185-sourceRow-248x130-fm-flat-osc-248x130-qlink5811",
+                "type": "p4185-sourceRow-osc-248x130-qlink5811",
                 "data": {
                   "version": 1,
                   "handleName": "Data"

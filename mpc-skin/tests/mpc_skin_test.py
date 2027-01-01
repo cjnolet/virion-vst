@@ -1805,10 +1805,8 @@ class MpcSkinTests(unittest.TestCase):
             for family in (5,7):expected[family]={f'wavetable{osc}.position',f'wavetable{osc}.sharpness'}|{f'grain{osc}.{key}' for key in ('shift','spread','detune')}
             if osc==2:
                 for family in range(2,8):expected[family].discard('wavetable2.sharpness')
-            if osc==1:
-                for family in range(2,8):expected[family].update({'ti2WaveFmAmount','source1.wavetable.fmMode'})
             for family in range(8):
-                controls={self.params[slot['index']]['id'] for slot in source['slots'] if slot.get('family')==family and slot['style'] in ('sourceRow','classicShape','classicDual','sourceFMMode')}
+                controls={self.params[slot['index']]['id'] for slot in source['slots'] if slot.get('family')==family and slot['style'] in ('sourceRow','classicShape','classicDual')}
                 tuning={f'oscillator{osc+1}Semitones'}
                 if osc:tuning.add('detuneCents' if osc==1 else 'oscillator3DetuneCents')
                 self.assertEqual(controls-tuning,expected[family],(osc,family))
@@ -1841,8 +1839,8 @@ class MpcSkinTests(unittest.TestCase):
                             self.assertEqual(f'wavetable{osc}.position' in source_ids,family>=2)
                             self.assertNotIn(f'wavetable{osc}.interpolate',source_ids)
                             self.assertEqual(f'wavetable{osc}.sharpness' in source_ids,osc<2 and family>=2)
-                            self.assertEqual('ti2WaveFmAmount' in source_ids,osc==1 and family>=2)
-                            self.assertEqual('source1.wavetable.fmMode' in source_ids,osc==1 and family>=2)
+                            self.assertNotIn('ti2WaveFmAmount',source_ids)
+                            self.assertNotIn('source1.wavetable.fmMode',source_ids)
                             self.assertNotIn(f'source{osc}.grain.index',source_ids)
                             self.assertEqual(f'grain{osc}.spread' in source_ids,family in (5,7))
                             self.assertEqual(f'grain{osc}.detune' in source_ids,family in (5,7))
@@ -1873,7 +1871,7 @@ class MpcSkinTests(unittest.TestCase):
                     matching=[node for node in matching if visible(node)]
                 self.assertEqual(len(matching),1,(page['title'],self.params[slot['index']]['id'],bounds))
                 gates=matching[0]['bounds'].get('additionalInvalidatingHandles',[])
-                if slot['style'] in ('source.tableSelector','sourceFMMode'):
+                if slot['style']=='source.tableSelector':
                     family=byid[f'source{slot["source"]}.algorithm']
                     self.assertIn(f'RangedEnabling/2/7/8/Parameter {family}',gates)
                 if component==slot['index']:continue
@@ -1964,7 +1962,7 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(seen,set(expected))
 
     def test_enabled_controls_pack_without_overlap_for_all_algorithms(self):
-        row_styles={'sourceRow','classicDual','classicShape','sourceFMMode'}
+        row_styles={'sourceRow','classicDual','classicShape'}
         self.assertFalse(any(key.startswith('InactiveSource') for key in self.defs))
         byid={param['id']:index for index,param in enumerate(self.params)}
         for page in (page for page in self.layout if page['kind']=='sources' and not page['mixer']):
@@ -1975,25 +1973,16 @@ class MpcSkinTests(unittest.TestCase):
                 controls=[slot for slot in page['slots'] if slot['style'] in row_styles and slot.get('family') in (None,family)]
                 count=len(controls)
                 self.assertGreaterEqual(count,3);self.assertLessEqual(count,9)
-                columns={1:[1112],2:[976,1112],3:[840,976,1112]}[(count+3)//4]
+                column_count=max(2 if osc==1 else 1,(count+3)//4)
+                columns={1:[1112],2:[976,1112],3:[840,976,1112]}[column_count]
                 positions=[(x,y) for x in columns for y in (142,260,378,496)]
-                if osc==1 and family>=2:
-                    positions.remove((1112,496))
-                    expected=set(positions[:count-1])|{(1112,496)}
-                else:expected=set(positions[:count])
+                expected=set(positions[:count])
                 self.assertEqual({(slot['x'],slot['y']) for slot in controls},expected)
                 self.assertEqual(count,len(expected))
                 for slot in controls:
                     self.assertEqual((slot['w'],slot['h']),(128,110))
                     definition=self._control_definition(page,slot)
                     self.assertFalse(definition['ignoreMousePresses'])
-                    if slot['style']=='sourceFMMode':
-                        bodies=[node for node in definition['componentsData'] if node['componentData']['type'] in self.defs]
-                        self.assertEqual(len(bodies),1)
-                        self.assertEqual(bodies[0]['bounds']['bounds'],'0 30 128 48')
-                        self.assertEqual(self.params[slot['index']]['choices'],['Frequency','Phase'])
-                        self.assertIn(f'ChoicePanel{slot["index"]}',self.defs)
-                        continue
                     dials=[node for node in definition['componentsData'] if node['componentData']['type']=='Knob']
                     if self.params[slot['index']]['kind']=='bool':continue
                     self.assertEqual(len(dials),1)
@@ -2013,8 +2002,8 @@ class MpcSkinTests(unittest.TestCase):
     def test_all_source_modes_keep_full_height_runtime_waveforms_clear_of_controls(self):
         sys.path.insert(0,str(ROOT/'mpc-skin/scripts'));import mpc_graphics as graphics
         byid={p['id']:i for i,p in enumerate(self.params)}
-        row_styles={'sourceRow','classicDual','classicShape','sourceFMMode'}
-        expected_aliases=[[0,0,0,1,0,1,0,1],[1,1,1,1,1,2,1,2],[0,1,0,1,1,1,1,1]]
+        row_styles={'sourceRow','classicDual','classicShape'}
+        expected_aliases=[[0,0,0,1,0,1,0,1],[1]*8,[0,1,0,1,1,1,1,1]]
         self.assertFalse(any(key.startswith('SourceTableDisplay') for key in self.defs))
         for page in (p for p in self.layout if p['kind']=='sources' and p['source_ids']):
             osc=page['source_ids'][0];alias=byid[f'source{osc}.ui.layout']
@@ -2028,7 +2017,7 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(len(scopes),len(backdrops)*len(mpc_native_curves.WAVEFORM_CELL_STARTS))
             for family,layout_alias in enumerate(expected_aliases[osc]):
                 controls=[s for s in page['slots'] if s['style'] in row_styles and s.get('family') in (None,family)]
-                self.assertEqual((len(controls)+3)//4-1,layout_alias)
+                self.assertEqual(max(1 if osc==1 else 0,(len(controls)+3)//4-1),layout_alias)
                 width,step={0:(1064,11),1:(872,9),2:(776,8)}[layout_alias]
                 gate=f'IndexedEnabling/{layout_alias}/3/Parameter {alias}'
                 backdrop=next(n for n in backdrops if gate in n['bounds'].get('additionalInvalidatingHandles',[]))
@@ -3371,7 +3360,7 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(ring['componentData']['data']['outlineThickness'],2.0)
 
         for key in (f'p{byid["gain"]}-mixerMain',f'p{byid["pan"]}-mixerMain','NativeHeaderMaster',
-                    'TISoftKnob0','SourceMode0','SourceTableSelector0','SourceFMHeader',
+                    'TISoftKnob0','SourceMode0','SourceTableSelector0',
                     'MatrixDepth','ArpStepEditor','SubWaveSwitch'):
             with self.subTest(control=key):
                 outline(self.defs[key])
@@ -3825,7 +3814,7 @@ class MpcSkinTests(unittest.TestCase):
             for mode,shape in mode_geometry:
                 controls=mpc_source_panels.native_source_control_layout(osc,shape,compact=osc==2)
                 bounds=mpc_source_panels.source_control_bounds(
-                    osc,shape,controls,paired=osc<2,combined=osc==2,native=True)
+                    osc,controls,paired=osc<2,combined=osc==2,native=True)
                 geometry[mode]=[(byid[key],style,*area)
                                 for (key,_,style,_,_),area in zip(controls,bounds,strict=True)]
             indices={control[0] for controls in geometry.values() for control in controls}
@@ -3891,15 +3880,8 @@ class MpcSkinTests(unittest.TestCase):
                     rows={}
                     for _,_,x,y,w,h in active:
                         rows.setdefault(y,[]).append((x,w))
-                    for y,row in rows.items():
+                    for row in rows.values():
                         right=plot_x+plot_width
-                        if osc==1 and mode>=2:
-                            fm_x,fm_y,_,_=mpc_source_panels.paired_fm_bounds()
-                            if y==max(rows):
-                                right=fm_x-8
-                                self.assertTrue(all(x+w<=right for x,w in row))
-                            else:
-                                self.assertTrue(all(top+height<=fm_y for _,_,_,top,_,height in active if top==y))
                         self.assertLessEqual(abs(min(x for x,_ in row)-plot_x-
                                                  (right-max(x+w for x,w in row))),1)
 
@@ -4028,11 +4010,9 @@ class MpcSkinTests(unittest.TestCase):
         for osc1,osc2 in itertools.product(range(8),repeat=2):
             visible=[self.params[slot['index']]['id'] for slot in paired['slots']
                      if slot.get('family') in (None,(osc1,osc2)[slot['source']])]
-            touch_only=[]
-            if osc2>=2:touch_only.append('source1.wavetable.fmMode')
-            if osc2 in (3,5,7):touch_only.append('ti2WaveFmAmount')
-            if osc2 in (5,7):touch_only.append('grain1.detune')
-            for key in touch_only:visible.remove(key)
+            self.assertNotIn('ti2WaveFmAmount',visible)
+            self.assertNotIn('source1.wavetable.fmMode',visible)
+            if osc2 in (5,7):visible.remove('grain1.detune')
             self.assertCountEqual(resolve(paired,{'source0.algorithm':osc1,'source1.algorithm':osc2}),
                                   visible,(osc1,osc2))
         third=pages[NATIVE_OSC_PAGES[2]]
@@ -4466,6 +4446,7 @@ class MpcSkinTests(unittest.TestCase):
         for index in mpc_host_parameters.bindings(projected):
             self.assertGreaterEqual(mapping[index],0)
         published={self.params[index]['id'] for index in mapping if index>=0}
+        self.assertTrue({'ui.osc2.link8','ui.osc2.link16'} <= published)
         self.assertTrue({'project.neonVoiceBatching','project.sharedUnisonFilter'}.isdisjoint(published))
         self.assertIn('project.engineWorkers',published)
         self.assertNotIn('project.engineWorkerCount',published)
@@ -4819,7 +4800,6 @@ class MpcSkinTests(unittest.TestCase):
             if source:
                 keys=[(mpc_source_grid.mode_id(osc),osc) for osc in source]
                 keys.extend((f'wavetable{osc}.id',osc) for osc in source if osc<2)
-                if 1 in source:keys.append(('source1.wavetable.fmMode',1))
             location=(page['function_key'],page['subtab'])
             root=self._page_tab(page)['componentDefinition']['componentsData']
             for key,osc in keys:
@@ -4836,12 +4816,6 @@ class MpcSkinTests(unittest.TestCase):
                         self.assertIsNone(selector['wheel'])
                         if key!=mpc_source_grid.mode_id(osc):
                             self.assertIn(f'RangedEnabling/2/7/8/Parameter {byid[f"source{osc}.algorithm"]}',selector['conditions'])
-                        if key=='source1.wavetable.fmMode':
-                            slot=next(s for s in page['slots'] if s['style']=='source.fmSelector')
-                            table=next(s for s in page['slots'] if s['style']=='source.tableSelector' and s['source']==1)
-                            self.assertGreater(slot['y'],table['y']+table['h'])
-                            self.assertGreaterEqual(slot['x'],table['x'])
-                            self.assertLessEqual(slot['x']+slot['w'],table['x']+table['w'])
                     panel=f'ChoicePanel{index}'
                     self.assertEqual(sum(n['componentData']['type']==panel for n in root),1)
                     rows=[n for n in self.defs[panel]['componentsData'] if n['componentData']['type']=='Button'

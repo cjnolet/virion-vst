@@ -173,6 +173,8 @@ def project(ui, tui, qlinks, parameters, *, grouped=False):
     used.update(index for identity,index in physical.items()
                 if identity in ('ui.filter.settings','ui.fx.details')
                 or identity.startswith('ui.filterCommon.link'))
+    # Keep both former oscillator-panel FM aliases from shifting host slots.
+    used.update(physical[key] for key in ('ui.osc2.link8', 'ui.osc2.link16') if key in physical)
     # Keep the category mask and legacy action and grid slots in their original
     # positions. The virtual list fills the rest of the old grid's slots.
     used.update(index for identity,index in physical.items()

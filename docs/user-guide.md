@@ -164,7 +164,7 @@ Tap **Type** to choose a source. **Semitone** transposes either oscillator from 
 | **Simple Grain Table** and **Simple Formant Table** | Use the same table, position, and interpolation controls. **Formant** shifts the spectral emphasis. The grain and formant types read the selected table differently, so the same table can produce different timbres. |
 | **Complex Grain Table** and **Complex Formant Table** | Add **Spread** and **Detune** for the paired parts of the source, alongside **Formant** and the table controls. |
 
-Oscillator 2 also has **FM Amount** and **FM Mode** in the six table-based types. **Frequency** applies frequency modulation and **Phase** applies phase modulation. Both use the Oscillator 1 signal. The same amount and mode appear on **Common / FM / Mixer**.
+For Oscillator 2’s six table-based types, adjust **FM** and **FM Mode** on **Common / FM / Mixer**. **Frequency** applies frequency modulation and **Phase** applies phase modulation. Both use the Oscillator 1 signal.
 
 ### Common, FM, and mixer
 

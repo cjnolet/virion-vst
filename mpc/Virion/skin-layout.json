@@ -926,8 +926,6 @@
       4206,
       160,
       4349,
-      4185,
-      4363,
       154
     ],
     "kind": "sources",
@@ -1570,72 +1568,6 @@
         "caption": "WAVETABLE"
       },
       {
-        "index": 4363,
-        "x": 1070,
-        "y": 542,
-        "w": 174,
-        "h": 36,
-        "style": "source.fmSelector",
-        "source": 1,
-        "family": 2,
-        "caption": "FM MODE"
-      },
-      {
-        "index": 4363,
-        "x": 1070,
-        "y": 542,
-        "w": 174,
-        "h": 36,
-        "style": "source.fmSelector",
-        "source": 1,
-        "family": 3,
-        "caption": "FM MODE"
-      },
-      {
-        "index": 4363,
-        "x": 1070,
-        "y": 542,
-        "w": 174,
-        "h": 36,
-        "style": "source.fmSelector",
-        "source": 1,
-        "family": 4,
-        "caption": "FM MODE"
-      },
-      {
-        "index": 4363,
-        "x": 1070,
-        "y": 542,
-        "w": 174,
-        "h": 36,
-        "style": "source.fmSelector",
-        "source": 1,
-        "family": 5,
-        "caption": "FM MODE"
-      },
-      {
-        "index": 4363,
-        "x": 1070,
-        "y": 542,
-        "w": 174,
-        "h": 36,
-        "style": "source.fmSelector",
-        "source": 1,
-        "family": 6,
-        "caption": "FM MODE"
-      },
-      {
-        "index": 4363,
-        "x": 1070,
-        "y": 542,
-        "w": 174,
-        "h": 36,
-        "style": "source.fmSelector",
-        "source": 1,
-        "family": 7,
-        "caption": "FM MODE"
-      },
-      {
         "index": 4335,
         "x": 668,
         "y": 433,
@@ -1766,9 +1698,9 @@
       {
         "index": 23,
         "x": 668,
-        "y": 396,
-        "w": 185,
-        "h": 110,
+        "y": 433,
+        "w": 137,
+        "h": 146,
         "style": "sourceRow",
         "source": 1,
         "caption": "POSITION",
@@ -1777,10 +1709,10 @@
       },
       {
         "index": 4202,
-        "x": 861,
-        "y": 396,
-        "w": 185,
-        "h": 110,
+        "x": 813,
+        "y": 433,
+        "w": 137,
+        "h": 146,
         "style": "sourceRow",
         "source": 1,
         "caption": "INTERP",
@@ -1788,23 +1720,11 @@
         "oscillator_dial": true
       },
       {
-        "index": 4185,
-        "x": 1054,
-        "y": 396,
-        "w": 186,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "caption": "FM AMOUNT",
-        "family": 2,
-        "oscillator_dial": true
-      },
-      {
         "index": 159,
-        "x": 668,
-        "y": 508,
-        "w": 191,
-        "h": 110,
+        "x": 958,
+        "y": 433,
+        "w": 137,
+        "h": 146,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -1813,10 +1733,10 @@
       },
       {
         "index": 154,
-        "x": 867,
-        "y": 508,
-        "w": 191,
-        "h": 110,
+        "x": 1103,
+        "y": 433,
+        "w": 137,
+        "h": 146,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
@@ -1826,9 +1746,9 @@
       {
         "index": 23,
         "x": 668,
-        "y": 396,
-        "w": 137,
-        "h": 110,
+        "y": 433,
+        "w": 88,
+        "h": 146,
         "style": "sourceRow",
         "source": 1,
         "caption": "POSITION",
@@ -1837,10 +1757,10 @@
       },
       {
         "index": 4202,
-        "x": 813,
-        "y": 396,
-        "w": 137,
-        "h": 110,
+        "x": 764,
+        "y": 433,
+        "w": 89,
+        "h": 146,
         "style": "sourceRow",
         "source": 1,
         "caption": "INTERP",
@@ -1849,10 +1769,10 @@
       },
       {
         "index": 4208,
-        "x": 958,
-        "y": 396,
-        "w": 137,
-        "h": 110,
+        "x": 861,
+        "y": 433,
+        "w": 89,
+        "h": 146,
         "style": "sourceRow",
         "source": 1,
         "caption": "PULSE WIDTH",
@@ -1861,10 +1781,10 @@
       },
       {
         "index": 4209,
-        "x": 1103,
-        "y": 396,
-        "w": 137,
-        "h": 110,
+        "x": 958,
+        "y": 433,
+        "w": 88,
+        "h": 146,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
@@ -1872,23 +1792,11 @@
         "oscillator_dial": true
       },
       {
-        "index": 4185,
-        "x": 668,
-        "y": 508,
-        "w": 124,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "caption": "FM AMOUNT",
-        "family": 3,
-        "oscillator_dial": true
-      },
-      {
         "index": 159,
-        "x": 800,
-        "y": 508,
-        "w": 125,
-        "h": 110,
+        "x": 1054,
+        "y": 433,
+        "w": 89,
+        "h": 146,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -1897,14 +1805,80 @@
       },
       {
         "index": 154,
-        "x": 933,
-        "y": 508,
-        "w": 125,
-        "h": 110,
+        "x": 1151,
+        "y": 433,
+        "w": 89,
+        "h": 146,
         "style": "sourceRow",
         "source": 1,
         "caption": "FINE TUNE",
         "family": 3,
+        "oscillator_dial": true
+      },
+      {
+        "index": 23,
+        "x": 668,
+        "y": 433,
+        "w": 108,
+        "h": 146,
+        "style": "sourceRow",
+        "source": 1,
+        "caption": "POSITION",
+        "family": 4,
+        "oscillator_dial": true,
+        "targets": [
+          3338
+        ]
+      },
+      {
+        "index": 4202,
+        "x": 784,
+        "y": 433,
+        "w": 108,
+        "h": 146,
+        "style": "sourceRow",
+        "source": 1,
+        "caption": "INTERP",
+        "family": 4,
+        "oscillator_dial": true
+      },
+      {
+        "index": 4205,
+        "x": 900,
+        "y": 433,
+        "w": 108,
+        "h": 146,
+        "style": "sourceRow",
+        "source": 1,
+        "caption": "FORMANT",
+        "family": 4,
+        "oscillator_dial": true,
+        "targets": [
+          3339
+        ]
+      },
+      {
+        "index": 159,
+        "x": 1016,
+        "y": 433,
+        "w": 108,
+        "h": 146,
+        "style": "sourceRow",
+        "source": 1,
+        "caption": "SEMITONE",
+        "family": 4,
+        "oscillator_dial": true
+      },
+      {
+        "index": 154,
+        "x": 1132,
+        "y": 433,
+        "w": 108,
+        "h": 146,
+        "style": "sourceRow",
+        "source": 1,
+        "caption": "DETUNE",
+        "family": 4,
         "oscillator_dial": true
       },
       {
@@ -1916,7 +1890,7 @@
         "style": "sourceRow",
         "source": 1,
         "caption": "POSITION",
-        "family": 4,
+        "family": 5,
         "oscillator_dial": true,
         "targets": [
           3338
@@ -1931,7 +1905,7 @@
         "style": "sourceRow",
         "source": 1,
         "caption": "INTERP",
-        "family": 4,
+        "family": 5,
         "oscillator_dial": true
       },
       {
@@ -1939,84 +1913,6 @@
         "x": 958,
         "y": 396,
         "w": 137,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "caption": "FORMANT",
-        "family": 4,
-        "oscillator_dial": true,
-        "targets": [
-          3339
-        ]
-      },
-      {
-        "index": 4185,
-        "x": 1103,
-        "y": 396,
-        "w": 137,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "caption": "FM AMOUNT",
-        "family": 4,
-        "oscillator_dial": true
-      },
-      {
-        "index": 159,
-        "x": 668,
-        "y": 508,
-        "w": 191,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "caption": "SEMITONE",
-        "family": 4,
-        "oscillator_dial": true
-      },
-      {
-        "index": 154,
-        "x": 867,
-        "y": 508,
-        "w": 191,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "caption": "DETUNE",
-        "family": 4,
-        "oscillator_dial": true
-      },
-      {
-        "index": 23,
-        "x": 668,
-        "y": 396,
-        "w": 108,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "caption": "POSITION",
-        "family": 5,
-        "oscillator_dial": true,
-        "targets": [
-          3338
-        ]
-      },
-      {
-        "index": 4202,
-        "x": 784,
-        "y": 396,
-        "w": 108,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "caption": "INTERP",
-        "family": 5,
-        "oscillator_dial": true
-      },
-      {
-        "index": 4205,
-        "x": 900,
-        "y": 396,
-        "w": 108,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -2029,9 +1925,9 @@
       },
       {
         "index": 4204,
-        "x": 1016,
+        "x": 1103,
         "y": 396,
-        "w": 108,
+        "w": 137,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -2044,9 +1940,9 @@
       },
       {
         "index": 4206,
-        "x": 1132,
-        "y": 396,
-        "w": 108,
+        "x": 668,
+        "y": 508,
+        "w": 185,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -2055,22 +1951,10 @@
         "oscillator_dial": true
       },
       {
-        "index": 4185,
-        "x": 668,
-        "y": 508,
-        "w": 124,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "caption": "FM AMOUNT",
-        "family": 5,
-        "oscillator_dial": true
-      },
-      {
         "index": 159,
-        "x": 800,
+        "x": 861,
         "y": 508,
-        "w": 125,
+        "w": 185,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -2080,14 +1964,80 @@
       },
       {
         "index": 154,
-        "x": 933,
+        "x": 1054,
         "y": 508,
-        "w": 125,
+        "w": 186,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
         "caption": "FINE TUNE",
         "family": 5,
+        "oscillator_dial": true
+      },
+      {
+        "index": 23,
+        "x": 668,
+        "y": 433,
+        "w": 108,
+        "h": 146,
+        "style": "sourceRow",
+        "source": 1,
+        "caption": "POSITION",
+        "family": 6,
+        "oscillator_dial": true,
+        "targets": [
+          3338
+        ]
+      },
+      {
+        "index": 4202,
+        "x": 784,
+        "y": 433,
+        "w": 108,
+        "h": 146,
+        "style": "sourceRow",
+        "source": 1,
+        "caption": "INTERP",
+        "family": 6,
+        "oscillator_dial": true
+      },
+      {
+        "index": 4205,
+        "x": 900,
+        "y": 433,
+        "w": 108,
+        "h": 146,
+        "style": "sourceRow",
+        "source": 1,
+        "caption": "FORMANT",
+        "family": 6,
+        "oscillator_dial": true,
+        "targets": [
+          3339
+        ]
+      },
+      {
+        "index": 159,
+        "x": 1016,
+        "y": 433,
+        "w": 108,
+        "h": 146,
+        "style": "sourceRow",
+        "source": 1,
+        "caption": "SEMITONE",
+        "family": 6,
+        "oscillator_dial": true
+      },
+      {
+        "index": 154,
+        "x": 1132,
+        "y": 433,
+        "w": 108,
+        "h": 146,
+        "style": "sourceRow",
+        "source": 1,
+        "caption": "DETUNE",
+        "family": 6,
         "oscillator_dial": true
       },
       {
@@ -2099,7 +2049,7 @@
         "style": "sourceRow",
         "source": 1,
         "caption": "POSITION",
-        "family": 6,
+        "family": 7,
         "oscillator_dial": true,
         "targets": [
           3338
@@ -2114,7 +2064,7 @@
         "style": "sourceRow",
         "source": 1,
         "caption": "INTERP",
-        "family": 6,
+        "family": 7,
         "oscillator_dial": true
       },
       {
@@ -2122,84 +2072,6 @@
         "x": 958,
         "y": 396,
         "w": 137,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "caption": "FORMANT",
-        "family": 6,
-        "oscillator_dial": true,
-        "targets": [
-          3339
-        ]
-      },
-      {
-        "index": 4185,
-        "x": 1103,
-        "y": 396,
-        "w": 137,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "caption": "FM AMOUNT",
-        "family": 6,
-        "oscillator_dial": true
-      },
-      {
-        "index": 159,
-        "x": 668,
-        "y": 508,
-        "w": 191,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "caption": "SEMITONE",
-        "family": 6,
-        "oscillator_dial": true
-      },
-      {
-        "index": 154,
-        "x": 867,
-        "y": 508,
-        "w": 191,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "caption": "DETUNE",
-        "family": 6,
-        "oscillator_dial": true
-      },
-      {
-        "index": 23,
-        "x": 668,
-        "y": 396,
-        "w": 108,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "caption": "POSITION",
-        "family": 7,
-        "oscillator_dial": true,
-        "targets": [
-          3338
-        ]
-      },
-      {
-        "index": 4202,
-        "x": 784,
-        "y": 396,
-        "w": 108,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "caption": "INTERP",
-        "family": 7,
-        "oscillator_dial": true
-      },
-      {
-        "index": 4205,
-        "x": 900,
-        "y": 396,
-        "w": 108,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -2212,9 +2084,9 @@
       },
       {
         "index": 4204,
-        "x": 1016,
+        "x": 1103,
         "y": 396,
-        "w": 108,
+        "w": 137,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -2227,9 +2099,9 @@
       },
       {
         "index": 4206,
-        "x": 1132,
-        "y": 396,
-        "w": 108,
+        "x": 668,
+        "y": 508,
+        "w": 185,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -2238,22 +2110,10 @@
         "oscillator_dial": true
       },
       {
-        "index": 4185,
-        "x": 668,
-        "y": 508,
-        "w": 124,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "caption": "FM AMOUNT",
-        "family": 7,
-        "oscillator_dial": true
-      },
-      {
         "index": 159,
-        "x": 800,
+        "x": 861,
         "y": 508,
-        "w": 125,
+        "w": 185,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -2263,9 +2123,9 @@
       },
       {
         "index": 154,
-        "x": 933,
+        "x": 1054,
         "y": 508,
-        "w": 125,
+        "w": 186,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -2622,76 +2482,6 @@
               0,
               20,
               32
-            ],
-            "size": 20.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          }
-        ]
-      },
-      {
-        "component": "SourceFMHeader",
-        "parameter": 4363,
-        "x": 1070,
-        "y": 542,
-        "w": 174,
-        "h": 36,
-        "conditions": [
-          "RangedEnabling/2/7/8/Parameter 4352"
-        ],
-        "body": [
-          0,
-          0,
-          174,
-          36
-        ],
-        "image": "",
-        "background_colour": "ff18191d",
-        "body_colour": "ff18191d",
-        "labels": [
-          {
-            "name": "caption",
-            "kind": "Text",
-            "text": "FM MODE",
-            "bounds": [
-              8,
-              0,
-              70,
-              36
-            ],
-            "size": 13.0,
-            "bold": false,
-            "colour": "ffaeb0b7",
-            "align": "left",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          },
-          {
-            "name": "value",
-            "kind": "Value",
-            "text": "",
-            "bounds": [
-              80,
-              0,
-              58,
-              36
-            ],
-            "size": 18.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Data"
-          },
-          {
-            "name": "arrow",
-            "kind": "Text",
-            "text": "v",
-            "bounds": [
-              150,
-              0,
-              20,
-              36
             ],
             "size": 20.0,
             "bold": false,

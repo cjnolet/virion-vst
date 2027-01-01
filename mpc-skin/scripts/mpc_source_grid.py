@@ -38,8 +38,6 @@ def controls(osc,algorithm):
         if algorithm>=4:result.append(knob(f'grain{osc}.shift','FORMANT'))
         if algorithm in (5,7):
             result.extend([knob(f'grain{osc}.spread','SPREAD'),knob(f'grain{osc}.detune','DETUNE')])
-        if osc==1:
-            result.extend([knob('ti2WaveFmAmount','FM AMOUNT'),('source1.wavetable.fmMode','FM MODE','sourceFMMode')])
     tuning=tuning_keys(osc)
     result.append(knob(tuning[0],'SEMITONE'))
     if osc:
@@ -51,6 +49,8 @@ def controls(osc,algorithm):
 def plot_geometry(osc,algorithm):
     count=len(controls(osc,algorithm))
     columns=math.ceil(count/4)
+    # The legacy OSC2 editor reuses its two-column knob handles in every mode.
+    if osc==1:columns=max(2,columns)
     return dict(
         columns=columns,
         width={1:1064,2:872,3:776}[columns],
@@ -66,11 +66,6 @@ def layout(osc,algorithm):
     # while the waveform still expands when the mode needs fewer columns.
     columns = geometry['columns']
     positions = [(x, y) for x in reversed(GRID_X[:columns]) for y in GRID_Y]
-    if osc == 1 and algorithm >= 2:
-        positions.remove((GRID_X[0], GRID_Y[-1]))
-        fm = next(control for control in active if control[2] == 'sourceFMMode')
-        active.remove(fm)
-        return [(*control, *pos) for control, pos in zip(active, positions)] + [(*fm, GRID_X[0], GRID_Y[-1])]
     return [(*control, *pos) for control, pos in zip(active, positions)]
 
 
@@ -79,8 +74,6 @@ def shared_knobs(osc):
     slots = {}
     for mode in range(8):
         for key, title, style, x, y in layout(osc, mode):
-            if style == 'sourceFMMode':
-                continue
             if style == 'classicShape':
                 title = ''
             slots.setdefault((x, y), [None] * 8)[mode] = (key, title)

@@ -5362,22 +5362,22 @@ inline void declareParameters(mpc::Plugin& plugin) {
     {auto p=mpc::choiceParam("ui.osc2.knob.12.caption","Caption osc2.knob.12",{"","SPREAD"},0);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("ui.osc2.knob.12.readout","Value osc2.knob.12",0,1,0,"",2,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("ui.osc2.knob.5","Editor osc2.knob.5",0,1,0,"",2,1);p.automatable=false;plugin.addParam(p);}
-    {auto p=mpc::choiceParam("ui.osc2.knob.5.caption","Caption osc2.knob.5",{"","","DENSITY","POSITION","DETUNE"},0);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::choiceParam("ui.osc2.knob.5.caption","Caption osc2.knob.5",{"","","DENSITY","POSITION"},0);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("ui.osc2.knob.5.readout","Value osc2.knob.5",0,1,0,"",2,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("ui.osc2.knob.6","Editor osc2.knob.6",0,1,0,"",2,1);p.automatable=false;plugin.addParam(p);}
-    {auto p=mpc::choiceParam("ui.osc2.knob.6.caption","Caption osc2.knob.6",{"","WAVE TYPE","SPREAD","INTERP","FM AMOUNT","PULSE WIDTH"},0);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::choiceParam("ui.osc2.knob.6.caption","Caption osc2.knob.6",{"","WAVE TYPE","SPREAD","INTERP","PULSE WIDTH"},0);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("ui.osc2.knob.6.readout","Value osc2.knob.6",0,1,0,"",2,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("ui.osc2.knob.7","Editor osc2.knob.7",0,1,0,"",2,1);p.automatable=false;plugin.addParam(p);}
-    {auto p=mpc::choiceParam("ui.osc2.knob.7.caption","Caption osc2.knob.7",{"","KEY FOLLOW","SYNC","FM AMOUNT","PULSE WIDTH","FORMANT","SEMITONE"},0);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::choiceParam("ui.osc2.knob.7.caption","Caption osc2.knob.7",{"","KEY FOLLOW","SYNC","SEMITONE","PULSE WIDTH","FORMANT"},0);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("ui.osc2.knob.7.readout","Value osc2.knob.7",0,1,0,"",2,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("ui.osc2.knob.8","Editor osc2.knob.8",0,1,0,"",2,1);p.automatable=false;plugin.addParam(p);}
-    {auto p=mpc::choiceParam("ui.osc2.knob.8.caption","Caption osc2.knob.8",{"","SEMITONE","DETUNE","FM AMOUNT","FINE TUNE"},0);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::choiceParam("ui.osc2.knob.8.caption","Caption osc2.knob.8",{"","SEMITONE","DETUNE","SPREAD"},0);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("ui.osc2.knob.8.readout","Value osc2.knob.8",0,1,0,"",2,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("ui.osc2.knob.1","Editor osc2.knob.1",0,1,0,"",2,1);p.automatable=false;plugin.addParam(p);}
-    {auto p=mpc::choiceParam("ui.osc2.knob.1.caption","Caption osc2.knob.1",{"","DETUNE","FM AMOUNT","SEMITONE"},0);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::choiceParam("ui.osc2.knob.1.caption","Caption osc2.knob.1",{"","DETUNE","SEMITONE"},0);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("ui.osc2.knob.1.readout","Value osc2.knob.1",0,1,0,"",2,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("ui.osc2.knob.2","Editor osc2.knob.2",0,1,0,"",2,1);p.automatable=false;plugin.addParam(p);}
-    {auto p=mpc::choiceParam("ui.osc2.knob.2.caption","Caption osc2.knob.2",{"","SEMITONE","DETUNE"},0);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::choiceParam("ui.osc2.knob.2.caption","Caption osc2.knob.2",{"","FINE TUNE","SEMITONE"},0);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("ui.osc2.knob.2.readout","Value osc2.knob.2",0,1,0,"",2,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("ui.osc2.knob.3","Editor osc2.knob.3",0,1,0,"",2,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::choiceParam("ui.osc2.knob.3.caption","Caption osc2.knob.3",{"","FINE TUNE"},0);p.automatable=false;plugin.addParam(p);}
@@ -14786,7 +14786,7 @@ constexpr int kUINavigationOpenIndex=4742;
 constexpr int kUIBrowserOpenIndex=1263;
 struct SharedKnobMode { int target,caption; const char* name=nullptr; };
 struct SharedKnobBinding { int knob,caption,readout,selector,shape,wave,pulseCaption; std::array<SharedKnobMode,8> modes; int requireZero=-1,inactiveMode=-1; };
-inline constexpr std::array<SharedKnobBinding,61> kSharedKnobs{{
+inline constexpr std::array<SharedKnobBinding,55> kSharedKnobs{{
     {4743,4744,4745,4351,-1,-1,0,{{{-1,0},{-1,0},{-1,0},{18,1},{-1,0},{18,1},{-1,0},{18,1}}}},
     {4746,4747,4748,4351,-1,-1,0,{{{-1,0},{-1,0},{-1,0},{4190,1},{-1,0},{4190,1},{-1,0},{4190,1}}}},
     {4749,4750,4751,4351,-1,-1,0,{{{-1,0},{-1,0},{-1,0},{4196,1},{-1,0},{4193,2},{-1,0},{4193,2}}}},
@@ -14795,17 +14795,13 @@ inline constexpr std::array<SharedKnobBinding,61> kSharedKnobs{{
     {4758,4759,4760,4351,4332,4341,5,{{{4341,1},{4200,2},{4190,3},{-1,0},{4190,3},{158,4},{4190,3},{158,4}}}},
     {4761,4762,4763,4351,-1,-1,0,{{{4347,1},{4201,2},{158,3},{-1,0},{4193,4},{-1,0},{4193,4},{-1,0}}}},
     {4764,4765,4766,4351,-1,-1,0,{{{158,1},{158,1},{-1,0},{-1,0},{158,1},{-1,0},{158,1},{-1,0}}}},
-    {4767,4768,4769,4352,-1,-1,0,{{{-1,0},{-1,0},{-1,0},{-1,0},{-1,0},{23,1},{-1,0},{23,1}}}},
-    {4770,4771,4772,4352,-1,-1,0,{{{-1,0},{-1,0},{-1,0},{-1,0},{-1,0},{4202,1},{-1,0},{4202,1}}}},
-    {4773,4774,4775,4352,-1,-1,0,{{{-1,0},{-1,0},{-1,0},{-1,0},{-1,0},{4205,1},{-1,0},{4205,1}}}},
-    {4776,4777,4778,4352,-1,-1,0,{{{-1,0},{-1,0},{-1,0},{-1,0},{-1,0},{4204,1},{-1,0},{4204,1}}}},
-    {4779,4780,4781,4352,-1,-1,0,{{{4335,1},{4211,2},{23,3},{23,3},{23,3},{4206,4},{23,3},{4206,4}}}},
-    {4782,4783,4784,4352,4335,4342,5,{{{4342,1},{4212,2},{4202,3},{4202,3},{4202,3},{4185,4},{4202,3},{4185,4}}}},
-    {4785,4786,4787,4352,-1,-1,0,{{{4349,1},{4213,2},{4185,3},{4208,4},{4205,5},{159,6},{4205,5},{159,6}}}},
-    {4788,4789,4790,4352,-1,-1,0,{{{159,1},{159,1},{159,1},{4209,2},{4185,3},{154,4},{4185,3},{154,4}}}},
-    {4791,4792,4793,4352,-1,-1,0,{{{154,1},{154,1},{154,1},{4185,2},{159,3},{-1,0},{159,3},{-1,0}}}},
-    {4794,4795,4796,4352,-1,-1,0,{{{-1,0},{-1,0},{-1,0},{159,1},{154,2},{-1,0},{154,2},{-1,0}}}},
-    {4797,4798,4799,4352,-1,-1,0,{{{-1,0},{-1,0},{-1,0},{154,1},{-1,0},{-1,0},{-1,0},{-1,0}}}},
+    {4779,4780,4781,4352,-1,-1,0,{{{4335,1},{4211,2},{23,3},{23,3},{23,3},{23,3},{23,3},{23,3}}}},
+    {4782,4783,4784,4352,4335,4342,4,{{{4342,1},{4212,2},{4202,3},{4202,3},{4202,3},{4202,3},{4202,3},{4202,3}}}},
+    {4785,4786,4787,4352,-1,-1,0,{{{4349,1},{4213,2},{159,3},{4208,4},{4205,5},{4205,5},{4205,5},{4205,5}}}},
+    {4788,4789,4790,4352,-1,-1,0,{{{159,1},{159,1},{154,2},{4209,2},{159,1},{4204,3},{159,1},{4204,3}}}},
+    {4791,4792,4793,4352,-1,-1,0,{{{154,1},{154,1},{-1,0},{159,2},{154,1},{4206,1},{154,1},{4206,1}}}},
+    {4794,4795,4796,4352,-1,-1,0,{{{-1,0},{-1,0},{-1,0},{154,1},{-1,0},{159,2},{-1,0},{159,2}}}},
+    {4797,4798,4799,4352,-1,-1,0,{{{-1,0},{-1,0},{-1,0},{-1,0},{-1,0},{154,1},{-1,0},{154,1}}}},
     {4800,4801,4802,4353,-1,-1,0,{{{-1,0},{4223,1},{-1,0},{28,2},{28,2},{28,2},{28,2},{28,2}}}},
     {4803,4804,4805,4353,-1,-1,0,{{{-1,0},{4224,1},{-1,0},{4214,2},{4214,2},{4214,2},{4214,2},{4214,2}}}},
     {4806,4807,4808,4353,-1,-1,0,{{{-1,0},{4225,1},{-1,0},{4220,2},{4217,3},{4217,3},{4217,3},{4217,3}}}},
@@ -14823,12 +14819,10 @@ inline constexpr std::array<SharedKnobBinding,61> kSharedKnobs{{
     {5798,-1,-1,4351,-1,-1,0,{{{-1,0},{-1,0},{17,0,"WAVETABLE"},{17,0,"WAVETABLE"},{17,0,"WAVETABLE"},{17,0,"WAVETABLE"},{17,0,"WAVETABLE"},{17,0,"WAVETABLE"}}},-1,-1},
     {5799,-1,-1,4352,-1,-1,0,{{{4335,0,"SHAPE"},{4211,0,"DENSITY"},{23,0,"POSITION"},{23,0,"POSITION"},{23,0,"POSITION"},{23,0,"POSITION"},{23,0,"POSITION"},{23,0,"POSITION"}}},-1,-1},
     {5800,-1,-1,4352,4335,4342,0,{{{4342,0,"WAVE TYPE"},{4212,0,"SPREAD"},{4202,0,"INTERP"},{4202,0,"INTERP"},{4202,0,"INTERP"},{4202,0,"INTERP"},{4202,0,"INTERP"},{4202,0,"INTERP"}}},-1,-1},
-    {5801,-1,-1,4352,-1,-1,0,{{{4349,0,"KEY FOLLOW"},{4213,0,"SYNC"},{4185,0,"FM AMOUNT"},{4208,0,"PULSE WIDTH"},{4205,0,"FORMANT"},{4205,0,"FORMANT"},{4205,0,"FORMANT"},{4205,0,"FORMANT"}}},-1,-1},
-    {5802,-1,-1,4352,-1,-1,0,{{{-1,0},{-1,0},{-1,0},{4209,0,"DETUNE"},{4185,0,"FM AMOUNT"},{4204,0,"SPREAD"},{4185,0,"FM AMOUNT"},{4204,0,"SPREAD"}}},-1,-1},
-    {5803,-1,-1,4352,-1,-1,0,{{{-1,0},{-1,0},{-1,0},{4185,0,"FM AMOUNT"},{-1,0},{4206,0,"DETUNE"},{-1,0},{4206,0,"DETUNE"}}},-1,-1},
-    {5804,-1,-1,4352,-1,-1,0,{{{-1,0},{-1,0},{-1,0},{-1,0},{-1,0},{4185,0,"FM AMOUNT"},{-1,0},{4185,0,"FM AMOUNT"}}},-1,-1},
+    {5801,-1,-1,4352,-1,-1,0,{{{4349,0,"KEY FOLLOW"},{4213,0,"SYNC"},{-1,0},{4208,0,"PULSE WIDTH"},{4205,0,"FORMANT"},{4205,0,"FORMANT"},{4205,0,"FORMANT"},{4205,0,"FORMANT"}}},-1,-1},
+    {5802,-1,-1,4352,-1,-1,0,{{{-1,0},{-1,0},{-1,0},{4209,0,"DETUNE"},{-1,0},{4204,0,"SPREAD"},{-1,0},{4204,0,"SPREAD"}}},-1,-1},
+    {5803,-1,-1,4352,-1,-1,0,{{{-1,0},{-1,0},{-1,0},{-1,0},{-1,0},{4206,0,"DETUNE"},{-1,0},{4206,0,"DETUNE"}}},-1,-1},
     {5805,-1,-1,4352,-1,-1,0,{{{-1,0},{-1,0},{22,0,"WAVETABLE"},{22,0,"WAVETABLE"},{22,0,"WAVETABLE"},{22,0,"WAVETABLE"},{22,0,"WAVETABLE"},{22,0,"WAVETABLE"}}},-1,-1},
-    {5806,-1,-1,4352,-1,-1,0,{{{-1,0},{-1,0},{4363,0,"FM MODE"},{4363,0,"FM MODE"},{4363,0,"FM MODE"},{4363,0,"FM MODE"},{4363,0,"FM MODE"},{4363,0,"FM MODE"}}},-1,-1},
     {5807,-1,-1,5781,-1,-1,0,{{{-1,0},{-1,0},{4338,0,"SHAPE"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
     {5808,-1,-1,5781,4338,4343,0,{{{-1,0},{-1,0},{4343,0,"WAVE TYPE"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},
     {5809,-1,-1,5781,-1,-1,0,{{{-1,0},{-1,0},{35,0,"DETUNE"},{-1,0},{-1,0},{-1,0},{-1,0},{-1,0}}},-1,-1},

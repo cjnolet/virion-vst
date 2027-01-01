@@ -155,10 +155,13 @@ inline double tableProjection(double sample,double position) {
 // Keep the source control count aligned with mpc_source_grid.controls().
 constexpr int sourceControlCount(int oscillator,int algorithm) {
     int count=algorithm==0?2+(oscillator<2):algorithm==1?3:
-        2+(algorithm==3?2:0)+(algorithm>=4?1:0)+(algorithm==5 || algorithm==7?2:0)+(oscillator==1?2:0);
+        2+(algorithm==3?2:0)+(algorithm>=4?1:0)+(algorithm==5 || algorithm==7?2:0);
     return count+1+(oscillator>0);
 }
-constexpr int sourceLayout(int oscillator,int algorithm) {return (sourceControlCount(oscillator,algorithm)+3)/4-1;}
+constexpr int sourceLayout(int oscillator,int algorithm) {
+    const int layout=(sourceControlCount(oscillator,algorithm)+3)/4-1;
+    return oscillator==1?std::max(1,layout):layout;
+}
 constexpr Geometry geometry(Point point,int algorithm) {
     switch(point.kind) {
         case Kind::source:return {sourceLayout(point.channel,algorithm)==0?11:sourceLayout(point.channel,algorithm)==1?9:8,416};

@@ -59898,14 +59898,13 @@
     "name": "Caption osc2.knob.5",
     "kind": "choice",
     "min": 0,
-    "max": 4,
+    "max": 3,
     "default": 0,
     "choices": [
       "",
       "",
       "DENSITY",
-      "POSITION",
-      "DETUNE"
+      "POSITION"
     ],
     "scale": 1,
     "unit": "",
@@ -59941,14 +59940,13 @@
     "name": "Caption osc2.knob.6",
     "kind": "choice",
     "min": 0,
-    "max": 5,
+    "max": 4,
     "default": 0,
     "choices": [
       "",
       "WAVE TYPE",
       "SPREAD",
       "INTERP",
-      "FM AMOUNT",
       "PULSE WIDTH"
     ],
     "scale": 1,
@@ -59985,16 +59983,15 @@
     "name": "Caption osc2.knob.7",
     "kind": "choice",
     "min": 0,
-    "max": 6,
+    "max": 5,
     "default": 0,
     "choices": [
       "",
       "KEY FOLLOW",
       "SYNC",
-      "FM AMOUNT",
+      "SEMITONE",
       "PULSE WIDTH",
-      "FORMANT",
-      "SEMITONE"
+      "FORMANT"
     ],
     "scale": 1,
     "unit": "",
@@ -60030,14 +60027,13 @@
     "name": "Caption osc2.knob.8",
     "kind": "choice",
     "min": 0,
-    "max": 4,
+    "max": 3,
     "default": 0,
     "choices": [
       "",
       "SEMITONE",
       "DETUNE",
-      "FM AMOUNT",
-      "FINE TUNE"
+      "SPREAD"
     ],
     "scale": 1,
     "unit": "",
@@ -60073,12 +60069,11 @@
     "name": "Caption osc2.knob.1",
     "kind": "choice",
     "min": 0,
-    "max": 3,
+    "max": 2,
     "default": 0,
     "choices": [
       "",
       "DETUNE",
-      "FM AMOUNT",
       "SEMITONE"
     ],
     "scale": 1,
@@ -60119,8 +60114,8 @@
     "default": 0,
     "choices": [
       "",
-      "SEMITONE",
-      "DETUNE"
+      "FINE TUNE",
+      "SEMITONE"
     ],
     "scale": 1,
     "unit": "",

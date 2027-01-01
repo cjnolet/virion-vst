@@ -61,7 +61,6 @@ def source_keys(osc):
     # Sources 1 and 3 intentionally share width in the engine.
     keys.append('pulseWidth2' if osc==1 else 'pulseWidth')
     if osc<2:keys.append(f'classic{osc}.keyFollow')
-    if osc==1:keys.extend(['ti2WaveFmAmount','source1.wavetable.fmMode'])
     if osc in (1,2):keys.append('detuneCents' if osc==1 else 'oscillator3DetuneCents')
     return keys
 
@@ -94,7 +93,7 @@ def native_source_control_layout(osc,algorithm,*,compact=False):
     positions=iter((x,y) for y in (142,260,378) for x in (948,1096))
     tuning=dict(zip(mpc_source_grid.tuning_keys(osc),((948,496),(1096,496))))
     return [(key,title,style,*(tuning[key] if key in tuning else next(positions)))
-            for key,title,style in mpc_source_grid.controls(osc,algorithm) if style!='sourceFMMode']
+            for key,title,style in mpc_source_grid.controls(osc,algorithm)]
 
 
 def source_q_link(osc,x,y):
@@ -127,22 +126,16 @@ def row_bounds(left, width, top, height, count):
     return [(start+4, top, end-start-8, height) for start, end in zip(edges, edges[1:])]
 
 
-def paired_fm_bounds():
-    left, _, width, _ = paired_plot(1)
-    return left+width-174, 542, 174, 36
-
-
-def source_control_bounds(osc, algorithm, controls, *, paired, combined, native):
+def source_control_bounds(osc, controls, *, paired, combined, native):
     if combined:
         left, _, width, _ = OSC3_PLOT
         return row_bounds(left,width,386,OSC3_PANEL_BOTTOM-386,len(controls))
     if paired:
         left, _, width, _ = paired_plot(osc)
-        if osc==1 and algorithm>=2:
-            first_row=(len(controls)+2)//2
-            fm_left, *_ = paired_fm_bounds()
+        if len(controls)>6:
+            first_row=(len(controls)+1)//2
             return (row_bounds(left,width,396,110,first_row) +
-                    row_bounds(left,fm_left-left-8,508,110,len(controls)-first_row))
+                    row_bounds(left,width,508,110,len(controls)-first_row))
         return row_bounds(left,width,433,146,len(controls))
     width=NATIVE_CONTROL_WIDTH if native else CONTROL_WIDTH
     return [(x,y,width,CONTROL_HEIGHT) for _,_,_,x,y in controls]
@@ -175,8 +168,6 @@ def native_q_link_routes():
                 slots.setdefault(source_q_link(osc,x,y),[None]*modes)[mode]=(key,title)
         if not compact:
             slots[15]=[None,None]+[(f'wavetable{osc}.id','WAVETABLE')]*6
-        if osc==1:
-            slots[16]=[None,None]+[('source1.wavetable.fmMode','FM MODE')]*6
         for slot,targets in sorted(slots.items()):
             region=f'source{osc}.classic.pulseRegion' if any(
                 target and target[0]==f'source{osc}.classic.waveOrWidth' for target in targets) else None
@@ -216,14 +207,12 @@ def assets(out,font):
         icon.save(out/('classic-shape-'+name+'.png'))
 
 
-def selector_bounds(osc,combined,native_tabs=False,*,paired=False):
+def selector_bounds(osc,combined,*,paired=False):
     if paired:
         left=paired_panel_left(osc)+12
         return (left,95,280,32),(left+288,95,292,32)
     if combined:
         return (36,91,776,32),(440,91,372,32)
-    if native_tabs and osc==1:
-        return (28,92,592,36),(648,92,348,36)
     return (28,92,592,36),(648,92,592,36)
 
 
@@ -233,7 +222,7 @@ def build_selectors(c,osc,combined,native_tabs,*,paired=False):
     family=b[mpc_source_grid.mode_id(osc) if native_tabs else f'source{osc}.algorithm']
     selector=f'SourceMode{osc}'
     table_selector=f'SourceTableSelector{osc}'
-    mode_bounds,table_bounds=selector_bounds(osc,combined,native_tabs,paired=paired)
+    mode_bounds,table_bounds=selector_bounds(osc,combined,paired=paired)
     table_width=table_bounds[2]
     menu_actions=[ui.action(event,'Show Overlay','Data','menu overlay')
                   for event in ('Mouse Down','Enter Pressed')]
@@ -279,27 +268,6 @@ def build_selectors(c,osc,combined,native_tabs,*,paired=False):
     for selected in range(2,8):
         c.slots.append(dict(index=table,x=x,y=y,w=w,h=h,style='source.tableSelector',
                             source=osc,family=selected,caption='WAVETABLE'))
-    if native_tabs and osc==1:
-        fm=b['source1.wavetable.fmMode']
-        fm_link=b[osc_link_id(osc,16)]
-        set_source_link(c,osc,16,fm_link,paired=paired)
-        selector='SourceFMHeader'
-        x,y,w,h=table_bounds
-        if paired:
-            x,y,w,h=paired_fm_bounds()
-        else:
-            x,w=x+w+8,236
-        c.define(selector,[c.label('caption','FM MODE','8 0 70 36',13,'ffaeb0b7'),
-            c.label('value',None,f'80 0 {w-112} 36',17,'fff4f3ef','Value'),
-            c.label('arrow','v',f'{w-24} 0 20 36',16,'fff4f3ef')],
-            [ui.action('Mouse Down','Q-Link',f'Parameter {fm_link}'),*menu_actions])
-        node=ui.entry('Source 2 FM mode',selector,ui.obj(('version',1),('handleName','Data')),
-                      f'{x} {y} {w} {h}','Yes','Show','Always',remap=[('Data',f'Parameter {fm}')])
-        mpc_extra_panels.when(node,table_gate,ui)
-        c.children.append(node)
-        for selected in range(2,8):
-            c.slots.append(dict(index=fm,x=x,y=y,w=w,h=h,style='source.fmSelector',
-                                source=osc,family=selected,caption='FM MODE'))
 
 
 def build(c,*,native_tabs=False):
@@ -387,7 +355,7 @@ def build(c,*,native_tabs=False):
             algorithm=0 if osc3 else selected
             control_layouts[selected]=(native_source_control_layout(osc,algorithm,compact=combined)
                                        if native_tabs else source_control_layout(osc,algorithm))
-        bounds_by_mode={selected:source_control_bounds(osc,selected,controls,
+        bounds_by_mode={selected:source_control_bounds(osc,controls,
             paired=paired,combined=combined,native=native_tabs)
             for selected,controls in control_layouts.items()}
         if native_tabs:
@@ -432,11 +400,6 @@ def build(c,*,native_tabs=False):
                     node=c.control(b[identity],xx,yy,CONTROL_WIDTH,CONTROL_HEIGHT,'sharedKnob',caption)
                     if gate:mpc_extra_panels.when(node,gate,ui)
                     c.children.append(node)
-            if osc==1:
-                param,title,style,xx,yy=control_layouts[2][-1]
-                node=c.control(b[param],xx,yy,CONTROL_WIDTH,CONTROL_HEIGHT,style,title)
-                mpc_extra_panels.when(node,table_gate,ui)
-                c.children.append(node)
         for selected,controls in control_layouts.items():
             for control,bounds in zip(controls,bounds_by_mode[selected],strict=True):
                 param,title,style,logical_x,logical_y=control
@@ -446,14 +409,13 @@ def build(c,*,native_tabs=False):
                           caption=title,family=selected)
                 if paired or combined:slot['oscillator_dial']=True
                 if not native_tabs:
-                    slot['component_index']=b[param] if style=='sourceFMMode' else b[mpc_source_grid.shared_id(osc,logical_x,logical_y)]
+                    slot['component_index']=b[mpc_source_grid.shared_id(osc,logical_x,logical_y)]
                 c.slots.append(slot)
                 targets=[]
                 if param==f'source{osc}.classic.shape':targets=[b[f'classic{osc}.shape']]
                 elif param==f'source{osc}.classic.waveOrWidth':
                     width_keys=('pulseWidth','pulseWidth2') if osc3 else ('pulseWidth2' if osc==1 else 'pulseWidth',)
                     targets=[b[f'classic{osc}.id'],b[f'classic{osc}.blend'],*(b[key] for key in width_keys)]
-                elif param=='source1.wavetable.fmMode':targets=[b['ti2WaveFmMode']]
                 elif selected>=4:
                     legacy={f'wavetable{osc}.position':'index',f'grain{osc}.shift':'shift',f'grain{osc}.spread':'spread'}.get(param)
                     if legacy:targets=[b[f'source{osc}.grain.{legacy}']]
@@ -567,14 +529,14 @@ def render(c):
                     c.line_preview(im,f'wave-source-{step}.png',scope_left+point*step,top,height,'wave',osc,point)
             for slot in c.page['slots']:
                 style=slot['style']
-                if (slot.get('source')!=osc or style not in ('source.mode','source.tableSelector','source.fmSelector')
+                if (slot.get('source')!=osc or style not in ('source.mode','source.tableSelector')
                         or slot.get('family',family)!=family):
                     continue
                 x,y,w,h=(slot[key] for key in ('x','y','w','h'))
                 if style=='source.mode':
                     title,offset,size=f'OSC {osc+1}',84,19
                 else:
-                    title,offset,size=slot['caption'],98 if style=='source.tableSelector' else 80,13
+                    title,offset,size=slot['caption'],98,13
                 d.text((x+10,y+h/2),title,font=c.font(size,style=='source.mode'),fill='#f4f3ef',anchor='lm')
                 d.text((x+offset,y+h/2),c.value(params[slot['index']]),font=c.font(16),fill='#f4f3ef',anchor='lm')
                 d.text((x+w-24,y+h/2),'v',font=c.font(16),fill='#f4f3ef',anchor='lm')
