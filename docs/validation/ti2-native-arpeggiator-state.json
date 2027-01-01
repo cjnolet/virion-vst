@@ -1,0 +1,104 @@
+{
+  "scope": "Native23-entry arpeggiator clock/compiler/key/selection/pulse and560A6 program iteration; represented State and physical RAM; mode51607 and silent chord controls, not external note-voice processing or ordinary playback",
+  "base_commit": "9d864742",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "source_sha256": {
+    "include/virion/ti2_canonical_arpeggiator.hpp": "c6e9a14943c19e42501a96c343673e7b706ff9e04635c99d705473ee10c29d62",
+    "comparison/reference/canonical_arpeggiator_check.cpp": "33ed7cb391e27895229a180769e3c36863c56ee4d1d4fd83f7cbcb51be01b230",
+    "tests/ti2_canonical_arpeggiator_test.cpp": "8af6309ae3daccd9e87aceffb349e6ca62ee128a4f13053937fd094a2ead27b8",
+    "research/check_canonical_arpeggiator.py": "d222dce25d0a670775ebd4ba2d087f747847217d396978bd2cfb8f820362e7f2"
+  },
+  "reference": [
+    {
+      "private_receipt": "arpeggiator-state-09-promoted-o2.json",
+      "sha256": "6250f2d2e0a23634a22690a862fa65a65e5dc96e56694bad2d3ba679f5f94dd1",
+      "ubsan": false,
+      "native_asan": false,
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "counts": {
+        "scenes": 880,
+        "retainedVisits": 2640,
+        "pulses": 371,
+        "programVisits": 186,
+        "compilerVisits": 341,
+        "userVisits": 116,
+        "chordOnVisits": 128,
+        "typeSkipVisits": 102,
+        "checks": 2768311920,
+        "maximumWrites": 822,
+        "maxError": 0
+      },
+      "all23_original_entry_positives_required": true
+    },
+    {
+      "private_receipt": "arpeggiator-state-10-promoted-ubsan.json",
+      "sha256": "9aa2233689f48caa7fda20ea9dac2fc60247b3b29126a9458a99dd573da285f5",
+      "ubsan": true,
+      "native_asan": true,
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "counts": {
+        "scenes": 880,
+        "retainedVisits": 2640,
+        "pulses": 371,
+        "programVisits": 186,
+        "compilerVisits": 341,
+        "userVisits": 116,
+        "chordOnVisits": 128,
+        "typeSkipVisits": 102,
+        "checks": 2768311920,
+        "maximumWrites": 822,
+        "maxError": 0
+      },
+      "all23_original_entry_positives_required": true
+    }
+  ],
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "processing_allocations": 0,
+  "ordinary_canonical_streaming_active": false,
+  "complete_fallback_removal": false,
+  "retained_failures": [
+    {
+      "private_receipt": "arpeggiator-state-01-candidate-ubsan.json",
+      "sha256": "52e636c50406ef3aaf44c84e3fa27ca5df4b394321b17ad71560b2142cca881b",
+      "meaning": "Invalid direct-service mode7 fixture violates actual560A6 guard and reaches original DEBUG/uninitialized allocation"
+    },
+    {
+      "private_receipt": "arpeggiator-state-03-native-compiler-ubsan.json",
+      "sha256": "6797659ff8ee3b6a2bd5b4630545e0d62927310f43120306969b21d320dc2191",
+      "meaning": "Invalid retained direct compiler reuses returned release/pitch scratch as input flags; original readsFF0000"
+    },
+    {
+      "private_receipt": "arpeggiator-state-04-compiler-diagnostic-ubsan.json",
+      "sha256": "6914856b436fb469282df524eb1fa9ff3ae325dbe818f0c697caafa7e731ce6c",
+      "meaning": "Unchanged diagnostic identifies direct5186A scene20 visit1 invalid flags"
+    }
+  ],
+  "limits": [
+    "Actual ordinary arithmetic, caller registers, physical/key bounds and pattern/clock words required",
+    "External note/legato/note-off/echo implementations are explicit caller policies and not original-qualified in this cohort",
+    "No complete SR/SSH/LA, interrupt/peripheral epochs, whole-preset/hardware or CPU-performance claim"
+  ],
+  "corrections_and_expansions_sha256": {
+    "arpeggiator-state-caller-mode-fixture-correction.json": "04cb3fbb10be04c69b8e384f08ef83914cb28ba908df32f281cbb63d06502c28",
+    "arpeggiator-state-native-compiler-expansion.json": "a930a5a5ba079cc27f782be4cfdcd629c36f56b30beca92b0bc127ef688d8a97",
+    "arpeggiator-state-compiler-cohort-expansion.json": "ad2c8c3a3093f863d2def7443766c6f44877b8033488cabae944ea50842c5d2a",
+    "arpeggiator-state-compiler-entry-flags-correction.json": "52905dc2d23b21900c954b6d66226b48145086b09e604723e8f1f6122dacafc2",
+    "arpeggiator-state-bounce-chord-expansion.json": "10fe2e8245ce09d8335bfbd02ecb64f1fe602f84d16a8d46d5ea9eedafc3894e",
+    "arpeggiator-state-program-type-expansion.json": "6e70601a7d838a6daa4f2a714d545401523ca6f636a1b16ba3ee3bb321588b44"
+  },
+  "native_algorithm_changed_to_bypass_invalid_original": false,
+  "cleanup": {
+    "disposable_workspaces_binaries_removed": true,
+    "superseded_sources_removed": 4,
+    "promotion_delta_sha256": "5ebb2c60794a17a5ee38585e7606fc6638e676317e53715fc25fe6392c8e1e9d",
+    "private_originals_preserved": true,
+    "active_environment_retained": true,
+    "failed_original_logs_retained_for_first_invalid_read_and_debug_diagnostics": true
+  }
+}

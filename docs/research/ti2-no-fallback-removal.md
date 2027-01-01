@@ -308,3 +308,11 @@ strict native-resource admission, retained authored intent and atomic rejection;
 it still requires audible HyperSaw whenever the resources support it and checks
 subsequent Classic recovery. Production admission/DSP was not weakened. Invalid
 fixtures and the genuine pre-correction assertion remain retained separately.
+
+The [native arpeggiator State/global iterator](ti2-native-arpeggiator-state.md)
+now supplies560A6 and the actual clock, factory/user compile, key, selection,
+pulse and octave bodies with complete represented register output. Original
+mode51607 and silent-chord controls qualify that join with real program/physical
+admission/release. Downstream note-voice callbacks, complete MIDI frontends,
+retained continuous runtime and the remaining normal synthesis/FX substitutions
+still require completion; complete fallback removal remains unfulfilled.
