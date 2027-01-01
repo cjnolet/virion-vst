@@ -381,3 +381,13 @@ caller-owned canonical endpoint. This removes those accepting-policy paths;
 program-note 547DA/5483D and other unbound indirect handlers remain explicit
 policies. Real DMA parent epochs, serial/timer/IRQ scheduling, continuous
 ordinary playback and remaining source/effect substitutes are still open.
+
+
+The [native program-note bodies and MIDI routing](ti2-native-program-note.md)
+now replace the canonical router's external547DA/5483D program-note policies.
+They preserve actual queued/immediate admission, N+1 work creation, retained
+mono restoration and the original odd B store. The existing native part-note
+routing remains internally owned. This closes those accepting-policy paths;
+other indirect handlers, deferred-queue activation, real DMA parent epochs,
+ordinary retained playback and normal source/effect substitutes remain open.
+Complete fallback removal remains unfinished.

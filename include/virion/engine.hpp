@@ -1598,7 +1598,7 @@ public:
         return ti2::canonical_program_messages::process(entry,context,read,program,
             writes,calls,result,actualEntryStack,actualLoopAddress,maximumVisits);
     }
-    // Native part-note routing uses the actual incoming registers, canonical
+    // Native program/part-note routing uses actual incoming registers, canonical
     // RAM, transmit-control word and caller context. Other indirect handlers
     // remain explicit native policies in the same transaction. This callable
     // endpoint does not create a serial/IRQ epoch or activate ordinary playback.

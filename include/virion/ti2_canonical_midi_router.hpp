@@ -1,6 +1,7 @@
 #pragma once
 #include <virion/ti2_canonical_held_note.hpp>
 #include <virion/ti2_canonical_note_input.hpp>
+#include <virion/ti2_canonical_program_note.hpp>
 #include <virion/ti2_canonical_midi_output.hpp>
 #include <utility>
 
@@ -13,7 +14,7 @@ enum class Entry:unsigned {queued52CAD=0x52cad,mirror5231D=0x5231d};
 // The transmit-control word is actual caller-owned C2 state. It is the same
 // explicit formatter result used by send(); absence is never replaced by zero.
 // The remaining added fields describe the latest native note entry and totals.
-struct State {Registers registers{};std::optional<Word> transmitControl{};canonical_note_input::Result noteInput{};unsigned noteCalls=0;canonical_registers::ReturnStack noteEntryStack{};std::optional<unsigned>noteEntryLoopAddress{};unsigned noteEntry=0;bool noteEntryStackKnown=false;};
+struct State {Registers registers{};std::optional<Word> transmitControl{};canonical_note_input::Result noteInput{};unsigned noteCalls=0;canonical_registers::ReturnStack noteEntryStack{};std::optional<unsigned>noteEntryLoopAddress{};unsigned noteEntry=0;bool noteEntryStackKnown=false;canonical_program_note::Result programNote{};unsigned programNoteCalls=0;};
 using ReturnStack=canonical_registers::ReturnStack;
 namespace detail {
 inline bool valid(const Registers& r)noexcept {
@@ -54,6 +55,11 @@ public:
    if(applied!=S::applied){status=applied==S::missingWord?Status::missingWord:applied==S::capacity?Status::capacity:applied==S::invalidAddress?Status::invalidAddress:applied==S::unsupportedAddressing?Status::unsupportedAddressing:applied==S::missingContext?Status::missingContext:applied==S::budgetExceeded?Status::budgetExceeded:applied==S::invalidInput?Status::invalidInput:Status::downstreamRejected;return false;}
    state_.noteEntryStack=reached_;state_.noteEntryStackKnown=stackKnown_;state_.noteEntryLoopAddress=loopAddress_;state_.noteEntry=entry;++state_.noteCalls;auto& total=state_.noteInput;total.rangeRejected+=out.rangeRejected;total.specialCalls+=out.specialCalls;auto& notes=total.notes;const auto& n=out.notes;notes.pulses+=n.pulses;notes.noteOns+=n.noteOns;notes.noteOffs+=n.noteOffs;notes.programs+=n.programs;notes.echoes+=n.echoes;notes.released.releases+=n.released.releases;notes.released.transients+=n.released.transients;notes.released.queued=notes.released.queued||n.released.queued;notes.released.physical=notes.released.physical||n.released.physical;
    if(n.noteOns){notes.onset.entry=n.onset.entry;notes.onset.entryStack=n.onset.entryStack;notes.onset.entryStackKnown=n.onset.entryStackKnown;notes.onset.entryLoopAddress=n.onset.entryLoopAddress;}notes.onset.allocations+=n.onset.allocations;notes.onset.initialized+=n.onset.initialized;notes.onset.queued+=n.onset.queued;notes.onset.skippedAllocations+=n.onset.skippedAllocations;if(const auto control=writes_.latest(0xffffc2))state_.transmitControl=*control;
+  }else if(entry==0x547da||entry==0x5483d){
+   const auto nativeRead=[&](Space s,unsigned at)->std::optional<Word>{if(s==Space::x&&at==0xffffc2)return state_.transmitControl;return read_(s,at);};
+   canonical_program_note::Result out;const auto applied=canonical_program_note::process(canonical_program_note::Entry(entry),q,nativeRead,writes_,out,noteBudget_);using S=canonical_program_note::Status;
+   if(applied!=S::applied){status=applied==S::missingWord?Status::missingWord:applied==S::capacity?Status::capacity:applied==S::invalidAddress?Status::invalidAddress:applied==S::unsupportedAddressing?Status::unsupportedAddressing:applied==S::budgetExceeded?Status::budgetExceeded:Status::invalidInput;return false;}
+   ++state_.programNoteCalls;auto& total=state_.programNote;total.created+=out.created;total.retargeted+=out.retargeted;total.released+=out.released;total.retained+=out.retained;total.restored+=out.restored;total.removed+=out.removed;total.queued=total.queued||out.queued;if(const auto control=writes_.latest(0xffffc2))state_.transmitControl=*control;
   }else  if(!calls_(entry,state_,read,writes_)){if(status==Status::applied)status=Status::downstreamRejected;return false;}
   if(!valid(q)||(state_.transmitControl&&!wave_cache::word(*state_.transmitControl))){status=Status::invalidInput;return false;}
   for(unsigned r:{0u,1u,4u})if((q.m[r]&0xffffu)!=0xffffu){status=Status::unsupportedAddressing;return false;}return status==Status::applied;
@@ -218,7 +224,8 @@ private:
 };
 } // namespace detail
 // Native P52CAD,5231D,54FA5,54F3C and5605B routing composition. The actual
-// 53337/53548 part-note targets always use the built-in native owner, including
+// 53337/53548 part-note and 547DA/5483D program-note targets always use their
+// built-in native owners, including
 // failures; Calls cannot replace them. Other R5/R2 handlers remain explicit
 // allocation-free native value policies in this same journal. Missing work
 // rejects atomically. Entry B is signed24 protocol status with zero fraction.
