@@ -67,7 +67,11 @@ def install(ui,definitions,tabs,layout,params,out,label):
                 get(get(n,'componentData'),'name')!='arrow']
         above=[rect(n)[1]+rect(n)[3] for n in titles if rect(n)[1]+rect(n)[3]<=vy+2]
         top=max(max(above),vy-2) if above else 0
-        body=(0,top,w,h-top)
+        # Inline headings sit on the panel, with a shaded value area to their right.
+        source_heading=key.startswith(('SourceMode','SourceTableSelector'))
+        inline_heading=source_heading or '-sourceFMMode' in key
+        left=max(rect(title)[0]+rect(title)[2] for title in titles) if inline_heading else 0
+        body=(left,top,w-left,h-top)
         for title in titles:
             data=get(get(title,'componentData'),'data');text=get(data,'text','')
             if text.rstrip().endswith('>'):put(data,'text',text.rstrip().rstrip('>').rstrip())
@@ -78,6 +82,8 @@ def install(ui,definitions,tabs,layout,params,out,label):
         right=min(w-36,min((rect(n)[0]-4 for n in arrows),default=w-36))
         if vx+vw>right:put(get(value,'bounds'),'bounds',f'{vx} {vy} {max(1,right-vx)} {vh}')
         background=BODY_COLOUR if body==(0,0,w,h) else PANEL_COLOUR
+        if source_heading:
+            background=get(get(get(definition,'backgroundData'),'unfocussed'),'colour')
         if background!=BODY_COLOUR:
             children.insert(0,ui.entry('dropdown body',BODY_COMPONENT,
                 ui.obj(('version',1),('handleName','Data')),' '.join(map(str,body)),

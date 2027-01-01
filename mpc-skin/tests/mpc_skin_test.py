@@ -2285,6 +2285,13 @@ class MpcSkinTests(unittest.TestCase):
                 x,y,w,h=item['body']
                 self.assertGreaterEqual(x,0);self.assertGreaterEqual(y,0);self.assertGreater(w,0);self.assertGreater(h,0)
                 self.assertLessEqual(x+w,item['w']);self.assertLessEqual(y+h,item['h'])
+                if item['component'].startswith(('SourceMode','SourceTableSelector')):
+                    with Image.open(PROJECT/'skins'/page['background']) as panel:
+                        rgb=panel.convert('RGB').getpixel((item['x']+1,item['y']+1))
+                    self.assertEqual(item['background_colour'],'ff'+bytes(rgb).hex())
+                    captions=[label['bounds'] for label in item['labels']
+                              if label['name'] in ('osc','type','caption')]
+                    self.assertEqual(x,max(left+width for left,_,width,_ in captions))
                 definition=self.defs[item['component']]
                 fills=[n for n in definition['componentsData'] if n['componentData']['name']=='dropdown body']
                 if (x,y,w,h)==(0,0,item['w'],item['h']):
@@ -2396,25 +2403,26 @@ class MpcSkinTests(unittest.TestCase):
                   ('MOD 1 / MOD 2 ENVELOPES',('modEnvelope0','modEnvelope1'))) if NATIVE_TABS else (
                   ('FOUR ENVELOPES',('amplitude','filterEnvelope','modEnvelope0','modEnvelope1')),)
         self.assertEqual([page['title'] for page in envelope_pages],[title for title,_ in expected])
-        self.assertFalse(self.defs['SharedADSREnvelope_0_Slope']['ignoreMousePresses'])
-        self.assertTrue(self.defs['SharedADSREnvelope_1_Slope']['ignoreMousePresses'])
+        self.assertFalse(self.defs['SharedADSREnvelope_0_Fade']['ignoreMousePresses'])
+        self.assertTrue(self.defs['SharedADSREnvelope_1_Fade']['ignoreMousePresses'])
         slopes={'amplitude':'ti2Amplitude3','filterEnvelope':'filterEnvelopeSlope',
                 'modEnvelope0':'modEnvelope0.slope','modEnvelope1':'modEnvelope1.slope'}
         for page,(_,prefixes) in zip(envelope_pages,expected):
             tab=self._page_tab(page)
             widgets=[n for n in self._native_leaves(tab['componentDefinition']['componentsData'])
                      if n['componentData']['type']=='Envelope'
-                     and n['componentData']['data']['envelopeType']=='ADSR']
+                     and n['componentData']['data']['envelopeType']=='ADSFR']
             self.assertEqual(len(widgets),len(prefixes))
             for row,(node,prefix) in enumerate(zip(widgets,prefixes)):
                 data=node['componentData']['data']
-                self.assertEqual(data['envelopeType'],'ADSR')
+                self.assertEqual(data['envelopeType'],'ADSFR')
                 self.assertEqual(data['lineWidth'],5)
+                self.assertEqual(data['fadeHandle'],f'Parameter {byid[slopes[prefix]]}')
                 for stage in stages:
                     self.assertEqual(data[stage+'Handle'],f'Parameter {byid[f"{prefix}.{stage}"]}')
                 bounds=tuple(map(int,node['bounds']['bounds'].split()))
                 if NATIVE_TABS:
-                    self.assertEqual(bounds,(38,128+260*row,1204,68))
+                    self.assertEqual(bounds,(38,128+260*row,1204,112))
                 else:
                     self.assertEqual(bounds,(38+628*(row%2),200+210*(row//2),576,56))
             if NATIVE_TABS:
@@ -2429,7 +2437,7 @@ class MpcSkinTests(unittest.TestCase):
                                    for key in (*[f'{prefix}.{stage}' for stage in stages[:3]],slopes[prefix])]
                 self.assertEqual([links[f'Q-Link {n}'] for n in range(1,17)],auxiliaries+stages_and_slopes)
                 for row,prefix in enumerate(prefixes):
-                    controls=sorted((slot for slot in page['slots'] if slot['y']==198+260*row),
+                    controls=sorted((slot for slot in page['slots'] if slot['y']==242+260*row),
                                     key=lambda slot:slot['x'])
                     identities=[self.params[slot['index']]['id'] for slot in controls]
                     expected=[f'{prefix}.{stage}' for stage in stages]
@@ -2441,17 +2449,17 @@ class MpcSkinTests(unittest.TestCase):
                         children={node['componentData']['name']:node
                                   for node in self._control_definition(page,slot)['componentsData']}
                         _,_,width,height=map(int,children['dial']['bounds']['bounds'].split())
-                        self.assertEqual((width,height),(92,92))
-                        for label in ('name','value'):
+                        self.assertEqual((width,height),(56,56))
+                        for label,expected_size in (('name',20),('value',18)):
                             font=children[label]['componentData']['data']['textStyle']['font']
-                            self.assertGreaterEqual(font['height'],22)
-                bounds=['38 198 800 146','38 458 800 146','838 198 400 146','838 458 400 146'] if amp_filter else [
-                    '38 198 960 146','38 458 960 146','998 198 240 146','998 458 240 146']
+                            self.assertEqual(font['height'],expected_size)
+                bounds=['38 242 800 102','38 502 800 102','838 242 400 102','838 502 400 102'] if amp_filter else [
+                    '38 242 960 102','38 502 960 102','998 242 240 102','998 502 240 102']
                 self.assertEqual(tab['qlinkBoundsData'],bounds)
                 if amp_filter:
                     for index,caption,x in ((slope,'SUSTAIN SLOPE',638),(fm,'ENV > FM',1038)):
                         slot,=[slot for slot in page['slots'] if slot['index']==index]
-                        self.assertEqual((slot['caption'],slot['x'],slot['y']),(caption,x,458))
+                        self.assertEqual((slot['caption'],slot['x'],slot['y']),(caption,x,502))
                         self.assertFalse(self.params[index].get('readonly',False))
                         control=self._control_definition(page,slot)
                         dial,=[node['componentData']['data'] for node in control['componentsData']
@@ -2464,7 +2472,7 @@ class MpcSkinTests(unittest.TestCase):
                 else:
                     for row,index in enumerate((mod1,mod2)):
                         slot,=[slot for slot in page['slots'] if slot['index']==index]
-                        self.assertEqual((slot['caption'],slot['x'],slot['y']),('SUSTAIN SLOPE',758,198+260*row))
+                        self.assertEqual((slot['caption'],slot['x'],slot['y']),('SUSTAIN SLOPE',758,242+260*row))
                         parameter=self.params[index]
                         self.assertEqual((parameter['min'],parameter['default'],parameter['max']),(0,64,127))
                         self.assertNotIn(f'ChoicePanel{index}',self.defs)
@@ -2571,77 +2579,44 @@ class MpcSkinTests(unittest.TestCase):
             for envelope in visual_instance_children(node,self.defs):
                 self.assertEqual(envelope['componentData']['data']['scaleColour'],'00000000')
 
-    def test_native_tab_ti2_envelope_slope_views_bind_both_pages_and_partition_raw_domain(self):
+    def test_native_tab_ti2_envelopes_draw_for_every_slope_value(self):
         byid={p['id']:i for i,p in enumerate(self.params)}
         placements=[value for _,value in self.sdk_validation.walk(self.tui)
                     if isinstance(value,dict) and value.get('componentData',{}).get('type','').startswith('SharedADSREnvelope')]
         slopes={byid[identity]:0 for identity in mpc_main_panel.ENVELOPE_SLOPES.values()}
         for placement in placements:
-            if not placement['componentData']['type'].endswith('_Slope'):
-                self.assertEqual(len(visual_instance_children(placement,self.defs)),1)
-                continue
             children=visual_instance_children(placement,self.defs)
-            self.assertEqual(len(children),3)
+            self.assertEqual(len(children),1)
             bindings={row['key']:row['value'] for row in placement['handle remapping']['map']}
-            slope=bindings['EnvelopeSlope'];slopes[int(slope.split()[-1])]+=1
-            hold,fall,rise=children
-            hold_data=hold['componentData']['data']
-            self.assertEqual(hold_data['attackShapeHandle'],mpc_native_curves.fixed(.5))
-            self.assertEqual((hold_data['decayShapeHandle'],hold_data['releaseShapeHandle']),('Invalid','Invalid'))
-            self.assertTrue(hold_data['forceHideShapeHandles'])
-            self.assertEqual(hold_data['curveType'],'Quadratic')
-            gates=[child['bounds']['additionalInvalidatingHandles'][-1] for child in children]
-            self.assertEqual(gates,[f'IndexedEnabling/64/128/{slope}',
-                                    f'RangedEnabling/0/63/128/{slope}',f'RangedEnabling/65/127/128/{slope}'])
-            for raw in range(128):
-                active=[raw==64,raw<=63,raw>=65]
-                self.assertEqual(sum(active),1)
-                data=children[active.index(True)]['componentData']['data']
-                self.assertEqual(data['envelopeType'],'ADSR' if raw==64 else 'Pitch')
-            for child,end in ((fall,0),(rise,1)):
-                data=child['componentData']['data']
-                self.assertEqual(data['pitchEnvelopeLevel1Handle'],mpc_native_curves.fixed(0))
-                self.assertEqual(data['pitchEnvelopeLevel2Handle'],mpc_native_curves.fixed(1))
-                self.assertEqual(data['pitchEnvelopeLevel3Handle'],bindings['EnvelopeSustain'])
-                self.assertEqual(data['pitchEnvelopeDelayHandle'],bindings['EnvelopeAttack'])
-                self.assertEqual(data['pitchEnvelopeAttackHandle'],bindings['EnvelopeDecay'])
-                self.assertEqual(data['pitchEnvelopeReleaseHandle'],bindings['EnvelopeRelease'])
-                self.assertEqual(data['pitchEnvelopeSustainHandle'],mpc_native_curves.fixed(end))
-                self.assertEqual(data['pitchEnvelopeLevel5Handle'],mpc_native_curves.fixed(0))
-            self.assertEqual(fall['componentData']['data']['pitchEnvelopeDecayHandle'],slope)
-            self.assertEqual(rise['componentData']['data']['pitchEnvelopeDecayHandle'],'Invert/'+slope)
+            slope=bindings['EnvelopeFade']
+            slopes[int(slope.split()[-1])]+=1
+            envelope,=children
+            self.assertEqual(envelope['bounds']['whenVisible'],'Always')
+            self.assertFalse(envelope['bounds'].get('additionalInvalidatingHandles'))
+            data=envelope['componentData']['data']
+            self.assertEqual(data['envelopeType'],'ADSFR')
+            self.assertEqual(data['fadeHandle'],slope)
+            self.assertEqual(data['attackShapeHandle'],mpc_native_curves.fixed(0))
+            self.assertEqual((data['decayShapeHandle'],data['releaseShapeHandle']),('Invalid','Invalid'))
+            self.assertTrue(data['forceHideShapeHandles'])
+            self.assertEqual((data['curveType'],data['forceCurveShape']),('Exponential',0))
         self.assertEqual(list(slopes.values()),[2,2,1,1])
 
-    def test_native_tab_envelope_preview_sustain_direction_and_speed(self):
-        bounds=(0,0,360,100)
-        for sustain in (0,.3,1):
+    def test_native_tab_envelope_preview_sustain_direction_and_depth(self):
+        bounds=(0,0,360,1024)
+        for sustain in (0,.3,.5,1):
             stages=(.2,.3,sustain,.4)
-            curves={raw:mpc_main_panel.envelope_preview_points(bounds,stages,raw)
-                    for raw in (0,32,63,64,65,96,127)}
-            self.assertEqual(curves[64][2][1],curves[64][3][1])
-            for raw in (0,32,63):
-                self.assertGreaterEqual(curves[raw][3][1],curves[raw][2][1])
-                self.assertEqual(curves[raw][3][1],curves[raw][4][1])
-            for raw in (65,96,127):
-                self.assertLessEqual(curves[raw][3][1],curves[raw][2][1])
-                self.assertEqual(curves[raw][3][1],curves[raw][1][1])
-            interval=lambda raw:curves[raw][3][0]-curves[raw][2][0]
-            self.assertLess(interval(0),interval(63))
-            self.assertLess(interval(127),interval(65))
-
-    def test_native_tab_envelope_slope_preview_direction(self):
-        from mpc_main_panel import sustain_preview_levels
-        for prefix,identity in (('amplitude','ti2Amplitude3'),('filterEnvelope','filterEnvelopeSlope'),
-                                ('modEnvelope0','modEnvelope0.slope'),('modEnvelope1','modEnvelope1.slope')):
-            byid={identity:0}
-            levels=[sustain_preview_levels([{'default':raw}],byid,prefix,.375)
-                    for raw in (0,32,63,64,65,96,127)]
-            ends=[curve[-1] for curve in levels]
-            self.assertEqual((ends[0],ends[3],ends[-1]),(0,.375,1))
-            self.assertTrue(all(low<high for low,high in zip(ends,ends[1:])))
-            fall=levels[1]
-            self.assertLess(fall[len(fall)//2],(fall[0]+fall[-1])/2)
-            self.assertTrue(all(before>after for before,after in zip(fall,fall[1:])))
+            curves=[mpc_main_panel.envelope_preview_points(bounds,stages,raw) for raw in range(128)]
+            hold=curves[64]
+            self.assertEqual(hold[2][1],hold[3][1])
+            self.assertEqual(curves[0][3][1],hold[-1][1])
+            self.assertEqual(curves[127][3][1],hold[1][1])
+            self.assertEqual(len({tuple(x for x,_ in points) for points in curves}),1)
+            ends=[points[3][1] for points in curves]
+            self.assertTrue(all(before>=after for before,after in zip(ends,ends[1:])))
+            plot_height=bounds[3]-6
+            self.assertAlmostEqual(ends[63]-ends[64],sustain*plot_height/64,delta=1)
+            self.assertAlmostEqual(ends[64]-ends[65],(1-sustain)*plot_height/63,delta=1)
 
     def test_overlay_duplicate_version_keys_survive_generation(self):
         text=(PROJECT/'skins/TUI.json').read_text()
@@ -3345,9 +3320,9 @@ class MpcSkinTests(unittest.TestCase):
             node=next(n for n in children if n['componentData']['name']==title)
             self.assertTrue(node['componentData']['type'].startswith('SharedADSREnvelope'))
             data=visual_instance_children(node,self.defs)[0]['componentData']['data']
-            self.assertEqual(data['envelopeType'],'ADSR')
+            self.assertEqual(data['envelopeType'],'ADSFR')
             bindings={row['key']:row['value'] for row in node['handle remapping']['map']}
-            self.assertEqual(bindings['EnvelopeSlope'],f'Parameter {byid[slope]}')
+            self.assertEqual(bindings['EnvelopeFade'],f'Parameter {byid[slope]}')
             self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
             self.assertIn(browser,node['bounds']['additionalInvalidatingHandles'])
             _,top,_,height=map(int,node['bounds']['bounds'].split())
@@ -3502,9 +3477,14 @@ class MpcSkinTests(unittest.TestCase):
 
         amount=bounds('tiModulation.classicFmAmount',classic)
         mode=bounds('tiModulation.classicFmSource',classic)
+        self.assertEqual(amount,(736,150,504,126))
         self.assertEqual(bounds('ti2WaveFmAmount',table),amount)
         self.assertEqual(bounds('source1.wavetable.fmMode',table),mode)
-        self.assertEqual(bounds('hyper1.sync',hypersaw),amount)
+        self.assertEqual(bounds('hyper1.sync',hypersaw),(736,144,504,130))
+        for identity,expected in (('tiModulation.filterFmDepth',(736,277,248,130)),
+                                  ('tiModulation.velocityFmDepth',(992,277,248,130))):
+            slot,=[slot for slot in page['slots'] if slot['index']==byid[identity]]
+            self.assertEqual(tuple(slot[key] for key in ('x','y','w','h')),expected)
         x,y,w,h=mode
         self.assertGreaterEqual(x,800)
         self.assertLessEqual(x+w,1256)
@@ -3516,6 +3496,12 @@ class MpcSkinTests(unittest.TestCase):
             slot,=[slot for slot in page['slots'] if slot['index']==byid[identity]]
             definition=self._control_definition(page,slot)
             self._assert_source_control_children_fit(definition['componentsData'],w,h)
+            for state in ('focussed','unfocussed'):
+                self.assertEqual(definition['backgroundData'][state]['colour'],'ff212225')
+            caption,=[node for node in definition['componentsData'] if node['componentData']['name']=='name']
+            body,=[node for node in definition['componentsData'] if node['componentData']['type']=='NativeDropdownBody']
+            caption_x,_,caption_w,_=map(int,caption['bounds']['bounds'].split())
+            self.assertEqual(int(body['bounds']['bounds'].split()[0]),caption_x+caption_w)
             labels={node['componentData']['name']:node['componentData']['data']
                     for node in definition['componentsData'] if node['componentData']['type']=='Label'}
             self.assertEqual(labels['name']['text'],'Mode')
@@ -3839,6 +3825,7 @@ class MpcSkinTests(unittest.TestCase):
 
     def test_native_tab_oscillator_interpolation_has_only_continuous_knobs(self):
         self._require_native_tabs()
+        from mpc_source_grid import tuning_keys
         byid={p['id']:i for i,p in enumerate(self.params)}
         switches={byid[f'wavetable{osc}.interpolate'] for osc in range(3)}
         sharpness={byid[f'wavetable{osc}.sharpness'] for osc in range(3)}
@@ -3857,6 +3844,18 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertCountEqual([(slot['index'],slot['family'],slot['style']) for slot in slots],
                                       [(index,mode,'sourceRow') for mode in range(2,8)])
                 self.assertTrue(all(slot['caption']=='INTERP' for slot in slots))
+                tuning={byid[key] for key in tuning_keys(osc)}
+                for mode in range(2,8):
+                    knobs=[slot for slot in page['slots'] if slot.get('source')==osc and
+                           slot.get('family')==mode and slot['style']=='sourceRow']
+                    upper=[slot for slot in knobs if slot['index'] not in tuning]
+                    lower=[slot for slot in knobs if slot['index'] in tuning]
+                    self.assertEqual({slot['index'] for slot in lower},tuning)
+                    self.assertEqual(len({slot['y'] for slot in lower}),1)
+                    self.assertLessEqual(max(slot['y']+slot['h'] for slot in upper),lower[0]['y'])
+                    self.assertEqual(min(slot['x'] for slot in upper),min(slot['x'] for slot in lower))
+                    self.assertEqual(max(slot['x']+slot['w'] for slot in upper),
+                                     max(slot['x']+slot['w'] for slot in lower))
                 for mode,key in ((3,f'wavePWM{osc}.detune'),(5,f'grain{osc}.detune'),(7,f'grain{osc}.detune')):
                     mode_slots={slot['index']:slot for slot in page['slots']
                                 if slot.get('source')==osc and slot.get('family')==mode}
@@ -3901,7 +3900,7 @@ class MpcSkinTests(unittest.TestCase):
             for mode,shape in mode_geometry:
                 controls=mpc_source_panels.native_source_control_layout(osc,shape,compact=osc==2)
                 bounds=mpc_source_panels.source_control_bounds(
-                    osc,controls,paired=osc<2,combined=osc==2,native=True)
+                    osc,shape,controls,paired=osc<2,combined=osc==2,native=True)
                 geometry[mode]=[(byid[key],style,*area)
                                 for (key,_,style,_,_),area in zip(controls,bounds,strict=True)]
             indices={control[0] for controls in geometry.values() for control in controls}

@@ -86,12 +86,26 @@ a state mismatch on the compact map. The same check failed on the
 pre-renderer binary with that map, and a repeat on the renderer binary
 passed all 19 checks.
 
-## Hardware acceptance
+## MPC XL result
 
-The SDK and host simulator verify geometry, state, routing and parameter
-publication. MPC firmware draws the stroked Path and owns tab activation.
-Repeated opening time and actual stroke appearance remain unverified. The
-SDK also leaves the firmware's Path cache allocation and lifetime
-unspecified. A device comparison should measure touch to complete redraw
-across early and late visits with the same patch and stopped transport, using
-MAIN, OSC 3, and an equal-duration idle run as controls.
+The compact editor build from `91b8892b` failed on an MPC XL running MPC OS
+3.11.0.12. After all 148 installed files matched the validated package and
+the app restarted, the user reported broken oscillator waveforms and filter
+displays and missing envelope drawings. The previous 143-file package was
+restored and matched byte for byte. Its original renderer profile was
+restored, and the MPC app restarted successfully.
+
+The SDK host exercises geometry publication. The MPC firmware owns native
+plot drawing and tab activation. The failed package also included newer UI
+code than the rollback, so this comparison cannot isolate each symptom to a
+particular renderer or widget. Repeated opening time remains unmeasured.
+A future comparison should establish correct live plots on the MPC first,
+then measure early and late redraws under the same patch and stopped
+transport.
+
+The corrected package based on main retained the current tabs, controls,
+Q-Link maps and 100-slice wavetable references. It uses the standard native
+OSC and FILTER plots and one unconditional ADSFR widget with a live fade
+binding per envelope. The SDK host passed all 19 checks, and all 147
+installed files matched the corrected package. The MPC app restarted
+successfully. On-screen redraw remains a hardware check.
