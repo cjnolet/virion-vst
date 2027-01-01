@@ -1092,6 +1092,8 @@ def generate_header(parameters):
     shared=','.join('{'+','.join(str(byid[f'{key}.{part}']) for part in ('cursor','page'))+'}' for key in shared_keys)
     lines.append(f'inline constexpr std::array<ChoiceControls,{len(shared_keys)}> kMatrixChoiceControls{{{{'+shared+'}};')
     lines.append('constexpr int kTIMatrixSourceChoiceGroup=0, kTIMatrixDestinationChoiceGroup=1;')
+    for field in ("Command","Pending"):
+        lines.append(f'constexpr int kTIMatrixClear{field}={byid["ui.tiMatrix.clear"+field]};')
     lines.append(f'constexpr int kTIMatrixOptionPick={byid["ui.tiMatrix.shared.pick"]};')
     lines.append('inline constexpr std::array<int,kChoicePanelPageSize> kTIMatrixOptionRows{'+
                  ','.join(str(byid[f'ui.tiMatrix.shared.row{row}']) for row in range(PAGE_SIZE))+'};')
@@ -1782,6 +1784,12 @@ def main():
     if not any(p['id']==BROWSER_CURRENT_CATEGORIES for p in parameters):
         parameters.append(dict(id=BROWSER_CURRENT_CATEGORIES,name='Current Preset Categories',
                                kind='float',min=0,max=1,default=0,scale=1,unit='',readonly=True))
+    for suffix,name,maximum in (
+            ('Command','Matrix Clear Command',8),('Pending','Matrix Clear Pending Row',6)):
+        identity='ui.tiMatrix.clear'+suffix
+        if not any(p['id']==identity for p in parameters):
+            parameters.append(dict(id=identity,name=name,kind='int',min=0,max=maximum,
+                                   default=0,scale=1,unit='',readonly=True))
     configure_native_mpc_aliases(parameters,previous_aliases)
     schema.write_text(json.dumps(parameters,indent=2)+'\n');generate_header(parameters)
     print(f'{len(fields)} native fields, {len(parameters)} total parameters; every native field bound.')

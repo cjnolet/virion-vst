@@ -11,7 +11,7 @@ sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
 from mpc_graphics import native_mpc_parameter_aliases
 from mpc_parameter_catalog import (
     BROWSER_CURRENT_CATEGORIES, CATEGORY_PICKER_SLOTS, FILTER_ENVELOPE_AMOUNT_CONTROLS, GROUPS, SETTINGS_CATEGORY_LIST_SLOTS,
-    MOD_ENVELOPE_SLOPES, SOFT_DESTINATION_NAVIGATION_SLOTS,
+    MATRIX_CLEAR_CONTROLS, MOD_ENVELOPE_SLOPES, SOFT_DESTINATION_NAVIGATION_SLOTS,
     group, host_name,
 )
 
@@ -192,6 +192,7 @@ class ParameterCatalogTests(unittest.TestCase):
                     latest_additions.append(current_categories)
                     latest_additions.extend(by_id[identity] for identity in FILTER_ENVELOPE_AMOUNT_CONTROLS)
                     latest_additions.extend(by_id[identity] for identity in MOD_ENVELOPE_SLOPES)
+                    latest_additions.extend(by_id[identity] for identity in MATRIX_CLEAR_CONTROLS)
                     self.assertEqual(mapping[-len(latest_additions):],latest_additions)
                     before_steppers=mapping[:-len(latest_additions)]
                     self.assertEqual(set(before_steppers[-len(eq_response):]),eq_response)

@@ -111,11 +111,7 @@ def native_controls(channel):
                                targets=('filter2OffsetSemitones',))
                 else:
                     yield slot
-    if channel:
-        x=filter_panel_x(channel,native_tabs=True)
-        yield dict(identity='filterCutoffLink',title='CUTOFF LINK',bounds=(x+312,NATIVE_READOUT_TOP,172,32),
-                   filter_modes=ACTIVE_MODES,style='filterLink')
-    else:
+    if not channel:
         bounds,=native_row(channel,1,NATIVE_KNOB_TOP,NATIVE_KNOB_BOTTOM-NATIVE_KNOB_TOP)
         yield dict(identity=cutoff[0],title=cutoff[1],bounds=bounds,filter_modes=(BYPASS,),link_state=1,
                    linked_driver=True)
@@ -139,9 +135,10 @@ GROUPS=[
 
 COMMON_CONTROLS=(
     ('filterBalance','Balance',134,'filterDetail',11),
-    ('filterSaturation','Saturation',269,'filterChoice',None),
-    ('filterRouting','Routing',358,'filterChoice',None),
-    ('filterKeytrackBase','Keyfollow Base',455,'filterDetail',12),
+    ('filterSaturation','Saturation',270,'filterChoice',None),
+    ('filterRouting','Routing',346,'filterChoice',None),
+    ('filterKeytrackBase','Keyfollow Base',422,'filterDetail',12),
+    ('filterCutoffLink','Link',558,'filterLink',None),
 )
 
 
@@ -160,7 +157,9 @@ def panel_keys(*,native_tabs=False):
         result.extend([f'filter{f+1}KeyTracking',f'filter{f+1}VelocityEnvelope',f'filter{f+1}VelocityResonance'])
     if native_tabs:
         result.extend(identity for identity,_,_,_,_ in COMMON_CONTROLS)
-    return result+['oscillatorSectionGain','filterCutoffLink','filter1.graph.offset','filter2OffsetSemitones']
+    else:
+        result.append('filterCutoffLink')
+    return result+['oscillatorSectionGain','filter1.graph.offset','filter2OffsetSemitones']
 
 
 def detail_keys():
@@ -189,7 +188,7 @@ def build_common(draw,font,byid,control,children,slots,mapping):
     for identity,title,top,style,qlink in COMMON_CONTROLS:
         index=byid[identity]
         left,inner_width=x+12,width-24
-        control_height=132 if style=='filterDetail' else 84
+        control_height={'filterDetail':132,'filterChoice':72,'filterLink':48}[style]
         children.append(control(index,left,top,inner_width,control_height,style,title,screen_link=qlink is not None))
         slots.append(dict(index=index,x=left,y=top,w=inner_width,h=control_height,style=style,caption=title))
         if qlink is not None:

@@ -30,7 +30,7 @@ Open a function tab in the plugin editor, then pick the page within that group. 
 | --- | --- |
 | **MAIN** | Preset search, categories, favorites, previous and next preset, three Soft Knobs, both filters’ **Cutoff** and **Res**, oscillator previews, and amp/filter envelope previews. |
 | **OSC** | **Oscillators 1 + 2** shows both primary sources side by side, each with its own type, controls, and waveform. **Common / FM / Mixer** holds the shared oscillator, FM, and mixer controls. **Osc 3 / Unison / Noise / Punch** groups the third oscillator, voice stacking, noise, and attack punch. |
-| **FILTER** | Edit both filters on one page. The center panel holds **Balance**, **Saturation**, **Routing**, and **Keyfollow Base**. **Cutoff Link** is on Filter 2. |
+| **FILTER** | Edit both filters on one page. The center panel holds **Balance**, **Saturation**, **Routing**, **Keyfollow Base**, and **Link**. |
 | **ENV** | **ENV** for Amp and Filter envelopes. **MOD ENV** for the two modulation envelopes. |
 | **LFO** | Edit LFO 1 and LFO 2 and see their waveforms. |
 | **FX** | Four pages. Reverb and Delay, Chorus and Phaser, Distortion and Analog Colorizer, and Atomizer and Filter Bank. |
@@ -204,13 +204,13 @@ The header shows the effective slope. Choose **LP12**, **LP24**, **HP12**, or **
 
 | Control | What it changes |
 | --- | --- |
-| **Mode** | On MPC, choose **LP12**, **LP24**, **HP12**, **HP24**, **Bandpass**, **Notch**, or **Bypass**. Filter 1 also offers **Analog 1–4 Pole** ladder modes with compatible filter resources. In Bypass, Filter 1 still offers **Cutoff** if an active Filter 2 follows it through **Cutoff Link**. |
+| **Mode** | On MPC, choose **LP12**, **LP24**, **HP12**, **HP24**, **Bandpass**, **Notch**, or **Bypass**. Filter 1 also offers **Analog 1–4 Pole** ladder modes with compatible filter resources. In Bypass, Filter 1 still offers **Cutoff** if an active Filter 2 follows it through **Link**. |
 | **Cutoff** | Sets the base frequency for the filter response. The MPC control ranges from 20 Hz to 18 kHz. The VST3 control reaches 20.48 kHz. Envelope, key tracking, and modulation can move the effective cutoff. |
 | **Res** | Changes emphasis or sharpness around the cutoff. The Q control ranges from 0.5 to 10. Higher resonance can produce a strong peak. |
 | **Env Amount** | On MPC, turn the bipolar knob left for downward cutoff movement or right for upward movement as the envelope rises. The center sets depth to zero and remembers the direction for modulation. TI presets retain their separate amount and polarity values. |
 | **Keyfollow** | Makes the cutoff respond to the note pitch, from −200% to +200%. Positive settings brighten higher notes and negative settings reverse the relationship. **Keyfollow Base** sets the reference note. |
 | **Vel > Env** and **Vel > Res** | Signed velocity sensitivity from −100% to +100%. **Vel > Env** changes envelope depth with playing strength. **Vel > Res** changes resonance. |
-| **Cutoff Link** and **Offset** | Turn on **Cutoff Link** on Filter 2 to make it follow Filter 1. Filter 2 then shows **Offset** (−64 to +63 semitones) for relative placement, with its own filter envelope and tracking depth. Turning Link off restores the independent Filter 2 Cutoff control. |
+| **Link** and **Offset** | Turn on **Link** in **COMMON** to make Filter 2 follow Filter 1. Filter 2 then shows **Offset** (−64 to +63 semitones) for relative placement, with its own filter envelope and tracking depth. Turning Link off restores the independent Filter 2 Cutoff control. |
 | **Osc Volume** | In Filter 1’s Analog modes, adjusts the oscillator level and ladder drive. The same control is available in the oscillator mixer. |
 
 ### Shared filter controls
@@ -270,7 +270,7 @@ The MPC LFO page shows three cycles of each selected waveform. Rate and tempo sy
 
 ## Modulation Matrix
 
-On MPC, open **MATRIX**. Each of the six rows takes one **Source** and up to three **Destination / Amount** pairs. The same source can open a filter, move an oscillator, and change panning at three different depths. Turn an **Amount** clockwise for positive modulation or counterclockwise for negative modulation. Zero leaves the destination at its normal setting. Set a destination to **Off** to remove that route, or set the source to **Off** to silence the whole row.
+On MPC, open **MATRIX**. Each of the six rows takes one **Source** and up to three **Destination / Amount** pairs. The same source can open a filter, move an oscillator, and change panning at three different depths. Turn an **Amount** clockwise for positive modulation or counterclockwise for negative modulation. Zero leaves the destination at its normal setting. Set a destination to **Off** to remove that route, or set the source to **Off** to silence the whole row. To reset the source, all three destinations and their amounts, tap the row’s **×**, then confirm with **Clear row**.
 
 The MATRIX uses Virus TI sources, destinations and amounts from −64 to +63. Slot Amount destinations let one route change the depth of another. **Bipolar** sources can move a destination above and below its starting value. **Unipolar** sources move from the starting value in one direction, determined by the sign of **Amount**. [Full Matrix menus](#matrix-and-soft-knob-menu-options).
 

@@ -148,8 +148,10 @@ struct TableSource {
 };
 
 inline double tableProjection(double sample,double position) {
-    const double center=.76-.52*position;
-    const double amplitude=.15+.06*position;
+    // Keep the phase guides in mpc_native_table_surface.py on these centerlines.
+    // The closer centerlines leave room for taller waves and a margin at either edge.
+    const double center=.73-.46*position;
+    const double amplitude=.20+.04*position;
     return center+amplitude*std::clamp(sample,-1.0,1.0);
 }
 // Keep the source control count aligned with mpc_source_grid.controls().

@@ -1,5 +1,6 @@
 """Install locally derived dense paths into a staged native MPC skin."""
 import argparse
+from dataclasses import replace
 import json
 from pathlib import Path
 import sys
@@ -41,19 +42,7 @@ def install(ui, tui, parameters, samples, depth_count=DEFAULT_DEPTH_COUNT):
             continue
         if detail is None or not has_overview:
             raise ValueError(f'Incomplete editor and overview geometry for OSC {osc+1}')
-        for projection in (detail,overview):
-            if projection not in paths_by_projection:
-                paths=encode_table_paths(samples,projection,depth_count)
-                for table,path in zip(samples,paths,strict=True):
-                    if path.count(' z')!=(0 if table is None else depth_count):
-                        raise ValueError('Incomplete wavetable reference geometry')
-                paths_by_projection[projection]=paths
-            paths=paths_by_projection[projection]
-            handle=parameter(native_table_path_key(osc,projection==overview))
-            if handle in existing or len(paths)!=TABLE_COUNT:
-                raise ValueError('Conflicting wavetable geometry handle')
-            existing.add(handle)
-            replacements.append(ui.obj(('key',handle),('value',paths)))
+        for is_overview,projection in ((False,detail),(True,overview)):
             surface_key=f'{TABLE_COMPONENT}{projection.suffix}{osc}'
             surface=definitions_by_key[surface_key]
             references=f'{TABLE_REFERENCE_COMPONENT}{projection.suffix}{osc}'
@@ -63,6 +52,21 @@ def install(ui, tui, parameters, samples, depth_count=DEFAULT_DEPTH_COUNT):
                 raise ValueError(f'Expected one {references} component')
             pos=matches[0]
             bounds=get(nodes[pos],'bounds')
+            # Match the mounted viewport even when converting an older skin.
+            height=int(get(bounds,'bounds').split()[3])
+            projection=replace(projection,height=height)
+            if projection not in paths_by_projection:
+                paths=encode_table_paths(samples,projection,depth_count)
+                for table,path in zip(samples,paths,strict=True):
+                    if path.count(' z')!=(0 if table is None else depth_count):
+                        raise ValueError('Incomplete wavetable reference geometry')
+                paths_by_projection[projection]=paths
+            paths=paths_by_projection[projection]
+            handle=parameter(native_table_path_key(osc,is_overview))
+            if handle in existing or len(paths)!=TABLE_COUNT:
+                raise ValueError('Conflicting wavetable geometry handle')
+            existing.add(handle)
+            replacements.append(ui.obj(('key',handle),('value',paths)))
             nodes[pos]=ui.entry('Dense wavetable reference','Path',
                 ui.obj(('version',1),('handleName',handle),('path',''),('drawPath',False),
                        ('colour','ff8493a7'),('opacity',1.0)),

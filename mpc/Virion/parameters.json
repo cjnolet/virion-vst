@@ -93031,5 +93031,29 @@
       "Rise 63"
     ],
     "nativeMpcAlias": 2652
+  },
+  {
+    "id": "ui.tiMatrix.clearCommand",
+    "name": "Matrix Clear Command",
+    "kind": "int",
+    "min": 0,
+    "max": 8,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "nativeMpcAlias": 2653
+  },
+  {
+    "id": "ui.tiMatrix.clearPending",
+    "name": "Matrix Clear Pending Row",
+    "kind": "int",
+    "min": 0,
+    "max": 6,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "nativeMpcAlias": 2654
   }
 ]

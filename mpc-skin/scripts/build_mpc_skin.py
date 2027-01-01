@@ -597,9 +597,11 @@ def build(sdk, *, native_tabs=False):
                                    f'{(w-diameter)//2} {dial_y} {diameter} {diameter}','No','Show','Always'),
                           readout(f'0 {value_y} {w} 26',21,align=align)]
             elif style=='filterLink':
-                children=[label('name',title,f'0 0 {w-58} {h}',17,'fff4f3ef',align='right verticallyCentred'),
-                          ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),
-                                   f'{w-52} 1 52 {h-2}','Yes','Show','Always')]
+                children=[label('name',title,f'0 0 {w-100} {h}',22,'fff4f3ef',
+                                align='horizontallyCentred verticallyCentred'),
+                          ui.entry('switch','Button',ui.button_data(mpc_extra_panels.FX_SWITCH_ON,
+                                                                     mpc_extra_panels.FX_SWITCH_OFF,1,1),
+                                   f'{w-100} 0 100 48','Yes','Show','Always')]
             elif style=='filtermini':
                 children=[label('name',title,f'0 0 {w} 20',14,'fff4f3ef',align='horizontallyCentred verticallyCentred'),ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-64-{"bi" if bipolar else "uni"}.png',127),f'{(w-64)//2} 22 64 64','No','Show','Always'),readout(f'0 88 {w} 22',14,align='horizontallyCentred verticallyCentred')]
             elif style=='sourceTune':
@@ -717,6 +719,8 @@ def build(sdk, *, native_tabs=False):
             focus=ui.entry('focus','Focus',ui.focus_data('ffed2443'),f'0 0 {w} {h}','No','Show','WhenFocussed')
             actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')] if opens_menu else ui.control_actions(overlay)
             if style in ('sourceFMMode','filterSelect'):actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')]
+            if style=='filterLink':
+                actions=[ui.action('Enter Pressed','Toggle Switch','Data')]
             if p['id']=='oscillatorSync' and style=='sourceRow':
                 actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Enter Pressed','Toggle Switch','Data')]
             if qlink is not None:
@@ -1472,10 +1476,9 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
                 paste(im,f'knob-{diameter}-{polarity}.png',x+(w-diameter)//2,y+dial_y,norm(p))
                 d.text((x+w/2,y+value_y+13),value(p),font=font(21),fill=WHITE,anchor='mm')
             elif style=='filterLink':
-                height=slot['h']
-                caption=slot['caption']
-                d.text((x+w-60,y+height/2),caption,font=font_at_size(label_size(17,w-60,height,caption)),fill=WHITE,anchor='rm')
-                paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+w-52,y+1,size=(52,height-2))
+                d.text((x+(w-100)/2,y+slot['h']/2),slot['caption'],font=font(22),fill=WHITE,anchor='mm')
+                face=mpc_extra_panels.FX_SWITCH_ON if p['default'] else mpc_extra_panels.FX_SWITCH_OFF
+                paste(im,face,x+w-100,y)
             elif style in ('filtermini','sharedKnob'):
                 caption=slot.get('caption') or theme.title(p)
                 d.text((x+w/2,y+10),caption,font=font_at_size(label_size(14,w,20,caption)),fill=WHITE,anchor='mm')

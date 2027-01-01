@@ -15,27 +15,27 @@
       {
         "index": 161,
         "x": 416,
-        "y": 440,
+        "y": 456,
         "w": 130,
-        "h": 180,
+        "h": 162,
         "style": "mainCompact",
         "caption": "CUTOFF"
       },
       {
         "index": 162,
         "x": 546,
-        "y": 440,
+        "y": 456,
         "w": 130,
-        "h": 180,
+        "h": 162,
         "style": "mainCompact",
         "caption": "RES"
       },
       {
         "index": 165,
         "x": 686,
-        "y": 440,
+        "y": 456,
         "w": 130,
-        "h": 180,
+        "h": 162,
         "style": "mainCompact",
         "caption": "CUTOFF",
         "link_state": 0,
@@ -44,9 +44,9 @@
       {
         "index": 4369,
         "x": 686,
-        "y": 440,
+        "y": 456,
         "w": 130,
-        "h": 180,
+        "h": 162,
         "style": "mainCompact",
         "caption": "OFFSET",
         "link_state": 1,
@@ -55,9 +55,9 @@
       {
         "index": 166,
         "x": 816,
-        "y": 440,
+        "y": 456,
         "w": 130,
-        "h": 180,
+        "h": 162,
         "style": "mainCompact",
         "caption": "RES"
       },
@@ -213,7 +213,7 @@
         "text": "SOFT KNOBS",
         "xy": [
           36,
-          358
+          374
         ],
         "anchor": "lm",
         "fill": "#f4f3ef",
@@ -222,16 +222,16 @@
         "bold": true,
         "ink_bbox": [
           36,
-          348,
+          364,
           206,
-          367
+          383
         ]
       },
       {
         "text": "FILTER 1",
         "xy": [
           428,
-          358
+          374
         ],
         "anchor": "lm",
         "fill": "#f4f3ef",
@@ -240,16 +240,16 @@
         "bold": true,
         "ink_bbox": [
           428,
-          348,
+          364,
           540,
-          367
+          383
         ]
       },
       {
         "text": "FILTER 2",
         "xy": [
           698,
-          358
+          374
         ],
         "anchor": "lm",
         "fill": "#f4f3ef",
@@ -258,16 +258,16 @@
         "bold": true,
         "ink_bbox": [
           698,
-          348,
+          364,
           810,
-          367
+          383
         ]
       },
       {
         "text": "AMP ENVELOPE",
         "xy": [
           968,
-          358
+          374
         ],
         "anchor": "lm",
         "fill": "#f4f3ef",
@@ -276,16 +276,16 @@
         "bold": true,
         "ink_bbox": [
           968,
-          349,
+          365,
           1168,
-          367
+          383
         ]
       },
       {
         "text": "FILTER ENVELOPE",
         "xy": [
           968,
-          500
+          508
         ],
         "anchor": "lm",
         "fill": "#f4f3ef",
@@ -294,9 +294,9 @@
         "bold": true,
         "ink_bbox": [
           968,
-          491,
+          499,
           1199,
-          509
+          517
         ]
       }
     ],
@@ -307,7 +307,7 @@
           24,
           152,
           424,
-          331
+          347
         ],
         "fill": "ff212225",
         "outline": null,
@@ -320,7 +320,7 @@
           28,
           211,
           420,
-          331
+          347
         ],
         "fill": "ff111317",
         "outline": null,
@@ -347,11 +347,11 @@
         "points": [
           [
             32,
-            271
+            279
           ],
           [
             416,
-            271
+            279
           ]
         ],
         "colour": "ff2f3337",
@@ -362,11 +362,11 @@
         "points": [
           [
             32,
-            327
+            343
           ],
           [
             416,
-            327
+            343
           ]
         ],
         "colour": "ff2f3337",
@@ -378,7 +378,7 @@
           440,
           152,
           840,
-          331
+          347
         ],
         "fill": "ff212225",
         "outline": null,
@@ -391,7 +391,7 @@
           444,
           211,
           836,
-          331
+          347
         ],
         "fill": "ff111317",
         "outline": null,
@@ -418,11 +418,11 @@
         "points": [
           [
             448,
-            271
+            279
           ],
           [
             832,
-            271
+            279
           ]
         ],
         "colour": "ff2f3337",
@@ -433,11 +433,11 @@
         "points": [
           [
             448,
-            327
+            343
           ],
           [
             832,
-            327
+            343
           ]
         ],
         "colour": "ff2f3337",
@@ -449,7 +449,7 @@
           856,
           152,
           1256,
-          331
+          347
         ],
         "fill": "ff212225",
         "outline": null,
@@ -462,7 +462,7 @@
           860,
           211,
           1252,
-          331
+          347
         ],
         "fill": "ff111317",
         "outline": null,
@@ -489,11 +489,11 @@
         "points": [
           [
             864,
-            271
+            279
           ],
           [
             1248,
-            271
+            279
           ]
         ],
         "colour": "ff2f3337",
@@ -504,11 +504,11 @@
         "points": [
           [
             864,
-            327
+            343
           ],
           [
             1248,
-            327
+            343
           ]
         ],
         "colour": "ff2f3337",
@@ -518,7 +518,7 @@
         "kind": "rectangle",
         "xy": [
           24,
-          342,
+          358,
           406,
           623
         ],
@@ -531,9 +531,9 @@
         "kind": "rectangle",
         "xy": [
           36,
-          434,
+          450,
           153,
-          469
+          481
         ],
         "fill": "ff2b2d32",
         "outline": null,
@@ -544,9 +544,9 @@
         "kind": "rectangle",
         "xy": [
           156,
-          434,
+          450,
           273,
-          469
+          481
         ],
         "fill": "ff2b2d32",
         "outline": null,
@@ -557,9 +557,9 @@
         "kind": "rectangle",
         "xy": [
           276,
-          434,
+          450,
           393,
-          469
+          481
         ],
         "fill": "ff2b2d32",
         "outline": null,
@@ -570,7 +570,7 @@
         "kind": "rectangle",
         "xy": [
           416,
-          342,
+          358,
           676,
           623
         ],
@@ -583,9 +583,9 @@
         "kind": "rectangle",
         "xy": [
           426,
-          382,
+          398,
           667,
-          438
+          454
         ],
         "fill": "ff18191d",
         "outline": null,
@@ -596,7 +596,7 @@
         "kind": "rectangle",
         "xy": [
           686,
-          342,
+          358,
           946,
           623
         ],
@@ -609,9 +609,9 @@
         "kind": "rectangle",
         "xy": [
           696,
-          382,
+          398,
           937,
-          438
+          454
         ],
         "fill": "ff18191d",
         "outline": null,
@@ -622,9 +622,9 @@
         "kind": "rectangle",
         "xy": [
           956,
-          342,
+          358,
           1256,
-          478
+          486
         ],
         "fill": "ff212225",
         "outline": null,
@@ -635,7 +635,7 @@
         "kind": "rectangle",
         "xy": [
           956,
-          484,
+          492,
           1256,
           620
         ],
@@ -1020,9 +1020,9 @@
       {
         "index": 4332,
         "x": 40,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "classicShape",
         "source": 0,
         "caption": "SHAPE",
@@ -1035,9 +1035,9 @@
       {
         "index": 4341,
         "x": 185,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "classicDual",
         "source": 0,
         "caption": "WAVE TYPE",
@@ -1052,9 +1052,9 @@
       {
         "index": 4347,
         "x": 330,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "KEY FOLLOW",
@@ -1064,9 +1064,9 @@
       {
         "index": 158,
         "x": 475,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "SEMITONE",
@@ -1076,9 +1076,9 @@
       {
         "index": 4199,
         "x": 40,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "DENSITY",
@@ -1088,9 +1088,9 @@
       {
         "index": 4200,
         "x": 185,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "SPREAD",
@@ -1100,9 +1100,9 @@
       {
         "index": 4201,
         "x": 330,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "SYNC",
@@ -1112,9 +1112,9 @@
       {
         "index": 158,
         "x": 475,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "SEMITONE",
@@ -1124,9 +1124,9 @@
       {
         "index": 18,
         "x": 40,
-        "y": 433,
+        "y": 418,
         "w": 185,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "POSITION",
@@ -1136,9 +1136,9 @@
       {
         "index": 4190,
         "x": 233,
-        "y": 433,
+        "y": 418,
         "w": 185,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "INTERP",
@@ -1148,9 +1148,9 @@
       {
         "index": 158,
         "x": 426,
-        "y": 433,
+        "y": 418,
         "w": 186,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "SEMITONE",
@@ -1160,9 +1160,9 @@
       {
         "index": 18,
         "x": 40,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "POSITION",
@@ -1172,9 +1172,9 @@
       {
         "index": 4190,
         "x": 156,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "INTERP",
@@ -1184,9 +1184,9 @@
       {
         "index": 4196,
         "x": 272,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "PULSE WIDTH",
@@ -1196,9 +1196,9 @@
       {
         "index": 4197,
         "x": 388,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "DETUNE",
@@ -1208,9 +1208,9 @@
       {
         "index": 158,
         "x": 504,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "SEMITONE",
@@ -1220,9 +1220,9 @@
       {
         "index": 18,
         "x": 40,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "POSITION",
@@ -1235,9 +1235,9 @@
       {
         "index": 4190,
         "x": 185,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "INTERP",
@@ -1247,9 +1247,9 @@
       {
         "index": 4193,
         "x": 330,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "FORMANT",
@@ -1262,9 +1262,9 @@
       {
         "index": 158,
         "x": 475,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "SEMITONE",
@@ -1274,9 +1274,9 @@
       {
         "index": 18,
         "x": 40,
-        "y": 433,
+        "y": 418,
         "w": 88,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "POSITION",
@@ -1289,9 +1289,9 @@
       {
         "index": 4190,
         "x": 136,
-        "y": 433,
+        "y": 418,
         "w": 89,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "INTERP",
@@ -1301,9 +1301,9 @@
       {
         "index": 4193,
         "x": 233,
-        "y": 433,
+        "y": 418,
         "w": 89,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "FORMANT",
@@ -1316,9 +1316,9 @@
       {
         "index": 4192,
         "x": 330,
-        "y": 433,
+        "y": 418,
         "w": 88,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "SPREAD",
@@ -1331,9 +1331,9 @@
       {
         "index": 4194,
         "x": 426,
-        "y": 433,
+        "y": 418,
         "w": 89,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "DETUNE",
@@ -1343,9 +1343,9 @@
       {
         "index": 158,
         "x": 523,
-        "y": 433,
+        "y": 418,
         "w": 89,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "SEMITONE",
@@ -1355,9 +1355,9 @@
       {
         "index": 18,
         "x": 40,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "POSITION",
@@ -1370,9 +1370,9 @@
       {
         "index": 4190,
         "x": 185,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "INTERP",
@@ -1382,9 +1382,9 @@
       {
         "index": 4193,
         "x": 330,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "FORMANT",
@@ -1397,9 +1397,9 @@
       {
         "index": 158,
         "x": 475,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "SEMITONE",
@@ -1409,9 +1409,9 @@
       {
         "index": 18,
         "x": 40,
-        "y": 433,
+        "y": 418,
         "w": 88,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "POSITION",
@@ -1424,9 +1424,9 @@
       {
         "index": 4190,
         "x": 136,
-        "y": 433,
+        "y": 418,
         "w": 89,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "INTERP",
@@ -1436,9 +1436,9 @@
       {
         "index": 4193,
         "x": 233,
-        "y": 433,
+        "y": 418,
         "w": 89,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "FORMANT",
@@ -1451,9 +1451,9 @@
       {
         "index": 4192,
         "x": 330,
-        "y": 433,
+        "y": 418,
         "w": 88,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "SPREAD",
@@ -1466,9 +1466,9 @@
       {
         "index": 4194,
         "x": 426,
-        "y": 433,
+        "y": 418,
         "w": 89,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "DETUNE",
@@ -1478,9 +1478,9 @@
       {
         "index": 158,
         "x": 523,
-        "y": 433,
+        "y": 418,
         "w": 89,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 0,
         "caption": "SEMITONE",
@@ -1570,9 +1570,9 @@
       {
         "index": 4335,
         "x": 668,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "classicShape",
         "source": 1,
         "caption": "SHAPE",
@@ -1585,9 +1585,9 @@
       {
         "index": 4342,
         "x": 784,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "classicDual",
         "source": 1,
         "caption": "WAVE TYPE",
@@ -1602,9 +1602,9 @@
       {
         "index": 4349,
         "x": 900,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "KEY FOLLOW",
@@ -1614,9 +1614,9 @@
       {
         "index": 159,
         "x": 1016,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -1626,9 +1626,9 @@
       {
         "index": 154,
         "x": 1132,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
@@ -1638,9 +1638,9 @@
       {
         "index": 4211,
         "x": 668,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "DENSITY",
@@ -1650,9 +1650,9 @@
       {
         "index": 4212,
         "x": 784,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "SPREAD",
@@ -1662,9 +1662,9 @@
       {
         "index": 4213,
         "x": 900,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "SYNC",
@@ -1674,9 +1674,9 @@
       {
         "index": 159,
         "x": 1016,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -1686,9 +1686,9 @@
       {
         "index": 154,
         "x": 1132,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
@@ -1698,9 +1698,9 @@
       {
         "index": 23,
         "x": 668,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "POSITION",
@@ -1710,9 +1710,9 @@
       {
         "index": 4202,
         "x": 813,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "INTERP",
@@ -1722,9 +1722,9 @@
       {
         "index": 159,
         "x": 958,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -1734,9 +1734,9 @@
       {
         "index": 154,
         "x": 1103,
-        "y": 433,
+        "y": 418,
         "w": 137,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
@@ -1746,9 +1746,9 @@
       {
         "index": 23,
         "x": 668,
-        "y": 433,
+        "y": 418,
         "w": 88,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "POSITION",
@@ -1758,9 +1758,9 @@
       {
         "index": 4202,
         "x": 764,
-        "y": 433,
+        "y": 418,
         "w": 89,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "INTERP",
@@ -1770,9 +1770,9 @@
       {
         "index": 4208,
         "x": 861,
-        "y": 433,
+        "y": 418,
         "w": 89,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "PULSE WIDTH",
@@ -1782,9 +1782,9 @@
       {
         "index": 4209,
         "x": 958,
-        "y": 433,
+        "y": 418,
         "w": 88,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
@@ -1794,9 +1794,9 @@
       {
         "index": 159,
         "x": 1054,
-        "y": 433,
+        "y": 418,
         "w": 89,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -1806,9 +1806,9 @@
       {
         "index": 154,
         "x": 1151,
-        "y": 433,
+        "y": 418,
         "w": 89,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "FINE TUNE",
@@ -1818,9 +1818,9 @@
       {
         "index": 23,
         "x": 668,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "POSITION",
@@ -1833,9 +1833,9 @@
       {
         "index": 4202,
         "x": 784,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "INTERP",
@@ -1845,9 +1845,9 @@
       {
         "index": 4205,
         "x": 900,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "FORMANT",
@@ -1860,9 +1860,9 @@
       {
         "index": 159,
         "x": 1016,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -1872,9 +1872,9 @@
       {
         "index": 154,
         "x": 1132,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
@@ -1884,9 +1884,9 @@
       {
         "index": 23,
         "x": 668,
-        "y": 396,
+        "y": 372,
         "w": 137,
-        "h": 110,
+        "h": 122,
         "style": "sourceRow",
         "source": 1,
         "caption": "POSITION",
@@ -1899,9 +1899,9 @@
       {
         "index": 4202,
         "x": 813,
-        "y": 396,
+        "y": 372,
         "w": 137,
-        "h": 110,
+        "h": 122,
         "style": "sourceRow",
         "source": 1,
         "caption": "INTERP",
@@ -1911,9 +1911,9 @@
       {
         "index": 4205,
         "x": 958,
-        "y": 396,
+        "y": 372,
         "w": 137,
-        "h": 110,
+        "h": 122,
         "style": "sourceRow",
         "source": 1,
         "caption": "FORMANT",
@@ -1926,9 +1926,9 @@
       {
         "index": 4204,
         "x": 1103,
-        "y": 396,
+        "y": 372,
         "w": 137,
-        "h": 110,
+        "h": 122,
         "style": "sourceRow",
         "source": 1,
         "caption": "SPREAD",
@@ -1941,9 +1941,9 @@
       {
         "index": 4206,
         "x": 668,
-        "y": 508,
+        "y": 496,
         "w": 185,
-        "h": 110,
+        "h": 122,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
@@ -1953,9 +1953,9 @@
       {
         "index": 159,
         "x": 861,
-        "y": 508,
+        "y": 496,
         "w": 185,
-        "h": 110,
+        "h": 122,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -1965,9 +1965,9 @@
       {
         "index": 154,
         "x": 1054,
-        "y": 508,
+        "y": 496,
         "w": 186,
-        "h": 110,
+        "h": 122,
         "style": "sourceRow",
         "source": 1,
         "caption": "FINE TUNE",
@@ -1977,9 +1977,9 @@
       {
         "index": 23,
         "x": 668,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "POSITION",
@@ -1992,9 +1992,9 @@
       {
         "index": 4202,
         "x": 784,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "INTERP",
@@ -2004,9 +2004,9 @@
       {
         "index": 4205,
         "x": 900,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "FORMANT",
@@ -2019,9 +2019,9 @@
       {
         "index": 159,
         "x": 1016,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -2031,9 +2031,9 @@
       {
         "index": 154,
         "x": 1132,
-        "y": 433,
+        "y": 418,
         "w": 108,
-        "h": 146,
+        "h": 154,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
@@ -2043,9 +2043,9 @@
       {
         "index": 23,
         "x": 668,
-        "y": 396,
+        "y": 372,
         "w": 137,
-        "h": 110,
+        "h": 122,
         "style": "sourceRow",
         "source": 1,
         "caption": "POSITION",
@@ -2058,9 +2058,9 @@
       {
         "index": 4202,
         "x": 813,
-        "y": 396,
+        "y": 372,
         "w": 137,
-        "h": 110,
+        "h": 122,
         "style": "sourceRow",
         "source": 1,
         "caption": "INTERP",
@@ -2070,9 +2070,9 @@
       {
         "index": 4205,
         "x": 958,
-        "y": 396,
+        "y": 372,
         "w": 137,
-        "h": 110,
+        "h": 122,
         "style": "sourceRow",
         "source": 1,
         "caption": "FORMANT",
@@ -2085,9 +2085,9 @@
       {
         "index": 4204,
         "x": 1103,
-        "y": 396,
+        "y": 372,
         "w": 137,
-        "h": 110,
+        "h": 122,
         "style": "sourceRow",
         "source": 1,
         "caption": "SPREAD",
@@ -2100,9 +2100,9 @@
       {
         "index": 4206,
         "x": 668,
-        "y": 508,
+        "y": 496,
         "w": 185,
-        "h": 110,
+        "h": 122,
         "style": "sourceRow",
         "source": 1,
         "caption": "DETUNE",
@@ -2112,9 +2112,9 @@
       {
         "index": 159,
         "x": 861,
-        "y": 508,
+        "y": 496,
         "w": 185,
-        "h": 110,
+        "h": 122,
         "style": "sourceRow",
         "source": 1,
         "caption": "SEMITONE",
@@ -2124,9 +2124,9 @@
       {
         "index": 154,
         "x": 1054,
-        "y": 508,
+        "y": 496,
         "w": 186,
-        "h": 110,
+        "h": 122,
         "style": "sourceRow",
         "source": 1,
         "caption": "FINE TUNE",
@@ -2591,9 +2591,9 @@
       {
         "index": 4338,
         "x": 40,
-        "y": 386,
+        "y": 362,
         "w": 186,
-        "h": 106,
+        "h": 130,
         "style": "classicShape",
         "source": 2,
         "caption": "SHAPE",
@@ -2606,9 +2606,9 @@
       {
         "index": 4343,
         "x": 234,
-        "y": 386,
+        "y": 362,
         "w": 186,
-        "h": 106,
+        "h": 130,
         "style": "classicDual",
         "source": 2,
         "caption": "WAVE TYPE",
@@ -2624,9 +2624,9 @@
       {
         "index": 34,
         "x": 428,
-        "y": 386,
+        "y": 362,
         "w": 186,
-        "h": 106,
+        "h": 130,
         "style": "sourceRow",
         "source": 2,
         "caption": "SEMITONE",
@@ -2636,9 +2636,9 @@
       {
         "index": 35,
         "x": 622,
-        "y": 386,
+        "y": 362,
         "w": 186,
-        "h": 106,
+        "h": 130,
         "style": "sourceRow",
         "source": 2,
         "caption": "DETUNE",
@@ -3478,8 +3478,8 @@
       4146,
       167,
       4138,
-      3318,
       4139,
+      3318,
       4369,
       4140
     ],
@@ -3899,25 +3899,6 @@
         ]
       },
       {
-        "index": 4139,
-        "x": 1068,
-        "y": 260,
-        "w": 172,
-        "h": 32,
-        "style": "filterLink",
-        "caption": "CUTOFF LINK",
-        "filter": 1,
-        "link_state": null,
-        "filter_modes": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5
-        ]
-      },
-      {
         "index": 168,
         "x": 548,
         "y": 134,
@@ -3929,29 +3910,38 @@
       {
         "index": 4146,
         "x": 548,
-        "y": 269,
+        "y": 270,
         "w": 184,
-        "h": 84,
+        "h": 72,
         "style": "filterChoice",
         "caption": "Saturation"
       },
       {
         "index": 167,
         "x": 548,
-        "y": 358,
+        "y": 346,
         "w": 184,
-        "h": 84,
+        "h": 72,
         "style": "filterChoice",
         "caption": "Routing"
       },
       {
         "index": 4138,
         "x": 548,
-        "y": 455,
+        "y": 422,
         "w": 184,
         "h": 132,
         "style": "filterDetail",
         "caption": "Keyfollow Base"
+      },
+      {
+        "index": 4139,
+        "x": 548,
+        "y": 558,
+        "w": 184,
+        "h": 48,
+        "style": "filterLink",
+        "caption": "Link"
       }
     ],
     "background": "page-06.png",
@@ -4232,15 +4222,15 @@
         "component": "p4146-filterChoice-touch",
         "parameter": 4146,
         "x": 548,
-        "y": 269,
+        "y": 270,
         "w": 184,
-        "h": 84,
+        "h": 72,
         "conditions": [],
         "body": [
           0,
           30,
           184,
-          54
+          42
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -4270,7 +4260,7 @@
               8,
               32,
               140,
-              50
+              38
             ],
             "size": 23.0,
             "bold": false,
@@ -4286,7 +4276,7 @@
               160,
               32,
               20,
-              50
+              38
             ],
             "size": 24.0,
             "bold": false,
@@ -4300,15 +4290,15 @@
         "component": "p167-filterChoice-touch",
         "parameter": 167,
         "x": 548,
-        "y": 358,
+        "y": 346,
         "w": 184,
-        "h": 84,
+        "h": 72,
         "conditions": [],
         "body": [
           0,
           30,
           184,
-          54
+          42
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -4338,7 +4328,7 @@
               8,
               32,
               140,
-              50
+              38
             ],
             "size": 23.0,
             "bold": false,
@@ -4354,7 +4344,7 @@
               160,
               32,
               20,
-              50
+              38
             ],
             "size": 24.0,
             "bold": false,
@@ -5165,55 +5155,55 @@
         "index": 5301,
         "x": 52,
         "y": 120,
-        "w": 212,
+        "w": 200,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5308,
-        "x": 268,
+        "x": 256,
         "y": 120,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5329,
-        "x": 524,
+        "x": 465,
         "y": 120,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       },
       {
         "index": 5315,
-        "x": 598,
+        "x": 565,
         "y": 120,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5330,
-        "x": 854,
+        "x": 774,
         "y": 120,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       },
       {
         "index": 5322,
-        "x": 928,
+        "x": 874,
         "y": 120,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5331,
-        "x": 1184,
+        "x": 1083,
         "y": 120,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       },
@@ -5221,55 +5211,55 @@
         "index": 5332,
         "x": 52,
         "y": 205,
-        "w": 212,
+        "w": 200,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5339,
-        "x": 268,
+        "x": 256,
         "y": 205,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5360,
-        "x": 524,
+        "x": 465,
         "y": 205,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       },
       {
         "index": 5346,
-        "x": 598,
+        "x": 565,
         "y": 205,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5361,
-        "x": 854,
+        "x": 774,
         "y": 205,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       },
       {
         "index": 5353,
-        "x": 928,
+        "x": 874,
         "y": 205,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5362,
-        "x": 1184,
+        "x": 1083,
         "y": 205,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       },
@@ -5277,55 +5267,55 @@
         "index": 5363,
         "x": 52,
         "y": 290,
-        "w": 212,
+        "w": 200,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5370,
-        "x": 268,
+        "x": 256,
         "y": 290,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5391,
-        "x": 524,
+        "x": 465,
         "y": 290,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       },
       {
         "index": 5377,
-        "x": 598,
+        "x": 565,
         "y": 290,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5392,
-        "x": 854,
+        "x": 774,
         "y": 290,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       },
       {
         "index": 5384,
-        "x": 928,
+        "x": 874,
         "y": 290,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5393,
-        "x": 1184,
+        "x": 1083,
         "y": 290,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       },
@@ -5333,55 +5323,55 @@
         "index": 5394,
         "x": 52,
         "y": 375,
-        "w": 212,
+        "w": 200,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5401,
-        "x": 268,
+        "x": 256,
         "y": 375,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5422,
-        "x": 524,
+        "x": 465,
         "y": 375,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       },
       {
         "index": 5408,
-        "x": 598,
+        "x": 565,
         "y": 375,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5423,
-        "x": 854,
+        "x": 774,
         "y": 375,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       },
       {
         "index": 5415,
-        "x": 928,
+        "x": 874,
         "y": 375,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5424,
-        "x": 1184,
+        "x": 1083,
         "y": 375,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       },
@@ -5389,55 +5379,55 @@
         "index": 5425,
         "x": 52,
         "y": 460,
-        "w": 212,
+        "w": 200,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5432,
-        "x": 268,
+        "x": 256,
         "y": 460,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5453,
-        "x": 524,
+        "x": 465,
         "y": 460,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       },
       {
         "index": 5439,
-        "x": 598,
+        "x": 565,
         "y": 460,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5454,
-        "x": 854,
+        "x": 774,
         "y": 460,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       },
       {
         "index": 5446,
-        "x": 928,
+        "x": 874,
         "y": 460,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5455,
-        "x": 1184,
+        "x": 1083,
         "y": 460,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       },
@@ -5445,55 +5435,55 @@
         "index": 5456,
         "x": 52,
         "y": 545,
-        "w": 212,
+        "w": 200,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5463,
-        "x": 268,
+        "x": 256,
         "y": 545,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5484,
-        "x": 524,
+        "x": 465,
         "y": 545,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       },
       {
         "index": 5470,
-        "x": 598,
+        "x": 565,
         "y": 545,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5485,
-        "x": 854,
+        "x": 774,
         "y": 545,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       },
       {
         "index": 5477,
-        "x": 928,
+        "x": 874,
         "y": 545,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "style": "modSelect"
       },
       {
         "index": 5486,
-        "x": 1184,
+        "x": 1083,
         "y": 545,
-        "w": 70,
+        "w": 96,
         "h": 72,
         "style": "modDepth"
       }
@@ -5540,7 +5530,7 @@
       {
         "text": "DESTINATION 1",
         "xy": [
-          272,
+          260,
           97
         ],
         "anchor": "lm",
@@ -5549,16 +5539,16 @@
         "font_size": 24,
         "bold": true,
         "ink_bbox": [
-          272,
+          260,
           88,
-          455,
+          443,
           105
         ]
       },
       {
         "text": "AMOUNT",
         "xy": [
-          592,
+          559,
           97
         ],
         "anchor": "rm",
@@ -5567,16 +5557,16 @@
         "font_size": 24,
         "bold": true,
         "ink_bbox": [
-          487,
+          454,
           88,
-          592,
+          559,
           105
         ]
       },
       {
         "text": "DESTINATION 2",
         "xy": [
-          602,
+          569,
           97
         ],
         "anchor": "lm",
@@ -5585,16 +5575,16 @@
         "font_size": 24,
         "bold": true,
         "ink_bbox": [
-          602,
+          569,
           88,
-          785,
+          752,
           105
         ]
       },
       {
         "text": "AMOUNT",
         "xy": [
-          922,
+          868,
           97
         ],
         "anchor": "rm",
@@ -5603,16 +5593,16 @@
         "font_size": 24,
         "bold": true,
         "ink_bbox": [
-          817,
+          763,
           88,
-          922,
+          868,
           105
         ]
       },
       {
         "text": "DESTINATION 3",
         "xy": [
-          932,
+          878,
           97
         ],
         "anchor": "lm",
@@ -5621,16 +5611,16 @@
         "font_size": 24,
         "bold": true,
         "ink_bbox": [
-          932,
+          878,
           88,
-          1115,
+          1061,
           105
         ]
       },
       {
         "text": "AMOUNT",
         "xy": [
-          1252,
+          1177,
           97
         ],
         "anchor": "rm",
@@ -5639,9 +5629,9 @@
         "font_size": 24,
         "bold": true,
         "ink_bbox": [
-          1147,
+          1072,
           88,
-          1252,
+          1177,
           105
         ]
       },
@@ -5844,15 +5834,16 @@
         "parameter": 5301,
         "x": 52,
         "y": 120,
-        "w": 212,
+        "w": 200,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5302"
         ],
         "body": [
           0,
           0,
-          212,
+          200,
           72
         ],
         "image": "",
@@ -5866,7 +5857,7 @@
             "bounds": [
               4,
               0,
-              172,
+              160,
               72
             ],
             "size": 23.0,
@@ -5880,7 +5871,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              184,
+              172,
               0,
               20,
               72
@@ -5896,17 +5887,18 @@
       {
         "component": "MatrixSelector5308",
         "parameter": 5308,
-        "x": 268,
+        "x": 256,
         "y": 120,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5309"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -5920,7 +5912,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -5934,7 +5926,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72
@@ -5950,17 +5942,18 @@
       {
         "component": "MatrixSelector5315",
         "parameter": 5315,
-        "x": 598,
+        "x": 565,
         "y": 120,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5316"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -5974,7 +5967,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -5988,7 +5981,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72
@@ -6004,17 +5997,18 @@
       {
         "component": "MatrixSelector5322",
         "parameter": 5322,
-        "x": 928,
+        "x": 874,
         "y": 120,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5323"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -6028,7 +6022,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -6042,7 +6036,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72
@@ -6060,15 +6054,16 @@
         "parameter": 5332,
         "x": 52,
         "y": 205,
-        "w": 212,
+        "w": 200,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5333"
         ],
         "body": [
           0,
           0,
-          212,
+          200,
           72
         ],
         "image": "",
@@ -6082,7 +6077,7 @@
             "bounds": [
               4,
               0,
-              172,
+              160,
               72
             ],
             "size": 23.0,
@@ -6096,7 +6091,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              184,
+              172,
               0,
               20,
               72
@@ -6112,17 +6107,18 @@
       {
         "component": "MatrixSelector5339",
         "parameter": 5339,
-        "x": 268,
+        "x": 256,
         "y": 205,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5340"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -6136,7 +6132,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -6150,7 +6146,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72
@@ -6166,17 +6162,18 @@
       {
         "component": "MatrixSelector5346",
         "parameter": 5346,
-        "x": 598,
+        "x": 565,
         "y": 205,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5347"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -6190,7 +6187,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -6204,7 +6201,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72
@@ -6220,17 +6217,18 @@
       {
         "component": "MatrixSelector5353",
         "parameter": 5353,
-        "x": 928,
+        "x": 874,
         "y": 205,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5354"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -6244,7 +6242,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -6258,7 +6256,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72
@@ -6276,15 +6274,16 @@
         "parameter": 5363,
         "x": 52,
         "y": 290,
-        "w": 212,
+        "w": 200,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5364"
         ],
         "body": [
           0,
           0,
-          212,
+          200,
           72
         ],
         "image": "",
@@ -6298,7 +6297,7 @@
             "bounds": [
               4,
               0,
-              172,
+              160,
               72
             ],
             "size": 23.0,
@@ -6312,7 +6311,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              184,
+              172,
               0,
               20,
               72
@@ -6328,17 +6327,18 @@
       {
         "component": "MatrixSelector5370",
         "parameter": 5370,
-        "x": 268,
+        "x": 256,
         "y": 290,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5371"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -6352,7 +6352,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -6366,7 +6366,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72
@@ -6382,17 +6382,18 @@
       {
         "component": "MatrixSelector5377",
         "parameter": 5377,
-        "x": 598,
+        "x": 565,
         "y": 290,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5378"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -6406,7 +6407,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -6420,7 +6421,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72
@@ -6436,17 +6437,18 @@
       {
         "component": "MatrixSelector5384",
         "parameter": 5384,
-        "x": 928,
+        "x": 874,
         "y": 290,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5385"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -6460,7 +6462,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -6474,7 +6476,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72
@@ -6492,15 +6494,16 @@
         "parameter": 5394,
         "x": 52,
         "y": 375,
-        "w": 212,
+        "w": 200,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5395"
         ],
         "body": [
           0,
           0,
-          212,
+          200,
           72
         ],
         "image": "",
@@ -6514,7 +6517,7 @@
             "bounds": [
               4,
               0,
-              172,
+              160,
               72
             ],
             "size": 23.0,
@@ -6528,7 +6531,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              184,
+              172,
               0,
               20,
               72
@@ -6544,17 +6547,18 @@
       {
         "component": "MatrixSelector5401",
         "parameter": 5401,
-        "x": 268,
+        "x": 256,
         "y": 375,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5402"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -6568,7 +6572,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -6582,7 +6586,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72
@@ -6598,17 +6602,18 @@
       {
         "component": "MatrixSelector5408",
         "parameter": 5408,
-        "x": 598,
+        "x": 565,
         "y": 375,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5409"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -6622,7 +6627,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -6636,7 +6641,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72
@@ -6652,17 +6657,18 @@
       {
         "component": "MatrixSelector5415",
         "parameter": 5415,
-        "x": 928,
+        "x": 874,
         "y": 375,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5416"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -6676,7 +6682,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -6690,7 +6696,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72
@@ -6708,15 +6714,16 @@
         "parameter": 5425,
         "x": 52,
         "y": 460,
-        "w": 212,
+        "w": 200,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5426"
         ],
         "body": [
           0,
           0,
-          212,
+          200,
           72
         ],
         "image": "",
@@ -6730,7 +6737,7 @@
             "bounds": [
               4,
               0,
-              172,
+              160,
               72
             ],
             "size": 23.0,
@@ -6744,7 +6751,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              184,
+              172,
               0,
               20,
               72
@@ -6760,17 +6767,18 @@
       {
         "component": "MatrixSelector5432",
         "parameter": 5432,
-        "x": 268,
+        "x": 256,
         "y": 460,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5433"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -6784,7 +6792,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -6798,7 +6806,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72
@@ -6814,17 +6822,18 @@
       {
         "component": "MatrixSelector5439",
         "parameter": 5439,
-        "x": 598,
+        "x": 565,
         "y": 460,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5440"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -6838,7 +6847,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -6852,7 +6861,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72
@@ -6868,17 +6877,18 @@
       {
         "component": "MatrixSelector5446",
         "parameter": 5446,
-        "x": 928,
+        "x": 874,
         "y": 460,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5447"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -6892,7 +6902,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -6906,7 +6916,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72
@@ -6924,15 +6934,16 @@
         "parameter": 5456,
         "x": 52,
         "y": 545,
-        "w": 212,
+        "w": 200,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5457"
         ],
         "body": [
           0,
           0,
-          212,
+          200,
           72
         ],
         "image": "",
@@ -6946,7 +6957,7 @@
             "bounds": [
               4,
               0,
-              172,
+              160,
               72
             ],
             "size": 23.0,
@@ -6960,7 +6971,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              184,
+              172,
               0,
               20,
               72
@@ -6976,17 +6987,18 @@
       {
         "component": "MatrixSelector5463",
         "parameter": 5463,
-        "x": 268,
+        "x": 256,
         "y": 545,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5464"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -7000,7 +7012,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -7014,7 +7026,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72
@@ -7030,17 +7042,18 @@
       {
         "component": "MatrixSelector5470",
         "parameter": 5470,
-        "x": 598,
+        "x": 565,
         "y": 545,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5471"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -7054,7 +7067,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -7068,7 +7081,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72
@@ -7084,17 +7097,18 @@
       {
         "component": "MatrixSelector5477",
         "parameter": 5477,
-        "x": 928,
+        "x": 874,
         "y": 545,
-        "w": 252,
+        "w": 205,
         "h": 72,
         "conditions": [
+          "IndexedEnabling/0/7/Parameter 6521",
           "IndexedEnabling/1/2/Parameter 5478"
         ],
         "body": [
           0,
           0,
-          252,
+          205,
           72
         ],
         "image": "",
@@ -7108,7 +7122,7 @@
             "bounds": [
               4,
               0,
-              212,
+              165,
               72
             ],
             "size": 22.0,
@@ -7122,7 +7136,7 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              224,
+              177,
               0,
               20,
               72

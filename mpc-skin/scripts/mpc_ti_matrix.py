@@ -1,6 +1,9 @@
 """The six TI modulation matrix slots."""
 
 from mpc_extra_panels import EDGE, MUTED, PANEL, WHITE
+from mpc_navigation import put
+from mpc_static_panels import STATIC_TEXT_HANDLE
+import mpc_picker_primitives as picker
 
 ROW_TOP = 116
 ROW_SPACING = 85
@@ -10,11 +13,17 @@ CELL_HEIGHT = ROW_HEIGHT - 2 * CELL_INSET
 SELECTOR_PADDING = 4
 SOURCE_FONT = 23
 DESTINATION_FONT = 22
-AMOUNT_WIDTH = 70
+AMOUNT_WIDTH = 96
 AMOUNT_FONT = 28
 AMOUNT_VALUE = (3, 7, AMOUNT_WIDTH - 6, 34)
 AMOUNT_SLIDER = (3, 47, AMOUNT_WIDTH - 6, 18)
 CENTER = 'horizontallyCentred verticallyCentred'
+CLEAR_X = 1186
+CLEAR_SIZE = 64
+CLEAR_OFF_FACE = 'choice-close-off.png'
+CLEAR_ON_FACE = 'choice-close-on.png'
+CLEAR_STEPS = 9
+PENDING_STEPS = 7
 
 
 def rect_text(rect):
@@ -30,6 +39,16 @@ def build(c):
         return False
 
     ui = c.ui
+    pending = f"Parameter {c.byid['ui.tiMatrix.clearPending']}"
+    command = f"Parameter {c.byid['ui.tiMatrix.clearCommand']}"
+    idle = f'IndexedEnabling/0/{PENDING_STEPS}/{pending}'
+    confirming = f'NonZero/{pending}'
+
+    def caption(name, title, rect, size, colour='fff4f3ef', gates=None):
+        data = ui.label_data('Text',colour,size,CENTER,text=title)
+        put(data,'handleName',STATIC_TEXT_HANDLE)
+        return ui.entry(name,'Label',data,rect_text(rect),'No','Show','Always',invalidating=gates)
+
     def gate(index, enabled):
         return f'IndexedEnabling/{int(enabled)}/2/Parameter {index}'
 
@@ -64,7 +83,7 @@ def build(c):
             remap.append(('DepthQLink',f'Parameter {link}'))
         c.children.append(ui.entry(name, kind, data or ui.obj(('version',1),('handleName','Data')),
                                    rect_text(rect), focus, 'Hide', 'Always',
-                                   remap=remap, invalidating=conditions))
+                                   remap=remap, invalidating=[idle,*conditions]))
 
     def record(index, rect, style):
         x,y,w,h = rect
@@ -82,8 +101,8 @@ def build(c):
 
     for link in range(16):
         c.mapping[f'Q-Link {link+1}']=c.byid[f'ui.matrix.qlink{link}']
-    source_x, source_width = 52, 212
-    destination_x, destination_spacing = 268, 330
+    source_x, source_width = 52, 200
+    destination_x, destination_spacing = 256, 309
     column_gap = 4
     destination_width = destination_spacing - AMOUNT_WIDTH - 2 * column_gap
     amount_offset = destination_width + column_gap
@@ -114,6 +133,40 @@ def build(c):
             place(amount+' stored value','Label',amount_rect,index,[gate(available,False)],focus='No',
                   data=ui.label_data('Value','ffaeb0b7',AMOUNT_FONT,CENTER))
             record(index,amount_rect,'modDepth')
+
+        clear_rect=(CLEAR_X,top+(ROW_HEIGHT-CLEAR_SIZE)//2,CLEAR_SIZE,CLEAR_SIZE)
+        name=f'Clear matrix row {row+1}'
+        c.children.extend([
+            caption(name+' caption',picker.PICKER_CLOSE_CAPTION,clear_rect,32,gates=[idle]),
+            picker.command_button(ui,name,row+1,rect_text(clear_rect),command,CLEAR_ON_FACE,
+                                  off=CLEAR_OFF_FACE,group_size=CLEAR_STEPS,gates=[idle]),
+        ])
+
+    card=[]
+    for row in range(1,7):
+        row_gate=f'IndexedEnabling/{row}/{PENDING_STEPS}/{pending}'
+        card.append(caption(f'Clear matrix row {row} title',f'Clear row {row}?',
+                            (24,26,552,52),36,gates=[row_gate]))
+    card.append(caption('Clear matrix row description','Reset the source, destinations and amounts.',
+                        (24,88,552,42),24,'ffb8bac0'))
+    for text, token, left, warning in (('Cancel',7,92,False),('Clear row',8,314,True)):
+        rect=(left,156,194,48)
+        name=f'{text} matrix confirmation'
+        suffix='-warning' if warning else ''
+        card.extend([
+            caption(name+' caption',text,rect,24,'ffff96a6' if warning else 'fff4f3ef'),
+            picker.command_button(ui,name,token,rect_text(rect),command,
+                                  f'preset-category-194-48{suffix}.png',group_size=CLEAR_STEPS,
+                                  gates=[confirming]),
+        ])
+    c.define('MatrixClearCard',card,[],background='ff212225')
+    c.define('MatrixClearDialog',[
+        picker.component(ui,'Matrix clear card','MatrixClearCard','316 150 600 238',focus='Children',
+                         target=pending),
+    ],[],background='ff141517')
+    c.children.append(picker.component(ui,'Confirm clearing a matrix row','MatrixClearDialog',
+                                       '24 88 1232 540',target=confirming,focus='Children',
+                                       invalid='Hide',gates=[confirming]))
     return True
 
 
@@ -137,3 +190,8 @@ def render(c):
             c.draw.rectangle((left,top,right,bottom),outline=EDGE)
             if position!=middle:
                 c.draw.rectangle((min(position,middle),top+2,max(position,middle),bottom-2),fill='#ed2443')
+    for row in range(6):
+        top=ROW_TOP+ROW_SPACING*row+(ROW_HEIGHT-CLEAR_SIZE)//2
+        c.paste(c.image,CLEAR_OFF_FACE,CLEAR_X,top)
+        c.draw.text((CLEAR_X+CLEAR_SIZE/2,top+CLEAR_SIZE/2),picker.PICKER_CLOSE_CAPTION,
+                    font=c.font_exact(32),fill=WHITE,anchor='mm')

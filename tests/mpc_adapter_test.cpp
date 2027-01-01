@@ -50,6 +50,7 @@ bool durableStateParameter(const Virion& plugin,int index) {
     return id.rfind("visual.",0)!=0 && id.rfind("ui.presetCategories.",0)!=0 &&
            id.rfind("ui.softDestinationPicker.",0)!=0 && id.rfind("browser.row.",0)!=0 &&
            id.rfind("ui.filterCommon.link",0)!=0 &&
+           index!=kTIMatrixClearCommand && index!=kTIMatrixClearPending &&
            index!=kBrowserCountIndex && index!=kBrowserSearchTextIndex &&
            std::none_of(kLfoWaveBindings.begin(),kLfoWaveBindings.end(),
                        [index](const auto& binding){return binding.editor==index;}) &&
@@ -569,6 +570,91 @@ void testMatrixMenuRestore() {
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
     std::cout<<"PASS: TI-only matrix playback, hidden old controls, shared owner and staged cursor/page round trips\n";
 }
+void testMatrixRowClear() {
+    auto* effect=createVirionEffect(nullptr);check(effect,"matrix row clear uses the real host facade");
+    auto& plugin=*static_cast<Virion*>(effect->object);
+    const int command=indexOf(plugin,"ui.tiMatrix.clearCommand");
+    const int pending=indexOf(plugin,"ui.tiMatrix.clearPending");
+    const int commandHost=plugin.hostParameter(command);
+    const int pendingHost=plugin.hostParameter(pending);
+    check(commandHost>=0 && pendingHost>=0 &&
+          !effect->dispatcher(effect,effCanBeAutomated,commandHost,0,nullptr,0) &&
+          !effect->dispatcher(effect,effCanBeAutomated,pendingHost,0,nullptr,0),
+          "the host publishes both clear controls without offering them for automation");
+    const auto send=[&](int value) {
+        effect->setParameter(effect,commandHost,plugin.param(command).toNormalised(float(value)));
+    };
+    const auto pendingRow=[&] {
+        return int(plugin.param(pending).toPlain(effect->getParameter(effect,pendingHost)));
+    };
+    using Row=std::array<int,7>;
+    using Matrix=std::array<Row,kTIRawMatrixSlots.size()>;
+    const auto matrix=[&] {
+        Matrix result{};
+        for(size_t row=0;row<result.size();++row) {
+            const auto& raw=kTIRawMatrixSlots[row];
+            result[row][0]=plugin.getInt(raw.source);
+            for(size_t target=0;target<raw.destinations.size();++target) {
+                result[row][1+target]=plugin.getInt(raw.destinations[target]);
+                result[row][4+target]=plugin.getInt(raw.amounts[target]);
+            }
+        }
+        return result;
+    };
+    const auto seed=[&] {
+        for(size_t row=0;row<kTIRawMatrixSlots.size();++row) {
+            const auto& raw=kTIRawMatrixSlots[row];
+            plugin.set(raw.source,float(kTIMatrixSourceCodes[row+1]));
+            for(size_t target=0;target<raw.destinations.size();++target) {
+                plugin.set(raw.destinations[target],float(kTIMatrixDestinationCodes[1+3*row+target]));
+                plugin.set(raw.amounts[target],float(row+target+1)*(target==1?-1.f:1.f));
+            }
+        }
+    };
+    seed();
+    const auto populated=matrix();
+    for(const auto& row:populated)
+        check(std::all_of(row.begin(),row.end(),[](int value){return value!=0;}),
+              "each clear fixture row has a source, three destinations, and three nonzero amounts");
+    send(8);
+    check(pendingRow()==0 && matrix()==populated,"confirmation without a selected row does nothing");
+    send(3);
+    check(pendingRow()==3 && matrix()==populated,"selecting a row stages the confirmation without editing it");
+    send(7);send(8);
+    check(pendingRow()==0 && matrix()==populated,"cancel closes the confirmation and a late confirm does nothing");
+
+    for(size_t row=0;row<populated.size();++row) {
+        seed();
+        send(int(row)+1);
+        check(pendingRow()==int(row)+1 && matrix()==populated,"selecting any row leaves its contents intact");
+        send(8);
+        auto expected=populated;
+        expected[row]={};
+        check(pendingRow()==0 && matrix()==expected,"confirm resets only the selected row to Off and zero");
+        check(effect->getParameter(effect,commandHost)==0.f,"the clear command returns to its neutral value");
+    }
+
+    seed();
+    send(2);
+    void* bytes=nullptr;
+    const auto length=effect->dispatcher(effect,effGetChunk,0,0,&bytes,0);
+    check(length>0 && bytes,"matrix data saves through the VST chunk API while the dialog is open");
+    std::vector<uint8_t> saved(static_cast<uint8_t*>(bytes),static_cast<uint8_t*>(bytes)+length);
+    check(effect->dispatcher(effect,effSetChunk,0,VstIntPtr(saved.size()),saved.data(),0)==1,
+          "matrix data reloads through the VST chunk API");
+    send(8);
+    check(pendingRow()==0 && matrix()==populated,"chunk recall restores the matrix without arming a stale confirmation");
+
+    send(5);
+    const int program=(plugin.currentProgram()+1)%256;
+    effect->dispatcher(effect,effSetProgram,0,plugin.presetHostSlot(program),nullptr,0);
+    check(plugin.currentProgram()==program && pendingRow()==0,"recalling a different factory preset closes the confirmation");
+    const auto recalled=matrix();
+    send(8);
+    check(matrix()==recalled,"a late confirm after selecting a factory preset leaves its matrix intact");
+    effect->dispatcher(effect,effClose,0,0,nullptr,0);
+    std::cout<<"PASS: TI matrix row clear, cancellation, and stale-confirm guards\n";
+}
 void testChoicePanelClose() {
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
@@ -786,7 +872,7 @@ void testSourceLayoutAliases() {
         for(int tick=0;tick<800;++tick){std::this_thread::sleep_for(std::chrono::milliseconds(5));if(predicate())return true;}
         return false;
     };
-    constexpr int expected[3][8]={{0,0,0,1,0,1,0,1},{1,1,1,1,1,2,1,2},{0,1,0,1,1,1,1,1}};
+    constexpr int expected[3][8]={{0,0,0,1,0,1,0,1},{1,1,1,1,1,1,1,1},{0,1,0,1,1,1,1,1}};
     for(int osc=0;osc<3;++osc)for(int type=0;type<8;++type) {
         plugin->set(kOscillatorTypeParameters[size_t(osc)],float(type));
         const int layout=kSourceLayoutParameters[size_t(osc)];
@@ -1756,11 +1842,16 @@ void testSharedVisualCurveCache() {
 
 void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths=false) {
     using namespace virion;
-    for(double depth:{0.,.5,1.}) {
+    for(int position=0;position<=100;++position) {
+        const double depth=position/100.;
         const double low=virion_native_graph::tableProjection(-1.,depth);
         const double high=virion_native_graph::tableProjection(1.,depth);
-        check(low>0. && high<1. && high-low>=.299,
-              "wavetable projection increases the wave height at every depth with room for the stroke");
+        const double center=virion_native_graph::tableProjection(0.,depth);
+        check(low>=.029 && high<=.971 && high-low>=.399,
+              "the taller waveform leaves room for the stroke at every depth");
+        check(std::abs((high+low)*.5-center)<1.e-12 &&
+              std::abs(center-(.73-.46*depth))<1.e-12,
+              "each waveform stays centered on its phase guides");
     }
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(true);
@@ -8583,6 +8674,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--native-eq-response-test"){testNativeEQResponse();return 0;}
     if(argc==2 && std::string(argv[1])=="--preset-menu-order-test"){testPresetMenuOrder();return 0;}
     if(argc==2 && std::string(argv[1])=="--matrix-destination-search-test"){testMatrixDestinationSearchDelivery();return 0;}
+    if(argc==2 && std::string(argv[1])=="--matrix-row-clear-test"){testMatrixRowClear();return 0;}
     if(argc==2 && std::string(argv[1])=="--cold-oscillator-plots-test"){testColdOscillatorPlotEdits();return 0;}
     if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testColdSoftKnobPresetSteppers();testCompactHostParameters();testCompactPresetCategories();testSoftKnobBrowserRecall();testArpVelocityKnobEcho();testFilterEnvelopeAmountKnobs();testMatrixMenuRestore();testEngineProjectSettings();testMatrixDestinationSearchDelivery();testSoftKnobControllerProjectRecall();testSettingsView();testFilterResponseSlope();return 0;}
     if(argc==2 && std::string(argv[1])=="--filter-envelope-amount-test"){testFilterEnvelopeAmountKnobs();return 0;}
@@ -8898,6 +8990,7 @@ int main(int argc,char** argv) {
     testModEnvelopeSlopeState();
     testChoiceRestoreDuringAudio();
     testMatrixMenuRestore();
+    testMatrixRowClear();
     testIdleClassicDisplayProjection();
     testSourceLayoutAliases();
     testNativeGraphScalars();testGraphInputDirtyGating();

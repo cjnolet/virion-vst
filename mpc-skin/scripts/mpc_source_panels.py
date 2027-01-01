@@ -13,10 +13,11 @@ SCOPE_LEFT, SCOPE_TOP, SCOPE_HEIGHT = 44, 154, 416
 CAPTION_TOP = 440
 CONTROL_WIDTH, CONTROL_HEIGHT = mpc_source_grid.WIDTH, mpc_source_grid.HEIGHT
 NATIVE_DETAIL_WIDTH, NATIVE_DETAIL_STEP, NATIVE_CONTROL_WIDTH = 892, 9, 144
-OSC3_PLOT = (36, 136, 776, 248)
+OSC3_PLOT = (36, 136, 776, 224)
 OSC3_PANEL_BOTTOM = 492
 OSC3_WAVE_STEP = 8
 PAIRED_WAVE_STEP = 6
+PAIRED_CONTROL_BOTTOM = 618
 OSC_TITLES = ('Oscillators 1 + 2', 'Common / FM / Mixer', 'Osc 3 / Unison / Noise / Punch')
 PAIRED_SLOT_ORDER = ((13,15,9,1,2,3,4,7), (14,15,10,6,1,2,3,4))
 COMMON_CONTROLS = (
@@ -128,15 +129,20 @@ def row_bounds(left, width, top, height, count):
 
 def source_control_bounds(osc, controls, *, paired, combined, native):
     if combined:
-        left, _, width, _ = OSC3_PLOT
-        return row_bounds(left,width,386,OSC3_PANEL_BOTTOM-386,len(controls))
+        left, plot_top, width, plot_height = OSC3_PLOT
+        top = plot_top + plot_height + 2
+        return row_bounds(left,width,top,OSC3_PANEL_BOTTOM-top,len(controls))
     if paired:
-        left, _, width, _ = paired_plot(osc)
+        left, plot_top, width, plot_height = paired_plot(osc)
+        top = plot_top + plot_height + 4
         if len(controls)>6:
-            first_row=(len(controls)+1)//2
-            return (row_bounds(left,width,396,110,first_row) +
-                    row_bounds(left,width,508,110,len(controls)-first_row))
-        return row_bounds(left,width,433,146,len(controls))
+            first_row = (len(controls)+1)//2
+            gap = 2
+            height = (PAIRED_CONTROL_BOTTOM-top-gap)//2
+            return (row_bounds(left,width,top,height,first_row) +
+                    row_bounds(left,width,top+height+gap,height,len(controls)-first_row))
+        height = 154
+        return row_bounds(left,width,(top+PAIRED_CONTROL_BOTTOM-height)//2,height,len(controls))
     width=NATIVE_CONTROL_WIDTH if native else CONTROL_WIDTH
     return [(x,y,width,CONTROL_HEIGHT) for _,_,_,x,y in controls]
 
