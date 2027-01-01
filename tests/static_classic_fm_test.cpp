@@ -23,10 +23,9 @@ virion::Patch patch(unsigned source,unsigned amount,unsigned destination) {
     return p;
 }
 std::vector<float> render(const virion::Patch& p,unsigned block,double rate,const virion::Patch* edit=nullptr,
-        const virion::WavetableLibrary* sampled=nullptr,const virion::ti2::WaveLibrary* decoded=nullptr,
+        const virion::ti2::WaveLibrary* decoded=nullptr,
         const virion::ti2::OscillatorTables* oscillators=nullptr,int velocity=100) {
     auto e=std::make_unique<virion::Engine>();
-    if(sampled)check(e->setWavetables(sampled),"sampled wavetable fixture installs");
     if(decoded)check(e->setTI2Waves(*decoded),"decoded wavetable fixture installs");
     if(oscillators)check(e->setTI2OscillatorTables(*oscillators),"native oscillator resources install");
     check(e->setPatch(p),"static oscillator fixture configures");e->prepare(rate);e->noteOn(69,velocity);
@@ -41,10 +40,10 @@ std::vector<float> render(const virion::Patch& p,unsigned block,double rate,cons
     for(auto v:out)check(std::isfinite(v),"finite FM output");return out;
 }
 
-void depthControls(virion::Patch p,const virion::WavetableLibrary* sampled=nullptr,
-        const virion::ti2::WaveLibrary* decoded=nullptr,const virion::ti2::OscillatorTables* oscillators=nullptr) {
+void depthControls(virion::Patch p,const virion::ti2::WaveLibrary* decoded=nullptr,
+        const virion::ti2::OscillatorTables* oscillators=nullptr) {
     const auto capture=[&](const virion::Patch& controls,const virion::Patch* edit=nullptr,unsigned block=64,int velocity=100) {
-        return render(controls,block,48000,edit,sampled,decoded,oscillators,velocity);
+        return render(controls,block,48000,edit,decoded,oscillators,velocity);
     };
     p.tiModulation.enabled=false;
     p.filterEnvelope={0,.02,.7,.2};
@@ -88,8 +87,8 @@ int main(int argc,char** argv) {
     auto native=patch(0,83,0),nativeOff=native;native.tiModulation.enabled=nativeOff.tiModulation.enabled=false;nativeOff.tiModulation.classicFmAmount=0;
     check(render(native,256,48000)!=render(nativeOff,256,48000),"static FM works with the TI matrix disabled");
     auto hyper=native;hyper.oscillator2=virion::Waveform::saw;hyper.ti2HyperSaw[1]=true;hyper.fmMode=virion::FmMode::linear;
-    auto hyperDepths=hyper;hyperDepths.tiModulation.filterFmDepth=32;hyperDepths.tiModulation.velocityFmDepth=32;
-    check(render(hyper,64,48000)==render(hyperDepths,64,48000),"fixed FM depths do not modulate HyperSaw");
+    auto noHyperResources=std::make_unique<virion::Engine>();
+    check(!noHyperResources->setPatch(hyper),"A resource-free engine rejects the HyperSaw algorithm");
     depthControls(patch(2,0,0));
 
     using namespace virion;
@@ -111,8 +110,43 @@ int main(int argc,char** argv) {
     check(sampled.tables[1].prepare({sine}),"sampled FM control fixture prepares");
     auto table=patch(2,0,0);table.oscillator2=Waveform::wavetable;table.wavetableIds[1]=1;
     table.ti2WavePhase=true;table.ti2WaveFmMode=0;table.ti2OscInitPhase=1;
-    depthControls(table,&sampled);
-    table.ti2WaveFmMode=1;depthControls(table,&sampled);
+    auto sampledOnly=std::make_unique<Engine>();
+    check(sampledOnly->setWavetables(&sampled) && !sampledOnly->setPatch(table),
+          "A sampled table alone cannot provide native TI2 wavetable FM");
+
+    ti2::WaveLibrary decodedFixture;
+    decodedFixture.indexSharpness.fill(32768);
+    auto& cycle=decodedFixture.waves[1];cycle.frames=1;cycle.bands.push_back({0x7fffff,32,32,false});
+    for(unsigned i=0;i<=sine.size();++i)cycle.samples.push_back(int32_t(std::lround(sine[i%sine.size()]*0x400000)));
+    ti2::OscillatorTables oscillatorFixture;
+    oscillatorFixture.rateOffset=0x18b4ec;
+    oscillatorFixture.hasPitchWarp=oscillatorFixture.hasSubMix=true;
+    for(unsigned i=0;i<65;++i)
+        oscillatorFixture.exponential[i]=int32_t(std::min(8388607.0,std::round(std::exp2(double(i)/64-1)*8388608.0)));
+    oscillatorFixture.distribution.fill(0x400000);
+    for(unsigned i=19;i<28;++i)oscillatorFixture.distribution[i]=0x7fffff;
+    for(unsigned i=0;i<13;++i)oscillatorFixture.pitchWarp[i]=int32_t(i*65536u);
+    for(unsigned i=0;i<5;++i)oscillatorFixture.density[i]=int32_t(std::min(8388607u,i*2097152u));
+    for(unsigned i=0;i<33;++i)
+        oscillatorFixture.spread[i]=oscillatorFixture.subMix[i]=oscillatorFixture.pairedGain[i]=
+            int32_t(std::min(8388607u,i*262144u));
+    std::fill_n(oscillatorFixture.impulse.begin(),128,0x7fffff);
+    hyper.hyperDensity={58,58,0};hyper.hyperSpread={24,24,0};
+    const auto checkHyperDepths=[&](const Patch& source,bool changesAudio) {
+        auto depth=source;
+        depth.tiModulation.filterFmDepth=32;depth.tiModulation.velocityFmDepth=32;
+        const auto neutral=render(source,64,48000,nullptr,nullptr,&oscillatorFixture);
+        check(std::any_of(neutral.begin(),neutral.end(),[](float sample){return sample!=0.f;}),
+              "The resource-backed HyperSaw control produces audio");
+        check((neutral!=render(depth,37,48000,nullptr,nullptr,&oscillatorFixture))==changesAudio,
+              "Fixed FM depth reaches only its applicable HyperSaw Cross-Sync receiver");
+    };
+    checkHyperDepths(hyper,true);
+    std::swap(hyper.oscillator1,hyper.oscillator2);
+    hyper.ti2HyperSaw={true,false,false};hyper.oscillatorMix=0;
+    checkHyperDepths(hyper,false);
+    depthControls(table,&decodedFixture,&oscillatorFixture);
+    table.ti2WaveFmMode=1;depthControls(table,&decodedFixture,&oscillatorFixture);
     table.ti2WavePWM[1]=true;
     table.ti2WavePWMWidth[1]=48;
     auto manual=table;
@@ -120,16 +154,16 @@ int main(int argc,char** argv) {
         for (const int depth : {-4, 4}) {
             table.tiModulation.pulseWidthVelocity=std::int8_t(depth);
             manual.ti2WavePWMWidth[1]=std::uint8_t(48 + depth*velocity/64);
-            check(render(table,37,48000,nullptr,&sampled,nullptr,nullptr,velocity)==
-                  render(manual,64,48000,nullptr,&sampled,nullptr,nullptr,velocity),
+            check(render(table,37,48000,nullptr,&decodedFixture,&oscillatorFixture,velocity)==
+                  render(manual,64,48000,nullptr,&decodedFixture,&oscillatorFixture,velocity),
                   "integer-equivalent TI Wave PWM velocity offsets match the static width");
         }
     }
     table.tiModulation.pulseWidthVelocity=1;
-    const auto halfStep=render(table,37,48000,nullptr,&sampled,nullptr,nullptr,32);
+    const auto halfStep=render(table,37,48000,nullptr,&decodedFixture,&oscillatorFixture,32);
     for (const int width : {48, 49}) {
         manual.ti2WavePWMWidth[1]=std::uint8_t(width);
-        check(halfStep!=render(manual,64,48000,nullptr,&sampled,nullptr,nullptr,32),
+        check(halfStep!=render(manual,64,48000,nullptr,&decodedFixture,&oscillatorFixture,32),
               "fractional TI Wave PWM velocity is distinct from either adjacent width");
     }
     if(argc==3) {
@@ -140,8 +174,7 @@ int main(int argc,char** argv) {
         table.ti2WavePWM[1]=false;table.tiModulation.pulseWidthVelocity=0;
         for(unsigned mode:{0u,1u}) {
             table.ti2WaveFmMode=std::uint8_t(mode);
-            depthControls(table,nullptr,&decoded);
-            depthControls(table,nullptr,&decoded,&oscillators);
+            depthControls(table,&decoded,&oscillators);
         }
     }
     std::cout<<"PASS: fixed OSC2 pitch, pulse width and FM controls, held edits, rates/partitions, state and allocation checks\n";

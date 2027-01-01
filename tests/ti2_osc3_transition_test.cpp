@@ -198,6 +198,14 @@ void slaveSignalChain() {
     advanced.wavetableIds[1]=1;
     advanced.wavetablePositions[1]=64./127.;
     advanced.classicShapes[1]=64./127.;
+    {
+        auto synth=std::make_unique<Engine>(48000);
+        check(synth->setWavetables(&waveA)&&!synth->setPatch(advanced),
+              "a sampled table cannot stand in for a TI2 wavetable beside Slave");
+    }
+    // With TI pitch controls disabled, this is an authored portable wavetable
+    // paired with the Slave recurrence. Vary its samples independently.
+    advanced.ti2PitchControls=false;
     auto advancedOff=advanced;
     advancedOff.oscillator3Routing=Oscillator3Routing::off;
     const auto a=capture(advanced,37,&waveA),aOff=capture(advancedOff,256,&waveA);

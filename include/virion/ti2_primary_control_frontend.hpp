@@ -1,89 +1,20 @@
 #pragma once
-#include "ti2_primary_word_ingress.hpp"
-#include "ti2_part_control_owner.hpp"
+#include "ti2_primary_control_state.hpp"
+#include "ti2_advanced_control_descriptors.hpp"
 
 namespace virion::ti2::primary_control {
-using Word=std::int32_t;
-using I=std::int64_t;
-namespace arithmetic=classic_detail;
-constexpr I Q=arithmetic::Q;
-// Literal shared DSP inputs read by P72F. These are live original cells, never
-// normalized pitch, host time, a native voice frequency, or captured work caches.
-struct Inputs {
-    Word randomX4C000=0,tuningX485A3=0,modX4815B=0,modX4815F=0,pitchY46A75=0;
-    Word qualityX4816D=0,rateX484B7=0,rateX1E70=0,controllerX1F81=0;
-    Word unitY16=1;
-    unsigned exponent55FDA=6,frames55FD9=64;
-    bool valid()const noexcept {
-        for(auto v:{randomX4C000,tuningX485A3,modX4815B,modX4815F,pitchY46A75,
-                    qualityX4816D,rateX484B7,rateX1E70,controllerX1F81,unitY16})if(!primary_word::word(v))return false;
-        return unitY16==1&&exponent55FDA>=6&&exponent55FDA<=9&&frames55FD9==(1u<<exponent55FDA);
-    }
-};
-// Shared cells outside B1C..B27 and46A45..60. Preserve across retained visits.
-struct Scratch {
-    Word xB1A=0,xB1B=0,yB1A=0,yB1B=0,y34=0,y46A6E=0,y46A70=0;
-    std::array<Word,20> x566B2{}; // literal X566B2..C5 advanced descriptor bank
-    bool valid()const noexcept {
-        for(auto v:{xB1A,xB1B,yB1A,yB1B,y34,y46A6E,y46A70})if(!primary_word::word(v))return false;
-        for(auto v:x566B2)if(!primary_word::word(v))return false;return true;
-    }
-};
-// Borrowed canonical owners needed by P8AA's unconditional P4FE33 call when
-// the internal-noise FM callback is selected. These are visit-local views, not
-// copied persistent bindings or a second noise/expanded state owner.
-struct NoisePreparation {
-    shared_noise::Owner* shared=nullptr;
-    const noise_color::Resources* resources=nullptr;
-    part_control::Expanded* expanded=nullptr;
-    noise_color::Scratch* scratch=nullptr;
-    bool valid(const part_control::PartSnapshot& part)const noexcept {
-        return shared&&shared->initialized()&&resources&&resources->valid()&&
-            expanded&&expanded->valid()&&scratch&&scratch->valid()&&
-            scratch->partTargetR4==part.originalR1+(part.originalR1>=0x4000?0x169u:0u);
-    }
-};
-enum class Status {applied,invalidInput,unsupportedModel,unsupportedTuning,
-    unsupportedAdvanced,unsupportedCoupling,unsupportedQuality,unsupportedWaveform,unsupportedPitchRange,noiseUnavailable};
-struct Result {primary_word::Visit visit;bool dirtyPitch=false;};
-namespace detail {
-inline I shl(I a,unsigned n)noexcept {return arithmetic::wrap(I((std::uint64_t(a)<<n)&0x00ffffffffffffffULL));}
-inline I shr(I a,unsigned n)noexcept {return a>>n;}
-inline I mul(I a,I b)noexcept{return 2*a*b;}
-// P8F5..904. The high-pitch branch returns WITHOUT publishing Y46A4F;
-// it does not reject or clamp A to that threshold. A/B retain full56-bit
-// accumulator fractions until the caller performs its actual word stores.
-inline I boundPitch(I& pitch,Word& retained46A4F)noexcept {
-    pitch=std::max(pitch,I(0xc000)*Q);
-    const auto beforeShift=arithmetic::wrap(-pitch+I(0xb8000)*Q);
-    auto amplitude=shl(beforeShift,6);
-    // ASL6 sets V when its seven-bit sign window is not uniform. The
-    // following TLT tests N xor V, retaining the literal overflow behavior.
-    constexpr std::uint64_t signWindow=0xfe000000000000ULL;
-    const auto shiftedBits=std::uint64_t(beforeShift)&signWindow;
-    const bool overflow=shiftedBits!=0&&shiftedBits!=signWindow;
-    if((amplitude<0)!=overflow)amplitude=0;
-    if(pitch<=I(0x4e2d0)*Q)retained46A4F=0x4e2d0;
-    return amplitude;
-}
-inline Word w(I a)noexcept{return Word(arithmetic::word(a));}
-inline I l(Word hi,Word lo)noexcept{return I(hi)*Q+I(std::uint32_t(lo)&0xffffffu);}
-inline void storeL(I a,Word& hi,Word& lo)noexcept {
-    if(arithmetic::ext(a)){hi=a<0?-8388608:8388607;lo=a<0?0:-1;}
-    else {hi=Word(arithmetic::s24(a>>24));lo=Word(arithmetic::s24(a));}
-}
-}
-// Actual ordinary P72F -> P566C6 frontend, ending at P430 before the source
-// vector. Part X and target Y are DISTINCT segments; physical L26 retains its
-// low word. Y7..YD must come from source_owner::service at the original phase.
-// The ordinary single/coupled primary cohort admits all64 waveform descriptors
-// via real partX4/X5, live glide/drift/LFO/envelope/keyfollow/shape/mix controls.
-// Unsupported selected paths reject without committing any owner or result.
+enum class SourceFamily { ordinaryOnly, includeCompiled };
+
+// P72F through P566C6 publishes the actual primary controls and descriptor
+// bank. Part X and target Y are distinct. Physical L26 retains its low word.
+// Y7..YD must come from source_owner::service at the original phase. The
+// caller schedules P430 or the compiled sources using the returned count.
 inline Status prepare(const part_control::PartSnapshot& part,const source_owner::Sources& sources,
         part_control::PhysicalWorkingCopy& physical,primary_word::Cache& cache,
         primary_word::Globals& global,Scratch& scratch,const Inputs& in,Result& result,
         NoisePreparation* noise=nullptr,
-        quality_owner::OscillatorCode code=quality_owner::OscillatorCode::ordinary)noexcept {
+        quality_owner::OscillatorCode code=quality_owner::OscillatorCode::ordinary,
+        SourceFamily sourceFamily=SourceFamily::ordinaryOnly)noexcept {
     using namespace detail;
     if(!part.valid()||!scratch.valid()||!in.valid())return Status::invalidInput;
     for(auto v:sources.words)if(!primary_word::word(v))return Status::invalidInput;
@@ -96,7 +27,7 @@ inline Status prepare(const part_control::PartSnapshot& part,const source_owner:
     const auto px=[&](int n)->I{return part.readX(n);};const auto py=[&](int n)->I{return part.readY(n);};
     if(px(0x111))return Status::unsupportedModel;
     if(in.tuningX485A3&&!px(0xf))return Status::unsupportedTuning;
-    if(px(0x127)||py(0x127))return Status::unsupportedAdvanced;
+    if(sourceFamily==SourceFamily::ordinaryOnly&&(px(0x127)||py(0x127)))return Status::unsupportedAdvanced;
     if(code==quality_owner::OscillatorCode::ordinary) {
         if(global.y46A45[0x46a5d - 0x46a45]!=1||global.y46A45[0x46a5e - 0x46a45])return Status::unsupportedQuality;
     } else if(code==quality_owner::OscillatorCode::alternate) {
@@ -159,7 +90,7 @@ inline Status prepare(const part_control::PartSnapshot& part,const source_owner:
         I v=(second?py(1):px(1))*Q+mul(second?py(3):px(3),ye)+mul(px(2),yc);
         v=std::max(I(0),v)-I(0x400000)*Q;
         const bool positive=v>=0;
-        if(positive) {
+        if(positive&&!(second?py(0x127):px(0x127))) {
             I correction=shr(mul(yb,px(7))-mul(x[0x29],px(7)),in.exponent55FDA);
             correction=w(mul(w(shl(correction,7)),y[0x29]));
             const I amount=w(std::max(I(0),shl(v,2)-2*I(0x400000)*Q));
@@ -171,7 +102,7 @@ inline Status prepare(const part_control::PartSnapshot& part,const source_owner:
         I mix=second?py(0):px(0);if(second)s.yB1A=Word(mix);else s.xB1B=Word(mix);
         // P7D0..7D8/P806..80E preserve the authored scratch mix above,
         // then normalize only the working ring-source shape coefficient.
-        if(px(0xd)&&px(0x20)!=0x50201)mix=0x200000;
+        if((px(0xd)&&px(0x20)!=0x50201)||(second?px(0x127):py(0x127)))mix=0x200000;
         const I factor=w(mul(mix,gy(second?0x46a56:0x46a55)));
         I aa=mul(magnitude,factor),bb=-mul(-0x400000+magnitude,factor);
         cx(second?0xb22:0xb1f)=w(bb);
@@ -187,7 +118,9 @@ inline Status prepare(const part_control::PartSnapshot& part,const source_owner:
     b+=mul(py(8),w(folded*Q));b+=mul(py(8),w(folded*Q));gy(0x46a48)=w(b);
     gy(0x46a49)=x[0x24];gy(0x46a4a)=y[0x24];x[0x24]=gy(0x46a47);y[0x24]=gy(0x46a48);
     a=mul(py(0xb),ye)+mul(yc,px(0xb))+mul(y8,py(0xa))+px(0xa)*Q;a=std::max(I(0),a);
-    s.x566B2[0x10]=w(a);gy(0x46a4b)=w(a);gy(0x46a4d)=Word(py(-2));
+    s.x566B2[0x10]=w(a);
+    if(py(-2)&&px(0x127)==0x10000)a=0;
+    gy(0x46a4b)=w(a);gy(0x46a4d)=Word(py(-2));
     // P6BC retains the unhalved advanced scratch, but publishes its ASR1
     // amount and literal internal-noise pointer offset to the ordinary loop.
     if(px(9)==0x6bc){gy(0x46a4b)=w(shr(a,1));gy(0x46a4c)=0x4b400;}
@@ -215,18 +148,17 @@ inline Status prepare(const part_control::PartSnapshot& part,const source_owner:
         noiseExpanded->at(0xf)=history.previousInput;noiseExpanded->at(0x10)=history.previousOutput;
         if(noiseScratch.sourceSelectorWrite)g.sourceSelectorE=*noiseScratch.sourceSelectorWrite;
     }
-    // P566C6 ordinary path still prepares every actual descriptor cell, even
-    // when neither advanced oscillator service runs.
-    const auto desc=[&](unsigned at)->Word&{return s.x566B2[at-0x566b2];};
-    desc(0x566c5)=0;desc(0x566b8)=w(shl(px(0)*Q,2));desc(0x566bf)=w(shl(py(0)*Q,2));
-    desc(0x566c0)=Word(px(0xc));desc(0x566c1)=Word(px(0xd));
-    a=I(s.x566B2[0x10])*Q-px(0xa)*Q+py(-0xc)*Q;desc(0x566bd)=w(a);desc(0x566b6)=py(-2)?w(a):0;s.x566B2[0x10]=w(a);
-    a=shl(px(0xf)*Q,1);b=I(-0x800000)*Q;
-    if(a>0){a+=I(-0x800000)*Q;a+=Q;}else if(a==0)b=0;
-    desc(0x566be)=w(a);desc(0x566b7)=w(b);
-    desc(0x566c3)=px(9)==0x685?0x10000:0x20000;desc(0x566c4)=split?0x50201:0;s.y34=2;
+    const auto descriptors=advanced_control::prepare(part,sources,p,g,c,s,
+        {in.controllerX1F81,in.rateX484B7,in.rateX1E70,in.unitY16});
+    if(!descriptors)return Status::invalidInput;
     g.priorYB1B=s.yB1B;g.xB1A=s.xB1A;g.xB1B=s.xB1B;g.yB1A=s.yB1A;
-    Result r;r.dirtyPitch=dirty;r.visit={in.frames55FD9,in.exponent55FDA,0xc00,in.unitY16,code,Word(py(0xd)),Word(px(9)),px(0xd)!=0,split};
+    Result r;
+    r.dirtyPitch=dirty;
+    r.ordinarySources=unsigned(descriptors->ordinarySources);
+    // With an advanced source present, P56783 calls P70C. The instruction
+    // copied into P4A1 is the ordinary operand load, bypassing P53F Ring.
+    const bool ring=r.ordinarySources==2 && px(0xd)!=0;
+    r.visit={in.frames55FD9,in.exponent55FDA,0xc00,in.unitY16,code,Word(py(0xd)),Word(px(9)),ring,split};
     if(prepareNoise){*noise->shared=*noiseNext;*noise->expanded=*noiseExpanded;*noise->scratch=noiseScratch;}
     physical=p;cache=c;global=g;scratch=s;result=r;return Status::applied;
 }

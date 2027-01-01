@@ -149,19 +149,19 @@ template<bool Diagnostics> inline VirusImport projectVirusSingle(const VirusSing
                 patch.ti2GrainSpread[index]=static_cast<std::uint8_t>(get(index==0?293:313));
                 patch.ti2GrainShift[index]=static_cast<std::uint8_t>(get(index==0?298:318));
                 patch.ti2GrainDetune[index]=static_cast<std::uint8_t>(get(index==0?299:319));
-                VIRION_TI_IMPORT_WARNING("Grain/formant playback uses native TI2 ratio, phase and window kernels with version-5 oscillator resources; modulation, tuning, initialization and full-patch parity remain under validation. Portable resources use an approximate wavetable fallback.");
+                VIRION_TI_IMPORT_WARNING("Grain/formant playback requires the selected decoded TI2 wavetable and original oscillator tables with the grain window. Modulation, tuning and initialization remain under validation.");
             }
             if(mode==3) {
                 patch.ti2WavePWM[index]=true;
                 patch.ti2WavePWMWidth[index]=static_cast<std::uint8_t>(get(index==0?18:23));
                 patch.ti2WavePWMDetune[index]=static_cast<std::uint8_t>(get(index==0?299:319));
-                VIRION_TI_IMPORT_WARNING("Wave PWM uses native TI2 phase-offset/drift and wavetable kernels with original resources; modulation and voice timing remain uncalibrated. Portable resources retain an approximate two-read fallback.");
+                VIRION_TI_IMPORT_WARNING("Wave PWM requires the selected decoded TI2 wavetable and original oscillator tables. Modulation and voice timing remain under validation.");
             }
             patch.wavetableIds[index] = static_cast<std::uint8_t>(std::min(wave,99u));
             patch.wavetablePositions[index] = normal(shape);
             patch.wavetableSharpness[index] = static_cast<std::uint8_t>(get(index == 0 ? 300 : 320));
             patch.wavetableInterpolation[index] = patch.wavetableSharpness[index] < 127;
-            VIRION_TI_IMPORT_WARNING("Wavetable playback requires local wave resources; native TI2 lookup kernels require the decoded TI2 resource.");
+            if(mode==2)VIRION_TI_IMPORT_WARNING("TI2 wavetable playback requires the selected decoded wavetable and original oscillator tables.");
             return Waveform::wavetable;
         }
         if(mode==1) {
@@ -169,7 +169,7 @@ template<bool Diagnostics> inline VirusImport projectVirusSingle(const VirusSing
             if(index==1)patch.classicWaveIds[index]=static_cast<uint8_t>(wave<64?wave:0);
             patch.ti2HyperSaw[index]=true;patch.hyperDensity[index]=static_cast<std::uint8_t>(shape);
             patch.hyperSpread[index]=static_cast<std::uint8_t>(get(index==0?18:23));
-            VIRION_TI_IMPORT_WARNING("HyperSaw requires native TI2 oscillator resources; without them the earlier saw approximation remains. Full HyperSaw voice and transition parity remain unverified.");
+            VIRION_TI_IMPORT_WARNING("HyperSaw requires local TI2 oscillator resources with the paired-gain and Sub Mix curves. Active Cross-Sync also requires the pitch-warp curve.");
             return Waveform::saw;
         }
         if (mode != 0) {
@@ -541,8 +541,8 @@ template<bool Diagnostics> inline VirusImport projectVirusSingle(const VirusSing
         ti2::distortion_parameters::setParameters(fx,get(229),get(328),get(326),get(327),get(330),get(329));
         fx.atomizerMode=static_cast<std::uint8_t>(std::min(get(510),16u));
     }
-    if(source.parameters[27])VIRION_TI_IMPORT_WARNING(patch.ti2WavePhase?
-        "Native wavetable FM requires original TI2 wave/oscillator resources; source mixing and upstream modulation remain under validation.":
+    if(source.parameters[27])VIRION_TI_IMPORT_WARNING(ti2WavetableOscillator(patch,1)?
+        "Native wavetable FM requires original TI2 wave and oscillator resources. Source mixing and upstream modulation remain under validation.":
         "Classic FM uses a native depth approximation for internal sources on the TI modulation path.");
     if (source.parameters[94] > 5) VIRION_TI_IMPORT_WARNING("Unknown key mode; using Hold.");
     for (std::size_t i = 240; i < 250; ++i) mapped[i] = true;

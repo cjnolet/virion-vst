@@ -56,6 +56,29 @@ int main(){
   assert(engine->renderTI2CanonicalPrimarySource(input,code,read,readCode,engineWrites,vector,advance)==c::Status::applied);allocation_probe::trackAllocations=false;
   assert(!allocation_probe::allocations&&vector.preparation.cache.restored&&vector.source.silent&&vector.source.frames==64);
   for(unsigned i=0;i<64;++i)assert(engineWrites.latest(virion::ti2::wave_cache::key(c::Space::y,0xc00+i))==0);
+  // A mixed or dual-advanced program publishes its real descriptors at the
+  // control boundary. Only the mixed pair executes the ordinary vector.
+  for(const bool dual:{false,true}){
+   seed(c::Space::x,0x72167,0x10000);
+   seed(c::Space::y,0x722d0,dual?0x20000:0);
+   engineWrites.clear();
+   assert(engine->prepareTI2CanonicalPrimarySource(input,code,read,engineWrites,prepared,advance)==c::Status::applied);
+   assert(prepared.primary.ordinarySources==(dual?0:1));
+   assert(engineWrites.latest(virion::ti2::wave_cache::key(c::Space::y,0x34))==(dual?0:1));
+   engineWrites.clear();vector.source.frames=999;
+   const auto status=engine->renderTI2CanonicalPrimarySource(input,code,read,readCode,engineWrites,vector,advance);
+   if(dual)assert(status==c::Status::vectorUnavailable&&!engineWrites.size()&&vector.source.frames==999);
+   else {
+    assert(status==c::Status::applied&&vector.source.frames==64&&engineWrites.size());
+    seed(c::Space::x,0x72060,0x50201);
+    engineWrites.clear();vector.source.frames=999;
+    assert(engine->renderTI2CanonicalPrimarySource(input,code,read,readCode,engineWrites,vector,advance)==c::Status::vectorUnavailable);
+    assert(!engineWrites.size()&&vector.source.frames==999);
+    seed(c::Space::x,0x72060,0);
+   }
+  }
+  seed(c::Space::x,0x72167,0);
+  seed(c::Space::y,0x722d0,0);
   const auto missingCode=[](unsigned at)->std::optional<int>{if(at==0x5a7)return {};return 0;};
   engineWrites.clear();vector.source.frames=999;assert(engine->renderTI2CanonicalPrimarySource(input,code,read,missingCode,engineWrites,vector,advance)==c::Status::missingWord&&!engineWrites.size()&&vector.source.frames==999);
   namespace graph=virion::ti2::canonical_voice_graph;

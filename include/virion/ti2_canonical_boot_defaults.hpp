@@ -3,6 +3,9 @@
 #include "ti2_canonical_midi_dump.hpp"
 #include "ti2_canonical_control_ingress.hpp"
 #include "ti2_canonical_input_mixer.hpp"
+#include "ti2_canonical_key_scale.hpp"
+#include "ti2_canonical_midi_echo.hpp"
+#include "ti2_canonical_transport.hpp"
 
 namespace virion::ti2::canonical_boot_defaults {
 using Word=wave_cache::Word;using I=std::int64_t;using Space=wave_cache::Space;
@@ -170,13 +173,13 @@ template<class Read,class Writes>struct Machine {
    r.x0=get(Space::x,0x48354);{const bool same=r.a==I(r.x0)*unit;put(Space::x,0x48354,wave_cache::transfer(r.a));if(!same)issue=Status::unsupportedCallback;}return true;
   case 0x52d94:
    r.x0=0x400000;r.a=canonical_clock::detail::shift(r.a-I(r.x0)*unit,1);r.a=canonical_clock::detail::half(r.a);r.b=I(get(Space::x,0x48354))*unit;put(Space::x,0x48355,wave_cache::transfer(r.a));if(r.b){const auto reset=canonical_key_reset::process(canonical_key_reset::Entry::allStop5360A,r,read,writes);if(reset!=canonical_key_reset::Status::applied)issue=Status::unsupportedCallback;else allNotesOff();}return true;
-  case 0x53319:
-   r.x0=-0x800000;r.a=canonical_clock::detail::shift(-(r.a+I(r.x0)*unit),1);put(Space::x,0x485a5,wave_cache::transfer(r.a));r.a=canonical_clock::detail::shift(I(r.y0)*unit,1);r.b=I(get(Space::x,0x485a4))*unit;r.x0=1;if(r.b)r.a+=unit;put(Space::x,0x485a4,wave_cache::transfer(r.a));
-   if(!r.a){for(unsigned base:{0x49b3eu,0x49b50u}){r.a=0;r.r[0]=base;for(unsigned i=0;i<12&&status()==Status::applied;++i){put(Space::x,r.r[0],0);move(0,1);}}put(Space::x,0x485a6,0);return true;}
-   r.r[5]=0x49b50;r.r[2]=0x49b32;r.b=I(get(Space::x,0x485a6))*unit;r.x1=get(Space::x,0x485a4);
-   for(unsigned i=0;i<12&&status()==Status::applied;++i){r.y0=get(Space::x,r.r[5]);move(5,1);r.a=canonical_clock::detail::shift(2*I(r.x1)*r.y0,16);r.x0=0x51eb85;r.y0=wave_cache::transfer(r.a);r.a=dsp_lab::runtime::detail::floorShiftI64<6>(2*I(r.y0)*r.x0);r.x0=get(Space::x,r.r[2]);if(!(bits(canonical_clock::detail::high(r.b))&1u))r.a=I(r.x0)*unit;r.b=canonical_clock::detail::half(r.b);put(Space::x,r.r[2],wave_cache::transfer(r.a));move(2,1);}return true;
-  case 0x523f0:case 0x523f4:
-   r.y1=get(Space::x,entry==0x523f0?0x48137:0x48139);r.a=I(get(Space::y,0x481a8))*unit;if(!r.a)return true;r.b=I(-0x500000)*unit;r.y0=get(Space::y,0x482ea);issue=Status::unsupportedCallback;return true;
+  case 0x53319:{
+   const auto applied=canonical_key_scale::process(canonical_key_scale::Entry::control53319,r,read,writes);using S=canonical_key_scale::Status;
+   if(applied!=S::applied)issue=applied==S::missingWord?Status::missingWord:applied==S::capacity?Status::capacity:applied==S::unsupportedAddressing?Status::unsupportedAddressing:applied==S::invalidAddress?Status::invalidAddress:applied==S::budgetExceeded?Status::budgetExceeded:Status::invalidInput;return true;
+  }
+  case 0x523f0:case 0x523f4:{
+   const auto applied=canonical_midi_echo::process(canonical_midi_echo::Entry(entry),r,read,writes);if(applied!=canonical_clock::Status::applied)issue=convert(applied);return true;
+  }
   case 0x4fb97:
    if(clock(0x1b4))put(Space::y,0x46a75,wave_cache::transfer(r.a));return true;
   case 0x4f33a:
@@ -228,8 +231,9 @@ template<class Read,class Writes>struct Machine {
   case 0x52ff0:
    r.r[1]=bits(get(Space::y,0x48468));if(!clock(0x1d6))return true;
    if(r.a){issue=Status::unsupportedCallback;return true;}r.a=I(get(Space::x,0x484b3))*unit;if(r.a>0){forwarded(0x535f1,stack);return true;}r.x0=-0x10000;put(Space::x,0x484b3,r.x0);return true;
-  case 0x540d3:
-   if(r.a){issue=Status::unsupportedCallback;return true;}r.x0=0;put(Space::x,0x5f15a,0);r.b=I(get(Space::x,0x5f159))*unit;r.a=I(get(Space::x,0x5f158))*unit;if(r.b)r.a=0;r.b=0;put(Space::x,0x5f158,wave_cache::transfer(r.a));put(Space::x,0x5f159,0);return true;
+  case 0x540d3:{
+   const auto applied=canonical_transport::process(canonical_transport::Entry::start540D3,r,read,writes);if(applied!=canonical_clock::Status::applied)issue=convert(applied);return true;
+  }
   case 0x53f83:
    r.b=I(0x400000)*unit;r.x0=0x20000;if(r.a==I(r.x0)*unit)r.b=I(0x466666)*unit;r.x0=0x10000;if(r.a==I(r.x0)*unit)r.b=I(0x3a2e8c)*unit;r.x0=0x3a2e8c;r.y0=get(Space::y,0x53f81);put(Space::y,0x53f82,wave_cache::transfer(r.b));
    r.a=I(get(Space::y,0x53eba))*unit;put(Space::y,0x53f81,r.y0);if(r.a){r.b=I(get(Space::y,0x53ebb))*unit;if(r.b<I(0x158)*unit)return true;r.x0=0;put(Space::y,0x53eba,0);}clock(0x53f62);return true;

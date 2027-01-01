@@ -1,0 +1,63 @@
+# Native arpeggiator State and global program iteration
+
+`ti2_canonical_arpeggiator.hpp` supplies23 actual entry bodies around5148C,
+including560A6 global iteration, original musical-clock/history arithmetic,
+lookahead smoothing, factory/user pattern compilation, transport alignment,
+pulse/rest/onset ordering, key compaction, strict duplicate selection, random
+selection, octave/direction boundaries, note-word formation and output gates.
+It reuses the existing native part/program selection,5419E admission,535AF
+physical release and4FE7E shared noise owners. It executes native C++ and reads
+current memory; it does not run a firmware interpreter or invent patterns,
+notes, PRNG state, musical phase or elapsed CPU time.
+
+`process(Entry, Registers&, Read, Writes&, Calls&, Result&, maximumVisits=4096)`
+is allocation-free. It commits represented registers, journal, value-owned
+Calls and Result together. Missing words, invalid inputs/addresses/addressing,
+capacity, loop/callback budget exhaustion or rejected downstream processing
+preserve all four outputs. The visit budget is not an instruction/CPU count.
+Actual ordinary arithmetic, valid physical/key bounds and original caller
+registers are required. Calls must be an allocation-free value policy.
+Downstream note/legato/off/echo operations must be real
+native policies using the same provisional epoch. They cannot become no-ops.
+Complete copied status, stack context and peripheral scheduling are not supplied
+by this carrier.
+
+The original comparison retains independent RAM and every represented register
+through880 scenes and2,640 visits. Required positives cover all23 entry PCs,
+341 factory/custom compile entries,116 user preprocess entries,371 pulses,
+186 serviced program visits,128 actual silent-chord onset loops and102 nonpart
+type skips. It covers both part regions, loaded program aliases, modes0..7 in
+the actual global guard, local/global transport clocks, up to16 keys, released
+entries, duplicates, lookahead changes, raw note-word fractions, octave bounces,
+stock factory patterns, synthetic triples and original-format user data.
+
+Note-voice calls are suppressed by the original mode51607 gate or actual zero
+velocity for chord controls. Original handlers are not patched or replaced by
+successful probes. The real5419E/535AF calls execute. Full note-voice callback
+processing, key-on/off input frontends and complete native MIDI-to-output
+streaming remain separate joins; this cohort does not qualify them.
+
+Optimized and ASan/UBSan runs each pass2,768,311,920 exact physical-memory/State
+checks with zero error and maximum822 ordered writes. Native contracts check
+literal user/compiled streams, empty-key physical release, duplicate/octave/
+compaction results, pending pulse/compiler inputs, late missing/capacity/budget
+rollback and zero allocations. Only the contract's explicit callback probe
+checks downstream policy transaction behavior. See the
+[scalar receipt](../validation/ti2-native-arpeggiator-state.json).
+
+Two invalid fixtures are preserved. Direct5148C was initially given mode7,
+which its actual560A6 caller excludes; the original reached DEBUG/uninitialized
+allocation. Direct calls now use the actual0..5 caller modes, while the global
+cohort retains0..7 guards. Another direct compiler timeline reused returned Y1
+pitch/release scratch as the next flags input, producing an original FF0000
+read. Each direct compiler/user invocation now receives its declared authored
+flags, as actual callers do. Neither correction changed native processing or
+the exact threshold. Passing base, compiler, bounce/chord and type expansions
+remain separate receipts.
+
+This adds native callable processing and global iteration; it does not remove
+all ordinary playback fallbacks or establish complete-preset parity. Existing
+full native/SDK gates cover unchanged earlier runtime inputs. This additive
+owner has its own fresh optimized/sanitizer builds, not a claimed full302-target
+native rerun. Private firmware/resources and useful failed diagnostics remain
+local; disposable builds and superseded prototypes were removed.

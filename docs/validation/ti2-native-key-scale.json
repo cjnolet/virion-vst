@@ -1,0 +1,216 @@
+{
+  "scope": "Native53285/53292/532AF/53301/53319 key scaling with all128 MIDI on/off pitches, native cold-catalog binding and program-message receiver join; not complete note-voice or ordinary playback",
+  "base_commit": "0a629c81d788913c404c6414d921a4fc73580193",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "source_sha256": {
+    "include/virion/ti2_canonical_key_scale.hpp": "7709ddcf6ba99f97cd7d386770081952e6052c618e69589a811fc98c03521c9d",
+    "include/virion/ti2_canonical_boot_defaults.hpp": "7eced3842fe67e06dc8492f09b1a4aaca6b0750e38a1ea41444a3252b4a2e84b",
+    "comparison/reference/canonical_key_scale_check.cpp": "e1a728fab324789724360ca8c46d0223c0daee327ead29ff8f6e7fb634175d4c",
+    "tests/ti2_canonical_key_scale_test.cpp": "9fc117ba8addaba7225d8ca2b9d164ec7b7a2faa0086e3f1bb8ed31b5cb23bbc",
+    "research/check_canonical_key_scale.py": "15d2279e1e30f7c921a3e8c44addbed1a09a051f8ca001aa9b8e3c9fe21985db",
+    "comparison/reference/canonical_program_messages_check.cpp": "af809d3c79560b8e4ceefa73bb5b34b63d6ffef068cae3d46682161850bae2ac",
+    "tests/ti2_canonical_program_messages_test.cpp": "773c66a0d98fca6e3cf19336fefe171c23e3ebb60a12abd9fda87f71a3ed69fd",
+    "Makefile": "96e00a602803a2db67330d53ac343613e143029347fe2755ece14d2b26fe9769"
+  },
+  "reference": [
+    {
+      "private_receipt": "key-scale-07-promoted-o2.json",
+      "sha256": "0e792a94b1b60d9da25aa7e200cecee8b527b0098d1de794f963771a8e6fea7c",
+      "cohort": "direct_key_scale",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 1280,
+        "retainedVisits": 3840,
+        "recomputed": 988,
+        "initialized": 854,
+        "maskChanges": 1678,
+        "checks": 4026635520,
+        "maximumWrites": 195,
+        "onNotes": 128,
+        "offNotes": 128,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true
+    },
+    {
+      "private_receipt": "key-scale-08-promoted-ubsan.json",
+      "sha256": "74f379a36e782c960e86fff54125995c0a62c2b4dbfc312bfd497c0e2dc9692b",
+      "cohort": "direct_key_scale",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 1280,
+        "retainedVisits": 3840,
+        "recomputed": 988,
+        "initialized": 854,
+        "maskChanges": 1678,
+        "checks": 4026635520,
+        "maximumWrites": 195,
+        "onNotes": 128,
+        "offNotes": 128,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true
+    },
+    {
+      "private_receipt": "key-scale-09-boot-binding-o2.json",
+      "sha256": "7679faca70b894dd8e6ef34912c112b6cd18b5db63670ef237b7782e10432577",
+      "cohort": "uncut_boot_binding",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "callbacks": 769,
+        "stages": 775,
+        "boundary_checks": 43362,
+        "exact_checks": 2359317,
+        "max_error": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true
+    },
+    {
+      "private_receipt": "key-scale-05-boot-binding-ubsan.json",
+      "sha256": "01b49356bf3da979295388feadc28c97c4aed84d1e56aab1f2eeda10cf133561",
+      "cohort": "uncut_boot_binding",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "callbacks": 769,
+        "stages": 775,
+        "boundary_checks": 43362,
+        "exact_checks": 2359317,
+        "max_error": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true
+    },
+    {
+      "private_receipt": "key-scale-10-program-message-join-o2.json",
+      "sha256": "f7f48103baa9137940b9e3efa8b895e49358b193dc4935e2468bf9be7deb0022",
+      "cohort": "program_message_join",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 832,
+        "retainedVisits": 2496,
+        "routerFrames": 576,
+        "routerMessages": 576,
+        "created": 76,
+        "retargeted": 404,
+        "receivers": 912,
+        "stateMessages": 360,
+        "checks": 2617313088,
+        "maximumWrites": 50,
+        "originalKeyScale": 231,
+        "zeroReceivers": 480,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true
+    },
+    {
+      "private_receipt": "key-scale-06-program-message-join-ubsan.json",
+      "sha256": "fcb7b3747829c9a0443ee0fa02e78e2a77ec3d3481e2e64cb2f59edf43628c9c",
+      "cohort": "program_message_join",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 832,
+        "retainedVisits": 2496,
+        "routerFrames": 576,
+        "routerMessages": 576,
+        "created": 76,
+        "retargeted": 404,
+        "receivers": 912,
+        "stateMessages": 360,
+        "checks": 2617313088,
+        "maximumWrites": 50,
+        "originalKeyScale": 231,
+        "zeroReceivers": 480,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true
+    }
+  ],
+  "processing_allocations": 0,
+  "ordinary_canonical_streaming_active": false,
+  "complete_fallback_removal": false,
+  "earlier_runs": [
+    {
+      "private_receipt": "key-scale-01-candidate-ubsan.json",
+      "sha256": "1246bf2697fc872bc8c93d9ec9d3ef5ad36456ac1147f173a26addc09d024650",
+      "meaning": "Compile-only failure: left/right shift APIs return different maintained types and fixture hex token endingE needs whitespace before +i"
+    },
+    {
+      "private_receipt": "key-scale-02-candidate-ubsan.json",
+      "sha256": "ee4484e2b2e281c01ab100962d8b856a60752591efbe7d9e3a4924658f128b4c",
+      "meaning": "640-scene original pass; native contract initially zero-control/missing-word only"
+    },
+    {
+      "private_receipt": "key-scale-03-contracts-ubsan.json",
+      "sha256": "3b51aea565ba86623b4f983b150280872e0512993c1a824fcba0abefc5d868c8",
+      "meaning": "640-scene original pass and substantive native contracts before all128-pitch expansion"
+    },
+    {
+      "private_receipt": "key-scale-04-all-notes-ubsan.json",
+      "sha256": "51fe46bd6f52976c606f3633bf8b4b1076023e375a645de75b60317de1c8c933",
+      "meaning": "1280-scene original pass and native contracts before maintained-source/boot-binding promotion"
+    }
+  ],
+  "full_305_target_gate_run": false,
+  "limits": [
+    "Ordinary DSP arithmetic and authored caller contexts/resources; full SR/SSL and interrupt epochs are separate",
+    "Complete physical note/voice joins and ordinary source/FX replacements remain open",
+    "No full-preset/desktop/ARM/device/CPU-performance qualification"
+  ],
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "focused_native_gate": {
+    "private_receipt": "key-scale-focused-01.json",
+    "sha256": "1bd2b437880c3636738ad32565c1ebd4adf3cbe45da5e0679d82d42db26c4392",
+    "targets": [
+      "ti2_canonical_key_scale-test",
+      "ti2_canonical_boot_defaults-test",
+      "ti2_canonical_global_frame-test",
+      "ti2_canonical_program_messages-test",
+      "ti2_canonical_control_ingress-test"
+    ],
+    "all_commands_passed": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true
+  },
+  "preceding_full_native_and_mpc_gates": {
+    "scalar_receipt": "docs/validation/ti2-native-program-messages.json",
+    "sha256": "f1cd8f01725c27b6cc5ec6af6e0dd85395ee9e21dd7fdfccc4300ac644670dd8",
+    "full_native_targets": 304,
+    "mpc_host_result": "Result: PASS  (19 passed, 0 warnings, 0 failures)",
+    "meaning": "Both precede this additive key-scale owner/binding and are not represented as a final305-target or new wrapper rerun"
+  },
+  "promotion_cleanup": {
+    "private_receipt": "key-scale-promotion-cleanup.json",
+    "sha256": "0960c7ff1a318198b32644ac266007b14783a81e12fa3fb14897a589994707ce",
+    "prototype_sources_removed": true
+  }
+}

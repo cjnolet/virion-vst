@@ -1,0 +1,224 @@
+{
+  "scope": "Native physical/deferred note release, MIDI echo, built-in arp release/echo and cold-catalog feedback binding; not complete incoming note/voice activation or ordinary fallback-free streaming",
+  "base_commit": "d352995eeb121a5ca165b99a35846aef7932fba3",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "source_sha256": {
+    "Makefile": "b3199e7b864d12af908f0afb4350ea960ad6b98b4ad2ab43093d1ac3883a41fc",
+    "include/virion/ti2_canonical_midi_echo.hpp": "8e480550d7a96f13ceaf7af4aac9ff4947c29c41f0b21c2729c83f6c69ba53af",
+    "include/virion/ti2_canonical_arpeggiator.hpp": "f68cecec56d673479810ce9546b69b8616ce0aa244a21ecf6ee9e8d61bfaaa9a",
+    "include/virion/ti2_canonical_boot_defaults.hpp": "69cfd2b50f2f024c00537b39cf4c1e42b6d9463bd0c51ac5e5f952bc3b455edb",
+    "include/virion/ti2_canonical_note_release.hpp": "e5591298567549a34a5fcf1fa1214bad90b4e40b7a780cbb421958e2b0f5baf6",
+    "comparison/reference/canonical_note_release_check.cpp": "17b14b8cdebd3337de482ea811fba43f20ace275f3738aa210c356ae4dfa247a",
+    "comparison/reference/canonical_midi_echo_check.cpp": "17ceb33502ee3d5aabe5e5e9d372ef250fba2720a928be7f1d249a46fed3ea5e",
+    "research/check_canonical_note_release.py": "d096d64fcfc6d169cccd75b4c32b685292f67455da35a8cec0a4a653e49b3543",
+    "research/check_canonical_midi_echo.py": "8ca747a91d733a48dc2a7bfaf22cac8260a0c23009f5d194fd11e46d6acce01e",
+    "tests/ti2_canonical_note_release_test.cpp": "5499630a29d622e16f3bdedbb12a5868198e87c8f8c970b0d6b86675e85139e9",
+    "tests/ti2_canonical_midi_echo_test.cpp": "110ed7a4b9aa91a91c03124833cee5b663a3d944f62f9625f16ee39d7e3b7a9a"
+  },
+  "reference": [
+    {
+      "private_receipt": "note-release-04-promoted-o2.json",
+      "sha256": "57b4d7317e2cae803d80656cf6e91edabb34257c43525e2d2ac75608094505fc",
+      "cohort": "release_and_arp_join",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 640,
+        "retainedVisits": 1920,
+        "releases": 1697,
+        "transients": 436,
+        "queued": 456,
+        "physical": 1200,
+        "arpCalls": 192,
+        "originalArpCalls": 192,
+        "echoes": 96,
+        "originalEchoes": 96,
+        "checks": 2013319680,
+        "maximumWrites": 84,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true
+    },
+    {
+      "private_receipt": "note-release-05-promoted-ubsan.json",
+      "sha256": "00f5a121814d4726d5cd7f5136d62e4c39535f01f7f3c41bee499f18d58f1053",
+      "cohort": "release_and_arp_join",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 640,
+        "retainedVisits": 1920,
+        "releases": 1697,
+        "transients": 436,
+        "queued": 456,
+        "physical": 1200,
+        "arpCalls": 192,
+        "originalArpCalls": 192,
+        "echoes": 96,
+        "originalEchoes": 96,
+        "checks": 2013319680,
+        "maximumWrites": 84,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true
+    },
+    {
+      "private_receipt": "midi-echo-02-promoted-o2.json",
+      "sha256": "5e6b52480d0b7a7221c9ac5cf8deeb95bc771c21f36441d955610fb544d6e77b",
+      "cohort": "midi_echo",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 640,
+        "retainedVisits": 1920,
+        "sent": 1020,
+        "blocked": 900,
+        "checks": 2013319680,
+        "maximumWrites": 13,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true
+    },
+    {
+      "private_receipt": "midi-echo-03-promoted-ubsan.json",
+      "sha256": "66c52875999429dafcd498784865c6782c47848a8850e1bb310870bac5db5540",
+      "cohort": "midi_echo",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 640,
+        "retainedVisits": 1920,
+        "sent": 1020,
+        "blocked": 900,
+        "checks": 2013319680,
+        "maximumWrites": 13,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true
+    },
+    {
+      "private_receipt": "arp-04-native-release-echo-ubsan.json",
+      "sha256": "4d9b2bbb520fa6484064c44ec5fc43adad4421c5894bffa66f1f9fc9d29f0bf7",
+      "cohort": "existing_arpeggiator_regression",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 880,
+        "retainedVisits": 2640,
+        "pulses": 371,
+        "programVisits": 186,
+        "compilerVisits": 341,
+        "userVisits": 116,
+        "chordOnVisits": 128,
+        "typeSkipVisits": 102,
+        "checks": 2768311920,
+        "maximumWrites": 822,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true
+    },
+    {
+      "private_receipt": "boot-11-native-echo-ubsan.json",
+      "sha256": "e57657a27214dab3d254251ad4a99ce2d82b4ef662c4b92c97cf0d10b06b3f2a",
+      "cohort": "uncut_cold_default_regression",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "callbacks": 769,
+        "stages": 775,
+        "boundary_checks": 43362,
+        "exact_checks": 2359317,
+        "max_error": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true
+    }
+  ],
+  "processing_allocations": 0,
+  "ordinary_canonical_streaming_active": false,
+  "complete_fallback_removal": false,
+  "limits": [
+    "Incoming note dispatch and physical onset/legato still need complete native joins",
+    "Ordinary retained streaming, complete SR/interrupt/serial epochs and remaining source/FX substitutions remain open",
+    "No full-preset sonic, desktop VST3, ARM/device or CPU-performance qualification"
+  ],
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "combined_native_gate": {
+    "private_receipt": "combined-full-native-06-release-echo.json",
+    "sha256": "7b6257e5ddd5ba4431ef5569b89a1afd1427fa33f864c314da7cbfc831318862",
+    "compiler_invocations": 307,
+    "all_commands_passed": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true
+  },
+  "actual_mpc_sdk_host": {
+    "private_receipt": "sdk-host-06-key-scale-release-echo.json",
+    "sha256": "2626d263beb86e74ece135e5cd3be256d6cfcc4bf1a396455fb2032dc97b444d",
+    "host_result": "19 passed, 0 warnings, 0 failures",
+    "restored_parameters": 2090,
+    "state_bytes": 84117,
+    "resaved_chunk_byte_identical": true,
+    "profile_header": "VIRION_MPC_PARAMETERS_3 6522 2090",
+    "source_stable": true,
+    "scratch_removed": true,
+    "resources_unchanged": true,
+    "binary_sha256": "6d3dd85872076d13756974d67f1ac5d49afb6240aac034e2e1f22a5f6f0f5554"
+  },
+  "earlier_runs": [
+    {
+      "private_receipt": "note-release-01-candidate-ubsan.json",
+      "sha256": "0ad73ef86ab5d5aaa23e6168a9dba1d22b02cc36c049b194ead57514a322ceaa",
+      "meaning": "Initial original comparison with external native-release adapter and narrow native contract"
+    },
+    {
+      "private_receipt": "note-release-02-native-arp-binding-ubsan.json",
+      "sha256": "014834dca26fe444bd45ac8f45e45c225ff2e877c6d00eb7fecaa894cbee0116",
+      "meaning": "Built-in release and substantive contracts before echo join"
+    },
+    {
+      "private_receipt": "midi-echo-01-candidate-ubsan.json",
+      "sha256": "55d15d63013596b4db1ef531b1aa5f864d54a3d8814130f7f59855d4c074121e",
+      "meaning": "Initial five-entry original echo and substantive native contracts"
+    },
+    {
+      "private_receipt": "note-release-03-native-echo-join-ubsan.json",
+      "sha256": "d2450b9ec89f4903e0d70c0848118c8ebe4d4369ee23cbd8e743a593078b2146",
+      "meaning": "Built-in native release/echo original join before report scope correction"
+    },
+    {
+      "private_receipt": "phase-four-launch-timeout.json",
+      "sha256": "56e37d37f65aa312207a98657b98ea9820618d31c378e3bd7c2cd4145f63315f",
+      "meaning": "Driver launch timeout before compilation; no numerical result; owned seed removed"
+    }
+  ],
+  "promotion_cleanup": {
+    "private_receipt": "phase-four-prototype-cleanup.json",
+    "sha256": "32271db25126b4e31047eb662f349cfc6b00fcf1037e60b5e3feb0f6fef75492",
+    "owned_superseded_files_removed": 5,
+    "promotion_patches_and_fixture_recipes_retained_privately": true
+  }
+}

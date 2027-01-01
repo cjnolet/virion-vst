@@ -1,0 +1,113 @@
+{
+  "scope": "Native P548EA full CPU body and busy-delay prefix, independently retained whole physical RAM and complete canonical State, actual native profiles, selected steals and immediate nonphysical work retirement; no clock or ordinary streaming claim",
+  "base_commit": "91b8892b",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "source_sha256": {
+    "include/virion/ti2_canonical_load_governor.hpp": "0868a41ddaf41c39de5e3c851b3be7dc8270c3209c85d8f08e89917522208813",
+    "comparison/reference/canonical_load_governor_check.cpp": "257c1a090c56b25d2a120704b6a145dd95ed33363b1aff8b1a5447857ddbc287",
+    "tests/ti2_canonical_load_governor_test.cpp": "a435d1e52b050cb74f1e3cf664b33d5408ef3371293f4b265f5758449561211c",
+    "research/check_canonical_load_governor.py": "5f84ebf9ed594d20ec0021d4ceed78006913e10b27714b97c6c1cd4c72b5c8d9",
+    "include/virion/ti2_canonical_frame_utilities.hpp": "737b96e4208873b5fd5d90e8669ad4cde8a477ee884c57323fb7d5fdee13bd5d",
+    "include/virion/engine.hpp": "d958e754f45be6561385dfd0c30edcd4a040013ea5643e4b0687f5285158c914"
+  },
+  "reference": [
+    {
+      "private_receipt": "governor-15-provenance-o2.json",
+      "private_receipt_sha256": "5f039b81d9c26e284847231ed19e73441c5373b7dc83d08cbd8d30780f2f8712",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 1184,
+        "busyPrefixEdges": 8,
+        "visits": 1480,
+        "checks": 1551932440,
+        "delayed": 287,
+        "stealCalls": 482,
+        "selectedSteals": 96,
+        "retired": 48,
+        "loads": 479,
+        "qualityRequests": 474,
+        "utilityCalls": 296,
+        "maximumWrites": 70,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_headers_and_archives_verified_before_and_after": true,
+      "original_source_files": 5127,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "governor-16-provenance-ubsan.json",
+      "private_receipt_sha256": "5e6bd2dd9d463e69faf476ddb6874776df357cda630fe5a814a6cc0a12238816",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 1184,
+        "busyPrefixEdges": 8,
+        "visits": 1480,
+        "checks": 1551932440,
+        "delayed": 287,
+        "stealCalls": 482,
+        "selectedSteals": 96,
+        "retired": 48,
+        "loads": 479,
+        "qualityRequests": 474,
+        "utilityCalls": 296,
+        "maximumWrites": 70,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_headers_and_archives_verified_before_and_after": true,
+      "original_source_files": 5127,
+      "scratch_removed": true
+    }
+  ],
+  "processing_allocations": 0,
+  "ordinary_streaming_active": false,
+  "complete_fallback_removal": false,
+  "limits": [
+    "Ordinary arithmetic mode and actual caller-owned physical inputs required",
+    "Complete SR/SSH/LA outputs and arbitrary interrupt interleavings not qualified",
+    "No complete-preset audio, hardware or CPU-performance claim",
+    "delayNops counts busy-loop NOPs, not total instructions/cycles",
+    "Selected retirement fixtures are nonphysical; immediate retirement has empty allocation/resource chains"
+  ],
+  "cleanup": {
+    "disposable_workspaces_and_binaries_removed": true,
+    "superseded_prototypes_removed": true,
+    "private_originals_preserved": true,
+    "dependency_environment": "Retained while main-loop recovery continues"
+  },
+  "current_main_integration": {
+    "base_commit": "ad829f9b",
+    "optimized_reference": {
+      "private_receipt": "governor-17-current-main-o2.json",
+      "private_receipt_sha256": "dabdbf1822814625b38ba7091d8a0d0d541c80c3be953dc7f9365671c2ccb7a7",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 1184,
+        "busyPrefixEdges": 8,
+        "visits": 1480,
+        "checks": 1551932440,
+        "delayed": 287,
+        "stealCalls": 482,
+        "selectedSteals": 96,
+        "retired": 48,
+        "loads": 479,
+        "qualityRequests": 474,
+        "utilityCalls": 296,
+        "maximumWrites": 70,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_source_and_archives_verified_before_and_after": true,
+      "scratch_removed": true
+    },
+    "engine_sha256": "b858ae862dcfba5fa13331285da69a0afa59d8657c781fe7433fb2413fae1368"
+  }
+}

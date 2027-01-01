@@ -61,6 +61,8 @@ def main():
     parser.add_argument('--dense-wavetable-paths',action='store_true',
                         help='use the 100-slice wavetable Path profile')
     parser.add_argument('--scope-paths',action='store_true',help='opt-in OSC-only Path renderer experiment; requires --dense-wavetable-paths')
+    parser.add_argument('--compact-editor-paths',action='store_true',
+                        help='opt-in compact OSC and FILTER Path renderer; requires --dense-wavetable-paths')
     parser.add_argument('--full-host-parameters',action='store_true',help='retain the legacy VST parameter list in the standalone MPC package')
     parser.add_argument('--legacy-host-order',action='store_true',
                         help='retain the previous numeric ordering in the compact MPC package')
@@ -87,6 +89,12 @@ def main():
     if args.package and args.target!='all':parser.error('--package requires --target all')
     if args.dense_wavetable_paths and args.target!='all':parser.error('--dense-wavetable-paths requires --target all')
     if args.scope_paths and not args.dense_wavetable_paths:parser.error('--scope-paths requires --dense-wavetable-paths')
+    if args.compact_editor_paths and not args.dense_wavetable_paths:
+        parser.error('--compact-editor-paths requires --dense-wavetable-paths')
+    if args.compact_editor_paths and args.scope_paths:
+        parser.error('use one editor Path experiment at a time')
+    if args.compact_editor_paths and (args.full_host_parameters or args.legacy_host_order):
+        parser.error('--compact-editor-paths requires the standard grouped host mapping')
     if not (sdk/'framework/mpc_plugin.h').exists():parser.error('SDK framework not found')
     sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
     from mpc_dense_table_paths import DEFAULT_DEPTH_COUNT, HIGH_DEPTH_COUNT
@@ -204,8 +212,18 @@ def main():
             run([sys.executable,ROOT/'mpc-skin/scripts/mpc_scope_path_skin.py','--sdk',sdk,
                  '--tui',runtime_skins/'TUI.json','--parameters',PROJECT/'parameters.json'])
             scope_profile.write_text('VIRION_SCOPE_PATHS_1\n')
+        editor_profile=content/'virion-editor-paths.profile'
+        editor_profile.unlink(missing_ok=True)
+        if args.compact_editor_paths:
+            baseline_tui=ROOT/'build/compact-editor-baseline.json'
+            shutil.copy2(runtime_skins/'TUI.json',baseline_tui)
+            run([sys.executable,ROOT/'mpc-skin/scripts/mpc_editor_path_skin.py','--sdk',sdk,
+                 '--tui',runtime_skins/'TUI.json','--parameters',PROJECT/'parameters.json'])
+            editor_profile.write_text('VIRION_EDITOR_PATHS_1\n')
         if compact_runtime:
             order_args=[] if args.legacy_host_order else ['--group-by-prefix']
+            if args.compact_editor_paths:
+                order_args.extend(('--preserve-grouped-slots-from',baseline_tui))
             run([sys.executable,ROOT/'mpc-skin/scripts/mpc_host_parameters.py','--sdk',sdk,
                  '--plugin',runtime_skins.parent,'--parameters',PROJECT/'parameters.json',*order_args])
         spec=importlib.util.spec_from_file_location('virion_sdk_validation',sdk/'tools/validate.py')
@@ -323,14 +341,20 @@ def main():
         run([ROOT/'build/mpc-adapter-test','--factory-preset-resources-test'],environment=native_env)
         for test in ('--held-wavetable-position-test','--native-wavetable-surface-test'):
             run([ROOT/'build/mpc-adapter-test',test],environment=native_env)
-        if table_paths:
+        if table_paths and not args.compact_editor_paths:
             dense_env=env.copy();dense_env['MPC_PLUGIN_FOLDER']=str(runtime_skins.parent)
             run([ROOT/'build/mpc-adapter-test','--native-wavetable-path-test'],environment=dense_env)
         if args.scope_paths:
             with tempfile.TemporaryDirectory(dir=ROOT/'build',prefix='mpc-scope-fixture-') as path:
                 shutil.copytree(native_fixture/'Content',Path(path)/'Content')
                 run([ROOT/'build/mpc-scope-paths-test',runtime_skins.parent,path])
-    elif args.scope_paths:
+        if args.compact_editor_paths:
+            executable=ROOT/'build/mpc-editor-path-profile-test'
+            run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_editor_path_profile_test.cpp','-o',executable])
+            with tempfile.TemporaryDirectory(dir=ROOT/'build',prefix='mpc-editor-path-fixture-') as path:
+                shutil.copytree(native_fixture/'Content',Path(path)/'Content')
+                run([executable,runtime_skins.parent,path])
+    elif args.scope_paths or args.compact_editor_paths:
         raise ValueError('The OSC Path experiment requires the actual oscillator and wave resources')
 
     run([compiler,*flags,ROOT/'tests/mpc_filter_visual_test.cpp','-o',ROOT/'build/mpc-filter-visual-test'])
@@ -345,6 +369,15 @@ def main():
     run([sys.executable,ROOT/'mpc-skin/tests/mpc_alias_allocation_test.py'])
     if args.scope_paths:
         run([sys.executable,ROOT/'mpc-skin/tests/scope_path_skin_test.py','--sdk',sdk])
+    if args.compact_editor_paths:
+        run([compiler,*flags,ROOT/'tests/mpc_editor_plot_geometry_test.cpp','-o',ROOT/'build/mpc-editor-plot-geometry-test'])
+        run([ROOT/'build/mpc-editor-plot-geometry-test'])
+        executable=ROOT/'build/mpc-editor-filter-projection-test'
+        run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_editor_filter_projection_test.cpp','-o',executable])
+        filter_tables=runtime_skins.parent/'Content/ti2-filter.tables'
+        filter_test_args=[filter_tables] if filter_tables.is_file() and not args.allow_legacy_filter_tables else []
+        run([executable,*filter_test_args])
+        run([sys.executable,ROOT/'mpc-skin/tests/mpc_editor_path_skin_test.py','--sdk',sdk])
     native=PROJECT/'build/native'/('virion.dylib' if platform.system()=='Darwin' else 'virion.dll' if platform.system()=='Windows' else 'virion.so')
     host=sdk/'.sdk-tools'/('host_sim.exe' if platform.system()=='Windows' else 'host_sim')
     # The SDK's correctness pass renders unpaced. The engine-thread test above

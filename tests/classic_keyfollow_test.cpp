@@ -19,11 +19,11 @@ virion::Patch patch(unsigned source){
     return p;
 }
 virion::ti2::OscillatorTables hyperTables(){
-    virion::ti2::OscillatorTables t;t.rateOffset=0x18b4ec;
+    virion::ti2::OscillatorTables t;t.rateOffset=0x18b4ec;t.hasSubMix=true;
     for(unsigned i=0;i<65;++i)t.exponential[i]=int32_t(std::min(8388607.0,std::round(std::exp2(double(i)/64-1)*8388608.0)));
     t.distribution.fill(0x400000);for(unsigned i=19;i<28;++i)t.distribution[i]=0x7fffff;
     for(unsigned i=0;i<5;++i)t.density[i]=int32_t(std::min(8388607u,i*2097152u));
-    for(unsigned i=0;i<33;++i)t.spread[i]=int32_t(std::min(8388607u,i*262144u));
+    for(unsigned i=0;i<33;++i)t.spread[i]=t.subMix[i]=t.pairedGain[i]=int32_t(std::min(8388607u,i*262144u));
     for(unsigned i=0;i<128;++i)t.impulse[i]=0x7fffff;
     return t;
 }
@@ -205,7 +205,9 @@ int main(int argc,char** argv){
             const auto off=render(p,81,256,false,1,original.get(),0);
             check(off==render(p,81,256,false,1,original.get()),"high-fine profile remains default off");
             const auto on=render(p,81,256,false,1,original.get(),1);
-            check((fine>=99&&mode<=2)?on!=off:on==off,"only bounded high-fine modes change their source pitch");
+            // Active HyperSaw already admits native Fine in the default engine.
+            const bool usesOptionalHighFine=mode==2 && fine>=99;
+            check((on!=off)==usesOptionalHighFine,"The optional high-fine profile only changes the admitted ordinary wavetable");
             check(on==render(p,81,37,false,1,original.get(),1),"high-fine profile ignores host callback partitions");
             p.detuneCents-=.1;
             check(render(p,81,256,false,1,original.get(),1)==render(p,81,256,false,1,original.get(),0),"extra native detune rejects high-fine adaptation");
@@ -225,7 +227,8 @@ int main(int argc,char** argv){
                 p.ti2UnisonDetuneRaw=uint8_t(retained);
                 p.unisonDetuneCents=100.0*retained/127.0;
                 check(zero==render(p,81,256,false,1,original.get(),1),"singleton retained detune is an exact enabled-profile PCM null");
-                check(zero!=render(p,81,256,false,1,original.get(),0),"singleton retained detune still uses high-fine prepared pitch");
+                check((zero==render(p,81,256,false,1,original.get(),0))==hyper,
+                      "Default HyperSaw and opt-in plain wavetable admit singleton Fine");
                 check(render(p,81,256,false,1,original.get())==render(p,81,256,false,1,original.get(),0),"retained detune leaves high-fine default off");
                 p.unison=UnisonCount::two;
                 check(render(p,81,256,false,1,original.get(),1)==render(p,81,256,false,1,original.get(),0),"multiple lanes reject high-fine at Engine boundary");

@@ -51,10 +51,21 @@ int main(int argc,char** argv){try{
   std::unordered_map<unsigned,int> final;for(std::size_t i=0;i<sourceWrites->size();++i){const auto& e=*sourceWrites->at(i);final[e.address]=e.value;}
   for(const auto& e:final){if(e.first<expectedX.size())expectedX[e.first]=e.second;else if(e.first>=0x1000000&&e.first-0x1000000<expectedY.size())expectedY[e.first-0x1000000]=e.second;if(e.first>=0x70000&&e.first<end)expectedRecords[e.first-0x70000]=e.second;}
   wr(Reg_SR,0x300);wr(Reg_SP,0);wr(Reg_SC,0);for(unsigned j=0;j<8;++j)wr(EReg(Reg_M0+j),0xffffff);wr(Reg_R3,0x70001);dsp.setPC(unsigned(get(MemArea_X,0x70000))&0xffffffu);unsigned steps=0;while(unsigned(dsp.getPC().var)!=0x1ff00&&steps++<100000)dsp.execInterpreter();if(unsigned(dsp.getPC().var)!=0x1ff00)throw std::runtime_error("source original timeout");
+  // The final threaded dispatch advances to the argument cursor of the
+  // actual next record. The sentinel is authored by this source-only fixture.
+  TReg24 actualR3,actualR5;
+  if(!dsp.readReg(Reg_R3,actualR3)||!dsp.readReg(Reg_R5,actualR5)||
+     unsigned(actualR3.var)!=end+1||unsigned(actualR5.var)!=(unsigned(get(MemArea_X,end))&0xffffffu)){
+   std::cerr<<"source continuation test="<<test<<" turn="<<turn
+            <<" expected R3="<<std::hex<<end+1<<" actual R3="<<actualR3.var
+            <<" actual R5="<<actualR5.var<<std::dec<<'\n';
+   throw std::runtime_error("source continuation mismatch");
+  }
+  checks+=2;
   const auto check=[&](unsigned key,int expected){const auto actual=get(key>>24?MemArea_Y:MemArea_X,key&0xffffffu);++checks;if(actual!=expected){std::cerr<<"source test="<<test<<" turn="<<turn<<" at="<<std::hex<<key<<std::dec<<" native="<<expected<<" original="<<actual<<'\n';throw std::runtime_error("mismatch");}};
   for(const auto& e:final)check(e.first,e.second);for(unsigned i=0;i<expectedX.size();++i)check(i,expectedX[i]);for(unsigned i=0;i<expectedY.size();++i)check(0x1000000+i,expectedY[i]);for(unsigned i=0;i<expectedRecords.size();++i)check(0x70000+i,expectedRecords[i]);
   ++visits;
   }
  }
- std::cout<<"PASS actual compiler/census/physical→canonical source models0–7 static/pending repeated visits/full memory, live records/buffers/RNG visits="<<visits<<" codeLoaderAllocations="<<loaderAllocations<<" codeLoaderMisses="<<loaderMisses<<" exact_checks="<<checks<<" max_error=0\n";
+ std::cout<<"PASS actual compiler/census/physical→canonical source models0–7 static/pending repeated visits/full memory, live records/buffers/RNG/next-record R3/R5 visits="<<visits<<" codeLoaderAllocations="<<loaderAllocations<<" codeLoaderMisses="<<loaderMisses<<" exact_checks="<<checks<<" max_error=0\n";
  }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

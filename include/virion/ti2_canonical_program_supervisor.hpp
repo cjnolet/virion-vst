@@ -17,6 +17,9 @@ namespace virion::ti2::canonical_program_supervisor {
 using Word=wave_cache::Word;using I=wave_cache::I;using Registers=canonical_registers::State;using Space=wave_cache::Space;using Journal=program_context::Journal;
 enum class Status {applied,invalidInput,missingWord,invalidAddress,unsupportedAddressing,capacity,unsupportedEntry,unsupportedCall,unsupportedGraph,invalidSequence,missingContext};
 struct Result {Status status=Status::applied;unsigned endpoint=0,nextEntry=0;explicit operator bool()const noexcept{return status==Status::applied;}};
+// P53859 begins the asynchronous cache service. A main-loop owner must be
+// able to publish supervisor stores before running that staged service.
+enum class Boundary {complete,beforeCache53859};
 struct Reject {
  template<class Read,class Writes>Status operator()(unsigned,Registers&,const Read&,Writes&)const noexcept{return Status::unsupportedCall;}
  template<class Read,class Writes>Status graph(unsigned,unsigned,Registers&,const Read&,Writes&)const noexcept{return Status::unsupportedGraph;}
@@ -35,7 +38,7 @@ template<class Read,class Writes,class Calls>class Machine:public canonical_acti
 public:
  using Base::r;using Base::get;using Base::put;using Base::y;using Base::sy;using Base::at;using Base::step;using Base::bits;using Base::stored;using Base::wrap;using Base::low;using Base::q;
  using ReturnStack=canonical_registers::ReturnStack;using LoopAddress=std::optional<unsigned>;
- Calls& calls;Result issue{};ReturnStack actualStack{};bool stackKnown=false;LoopAddress actualLoopAddress;
+ Calls& calls;Boundary boundary=Boundary::complete;Result issue{};ReturnStack actualStack{};bool stackKnown=false;LoopAddress actualLoopAddress;
  Machine(const Read& read,Writes& writes,Registers& registers,Calls& dependencies):Base{read,writes,registers},calls(dependencies){}
  void setContext(const ReturnStack* stack,LoopAddress la)noexcept {
   if((stack&&!stack->valid())||(la&&*la>0xffffffu)){issue={Status::invalidInput};return;}if(stack){actualStack=*stack;stackKnown=true;}actualLoopAddress=la;
@@ -257,7 +260,7 @@ public:
  void supervisor()noexcept {
   r.r[1]=0;bool fetch=true;
   for(unsigned visits=0;visits<32768&&good();++visits){
-   if(fetch)this->next();fetch=true;if(!good())return;if(!r.a){tail();return;}r.a=I(get(at(1,3)))*q;r.x0=0x70000;r.x1=0x50000;if(r.a>=I(r.x0)*q)continue;bool deadline=r.a==I(r.x1)*q;
+   if(fetch)this->next();fetch=true;if(!good())return;if(!r.a){if(boundary==Boundary::beforeCache53859)issue.nextEntry=0x53859;else tail();return;}r.a=I(get(at(1,3)))*q;r.x0=0x70000;r.x1=0x50000;if(r.a>=I(r.x0)*q)continue;bool deadline=r.a==I(r.x1)*q;
    if(!deadline){
     r.a=I(get(at(1,3)))*q;r.x0=0x60000;const bool suspended=r.a==I(r.x0)*q;r.x0=0x40000;
     if(suspended){r.b=I(get(at(1,0x11)))*q;r.x0=0x40;r.b=wrap(r.b-I(r.x0)*q);if(r.b<=0)r.b=0;put(at(1,0x11),wave_cache::transfer(r.b));if(r.b>0)continue;r.x0=get(at(1,1));put(0x54138,r.x0);if(!within(0x54180,[&](){return external(0x541fe);}))return;r.r[1]=bits(get(0x54138));this->select();fetch=false;continue;}
@@ -279,9 +282,10 @@ public:
 // Actual call bodies with whole-State/journal/dependency-state rollback. The
 // graph policy executes real native nodes until the declared original return
 // entry, and reports rejection when its node or context is unavailable.
-template<class Read,class Calls,class Writes=Journal>Result process(unsigned entry,Registers& registers,const Read& read,Writes& writes,Calls& calls,const canonical_registers::ReturnStack* stack=nullptr,std::optional<unsigned> la=std::nullopt)noexcept {
+template<class Read,class Calls,class Writes=Journal>Result process(unsigned entry,Registers& registers,const Read& read,Writes& writes,Calls& calls,const canonical_registers::ReturnStack* stack=nullptr,std::optional<unsigned> la=std::nullopt,Boundary boundary=Boundary::complete)noexcept {
+ if((boundary!=Boundary::complete&&boundary!=Boundary::beforeCache53859)||(boundary==Boundary::beforeCache53859&&entry!=0xde0))return {Status::invalidInput};
  for(unsigned i=0;i<8;++i)if(registers.r[i]>0xffffffu||registers.n[i]>0xffffffu||registers.m[i]>0xffffffu)return {Status::invalidInput};
  if(!wave_cache::word(registers.x0)||!wave_cache::word(registers.x1)||!wave_cache::word(registers.y0)||!wave_cache::word(registers.y1)||registers.a<-(I(1)<<55)||registers.a>=(I(1)<<55)||registers.b<-(I(1)<<55)||registers.b>=(I(1)<<55))return {Status::invalidInput};
- auto returned=registers;auto pending=writes;auto dependencies=calls;Machine<Read,Writes,Calls> machine{read,pending,returned,dependencies};machine.setContext(stack,la);if(machine.good())machine.execute(entry);const auto result=machine.result();if(!result)return result;registers=returned;writes=pending;calls=dependencies;return result;
+ auto returned=registers;auto pending=writes;auto dependencies=calls;Machine<Read,Writes,Calls> machine{read,pending,returned,dependencies};machine.boundary=boundary;machine.setContext(stack,la);if(machine.good())machine.execute(entry);const auto result=machine.result();if(!result)return result;registers=returned;writes=pending;calls=dependencies;return result;
 }
 } // namespace virion::ti2::canonical_program_supervisor

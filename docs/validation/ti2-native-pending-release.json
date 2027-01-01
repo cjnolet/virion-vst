@@ -1,0 +1,72 @@
+{
+  "scope": "Native physical pending-release service 53632 and actual 53045/5650F queue/work calls with all55 identities, real bindings/counters and deferred pairs; independent RAM and full State; no ordinary playback or CPU timing claim",
+  "base_commit": "ad829f9b",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "source_sha256": {
+    "include/virion/ti2_canonical_pending_release.hpp": "9e34fbc9ab4f0d2387a62163d7cb0c1e3248179b5c1155c8116947468fa7fc24",
+    "comparison/reference/canonical_pending_release_check.cpp": "3aba4be71cd961d858a430ced227ec48359656d7ac3e6ad9b12ec1d804b4c358",
+    "tests/ti2_canonical_pending_release_test.cpp": "2723e7bbe970d97e0b8f8023a3606630877689d026ce5236eb3f151dc6abc891",
+    "research/check_canonical_pending_release.py": "d6876d26986b83e672dead2038de8c499cfac3e3e6430358fc1e68da45e847b6"
+  },
+  "reference": [
+    {
+      "private_receipt": "pending-release-03-promoted-o2.json",
+      "private_receipt_sha256": "3370e561f103aceed523b596afd891cc12eea3f43a72e1eeeb5d3672034e2832",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 320,
+        "fullPoolScenes": 32,
+        "retainedVisits": 960,
+        "releases": 928,
+        "workDecrements": 790,
+        "queueCalls": 407,
+        "checks": 1006658880,
+        "maximumWrites": 661,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_source_and_archives_verified_before_and_after": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "pending-release-04-promoted-ubsan.json",
+      "private_receipt_sha256": "f401fab446c2be0cf586a5691f5fc281f13311baba43dbe6193db3880ad38b75",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 320,
+        "fullPoolScenes": 32,
+        "retainedVisits": 960,
+        "releases": 928,
+        "workDecrements": 790,
+        "queueCalls": 407,
+        "checks": 1006658880,
+        "maximumWrites": 661,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_source_and_archives_verified_before_and_after": true,
+      "scratch_removed": true
+    }
+  ],
+  "processing_allocations": 0,
+  "ordinary_streaming_active": false,
+  "complete_fallback_removal": false,
+  "limits": [
+    "Actual coherent physical bindings and ordinary arithmetic mode required",
+    "Complete SR/SSH/LA outputs, arbitrary interrupts and ordinary Engine streaming are not qualified",
+    "No end-to-end preset, hardware or CPU-performance claim",
+    "Physical high-water is0..55; caller release-budget exhaustion rejects atomically"
+  ],
+  "cleanup": {
+    "disposable_workspaces_and_binaries_removed": true,
+    "superseded_prototypes_removed": true,
+    "promotion_delta_sha256": "c72ec42b2d5f09e7661337bcbab6684312d87806bc1879d596508c385c968977",
+    "private_originals_preserved": true,
+    "active_environment_retained": true
+  }
+}

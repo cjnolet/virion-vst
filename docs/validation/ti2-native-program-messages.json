@@ -1,0 +1,136 @@
+{
+  "scope": "Native54FF0/55991/55AA5 program messages, descriptor/record/free-list processing, actual519B2/50EEC receivers, matching-program MIDI fan-out and shared Engine endpoint; not ordinary playback",
+  "base_commit": "81931225c9d0d4e0a6245ba80ae05cb9ddd331e4",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "source_sha256": {
+    "include/virion/ti2_canonical_program_messages.hpp": "82388d78d9cb471d3483e7cbc6ed8c948a74ab7ea30d5449ea838128467c8799",
+    "include/virion/engine.hpp": "064f6b2ec229554e233b5c47ec38b628963902802edd422215a3c63d4e00070b",
+    "comparison/reference/canonical_program_messages_check.cpp": "4eb6f0e783504f71dd8c4aed1a6d595e6c0a183a55f4576c9010aab01730dcf0",
+    "tests/ti2_canonical_program_messages_test.cpp": "2cd670e409707a669fc4741eceb3cb1649f7a897a9939a72bea79838bf7b6356",
+    "research/check_canonical_program_messages.py": "1f25e4fb7a5ccef72fdb0fe9ad9f2a47a2555acd886739fdc030cad2ad6b1283",
+    "Makefile": "9669a1341d29ebe41bf65f21c258b4dcf71e69eb4d111bc3bd833c2aa7d12902"
+  },
+  "reference": [
+    {
+      "private_receipt": "program-messages-07-promoted-o2.json",
+      "sha256": "bea28af7aceafa1da0efa33af9448b17bfa32f9c7e5cab8f49519e5880850b0c",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 704,
+        "retainedVisits": 2112,
+        "routerFrames": 576,
+        "routerMessages": 576,
+        "created": 76,
+        "retargeted": 404,
+        "receivers": 681,
+        "stateMessages": 360,
+        "checks": 2214649536,
+        "maximumWrites": 50,
+        "zeroReceivers": 249,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "direct_original_entry_positives_required": true,
+      "reference_handlers_unmodified": true
+    },
+    {
+      "private_receipt": "program-messages-06-promoted-ubsan.json",
+      "sha256": "fb23712aed5b9e447e3f435fc8d7e9cbbcbe1838983ac5cba0b8d146b7de5df3",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 704,
+        "retainedVisits": 2112,
+        "routerFrames": 576,
+        "routerMessages": 576,
+        "created": 76,
+        "retargeted": 404,
+        "receivers": 681,
+        "stateMessages": 360,
+        "checks": 2214649536,
+        "maximumWrites": 50,
+        "zeroReceivers": 249,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "direct_original_entry_positives_required": true,
+      "reference_handlers_unmodified": true
+    }
+  ],
+  "processing_allocations": 0,
+  "ordinary_canonical_streaming_active": false,
+  "complete_fallback_removal": false,
+  "earlier_narrower_runs": [
+    {
+      "private_receipt": "program-messages-01-candidate-ubsan.json",
+      "sha256": "3acc3daf17cbb0fe099f643d585de7e965930b0154a769de4a611c4d7887de50",
+      "meaning": "Direct384-scene original comparison; native contract only covers controller literals/rejection, not complete record contracts"
+    },
+    {
+      "private_receipt": "program-messages-02-record-contract-ubsan.json",
+      "sha256": "5a5f429f0ff8881e178167b4ef7d1b26977c041a469372f492ed90d3c4488e78",
+      "meaning": "Direct384-scene original comparison with substantive record/receiver/rollback contracts; no MIDI fan-out or zero-code original branch yet"
+    },
+    {
+      "private_receipt": "program-messages-03-midi-router-ubsan.json",
+      "sha256": "7189d4ecb5b92b7710dd6f5fd5d81852556b5e5d5a485d50fe3242a2a8779f53",
+      "meaning": "576-scene original comparison adds actual mirror/matching-program fan-out; zero-code branch not yet covered"
+    },
+    {
+      "private_receipt": "program-messages-04-zero-code-gates-ubsan.json",
+      "sha256": "7a803162f8ff3beb5a6ea75762c2e6535f7551cf630fb9961d03de76f5c15b65",
+      "meaning": "704-scene original comparison adds native stock50EEC zero-code receiver; before maintained-source promotion and Engine contract"
+    }
+  ],
+  "limits": [
+    "Other global/part/note receiver bodies and required context remain explicit dependencies",
+    "Complete SR/SSL, peripheral event epochs and ordinary canonical streaming remain open",
+    "No full-preset/desktop/ARM/device or CPU-performance qualification"
+  ],
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "promotion_cleanup": {
+    "private_receipt": "program-messages-promotion-cleanup.json",
+    "sha256": "af2f31bc5a04630f552a9de91381e9891caa3325c85748ad63b4060a1b37ed3f",
+    "prototype_sources_removed": true
+  },
+  "combined_native_gate": {
+    "private_receipt": "private/voice-controls/native-owner-current-main-01/combined-full-native-05-program-messages.json",
+    "sha256": "662a4cf777c1a044b30013f4a35b13cde1584b5a034532f56150357c4852b8e1",
+    "command": [
+      "make",
+      "-j4",
+      "all",
+      "test",
+      "PYTHON=/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/full-runtime-owner-recovery-01/environment/bin/python"
+    ],
+    "compiler_invocations": 304,
+    "exit": 0,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true
+  },
+  "actual_mpc_sdk_host": {
+    "private_receipt": "private/voice-controls/native-owner-current-main-01/sdk-host-05-global-frame-program-messages.json",
+    "sha256": "21ee175c5be4117966ace1ce44c2ce89dedf73c35898a2438afcd0de723bd24a",
+    "source_stable": true,
+    "scratch_removed": true,
+    "binary_sha256": "0283a20214a119f8994393026530ff0871f6c1931631c366eecc2200165b3ed3",
+    "profile_header": "VIRION_MPC_PARAMETERS_3 6522 2090",
+    "all_commands_passed": true,
+    "host_result": "Result: PASS  (19 passed, 0 warnings, 0 failures)",
+    "all_advertised_parameters_restored": 2090,
+    "state_chunk_bytes": 84117,
+    "resaved_chunk_byte_identical": true,
+    "sample_rate": 44100,
+    "block_size": 128,
+    "native_skin_pages": 18,
+    "cpu_measurement_claim": false
+  }
+}

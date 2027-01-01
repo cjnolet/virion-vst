@@ -1,0 +1,229 @@
+{
+  "base_commit": "c9796ee4a19b4b756d2ac28840a2218274b53fea",
+  "cleanup": {
+    "owned_scratch_kib_removed": 409228,
+    "verified": true
+  },
+  "desktop": {
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "binary_sha256": "b34a76aa03c5ff87085377d94d2590832bc89c236a25df27a48b81cc448022d9",
+    "host": {
+      "checks": [
+        {
+          "cutoff_difference_rms": 0.010771643819576774,
+          "frames": 55125,
+          "held_rms": 0.04086736164064798,
+          "reduced_volume_rms": 0.0181632714114582,
+          "sample_rate": 44100,
+          "state_round_trip": true
+        },
+        {
+          "cutoff_difference_rms": 0.01062648279343749,
+          "frames": 60000,
+          "held_rms": 0.040617939183020105,
+          "reduced_volume_rms": 0.018052416992322604,
+          "sample_rate": 48000,
+          "state_round_trip": true
+        },
+        {
+          "cutoff_difference_rms": 0.010771590687681949,
+          "frames": 120000,
+          "held_rms": 0.04085380017769979,
+          "reduced_volume_rms": 0.018157244098964086,
+          "sample_rate": 96000,
+          "state_round_trip": true
+        }
+      ],
+      "edm_catalog": true,
+      "midi_pitch_bend_and_sustain": true,
+      "native_equalizer": [],
+      "plugins": [
+        "Virion"
+      ]
+    },
+    "validator": "pass"
+  },
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "mpc_adapter": {
+    "finite_blocks": 2048,
+    "frames_per_block": 128,
+    "probe_binary_sha256": "54de9d8a941cb9189aa60290798846522353c8f925fb48fe8af448e613220066",
+    "programs_with_nonzero_output": 256,
+    "resource_manifest_sha256": "bf95a78e5c0371e646ca0bea8d534047b6d34b2c8297746b10da600a6bd5369d",
+    "sample_rate_hz": 48000,
+    "sampled_libraries_present": false,
+    "scratch_removed": true,
+    "source_manifest_sha256": "9d0bdddef1993b0ee0ae9ad8e304ed8245240bf7170caa903199b7e246b87001"
+  },
+  "native_make": {
+    "command": "make -j10 all test with Apple Clang O2 and C++17",
+    "compile_commands": 284,
+    "exit_code": 0,
+    "log_sha256": "239cf85c5b353701d039bfd5abb0001720cde0e68a165344aec97e5fd892da69"
+  },
+  "reference": [
+    {
+      "binaries_sha256": {
+        "native-build": "b8a1f69a03d79ac179819a29fa426ad902586f3ec5dceedaad9153332783279f",
+        "original-build": "590129dfd2a32de2e471dbc815bb77dcc1fd5430c08027aacbbfe84f72672a2b"
+      },
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "genuine_mmu": true,
+      "reference_libraries_sha256": {
+        "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4",
+        "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd"
+      },
+      "result": "PASS advanced descriptors and mixed ordinary-source vectors through P72F/P430 dual_advanced=1364 mixed=2732 vectors=2732 nonzero_mixed_words=491520 compared_words=3175445 max_error=0",
+      "scope": "P72F live descriptor publication for mixed and dual advanced sources plus mixed P430 vectors",
+      "scratch_removed": true,
+      "seed_sha256": "56067422756e5ccb07291daca890774b49b61cad8dc1bc23db4cc78f8d328dbc",
+      "source_hashes_unchanged": true,
+      "ubsan": false
+    },
+    {
+      "binaries_sha256": {
+        "native-build": "9172edbab55563271c7f9068199e5985674b6c3431a3e2c2cf43f8c59bbf4d3a",
+        "original-build": "08137513b2ac47a0b7f482b16ac8fab5f9b0ac75a97a49248ec838613cd46e82"
+      },
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "genuine_mmu": true,
+      "reference_libraries_sha256": {
+        "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4",
+        "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd"
+      },
+      "result": "PASS advanced descriptors and mixed ordinary-source vectors through P72F/P430 dual_advanced=1364 mixed=2732 vectors=2732 nonzero_mixed_words=491520 compared_words=3175445 max_error=0",
+      "scope": "P72F live descriptor publication for mixed and dual advanced sources plus mixed P430 vectors",
+      "scratch_removed": true,
+      "seed_sha256": "56067422756e5ccb07291daca890774b49b61cad8dc1bc23db4cc78f8d328dbc",
+      "source_hashes_unchanged": true,
+      "ubsan": true
+    },
+    {
+      "binaries_sha256": {
+        "native-build": "b8a1f69a03d79ac179819a29fa426ad902586f3ec5dceedaad9153332783279f",
+        "original-build": "590129dfd2a32de2e471dbc815bb77dcc1fd5430c08027aacbbfe84f72672a2b"
+      },
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "genuine_mmu": true,
+      "reference_libraries_sha256": {
+        "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4",
+        "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd"
+      },
+      "result": "PASS canonical-memory primary frontend and original continued source vectors=4096 compared_words=5476706 max_error=0",
+      "scope": "P72F canonical-memory frontend and continued P430 word vector",
+      "scratch_removed": true,
+      "seed_sha256": "56067422756e5ccb07291daca890774b49b61cad8dc1bc23db4cc78f8d328dbc",
+      "source_hashes_unchanged": true,
+      "ubsan": false
+    },
+    {
+      "binaries_sha256": {
+        "native-build": "9172edbab55563271c7f9068199e5985674b6c3431a3e2c2cf43f8c59bbf4d3a",
+        "original-build": "08137513b2ac47a0b7f482b16ac8fab5f9b0ac75a97a49248ec838613cd46e82"
+      },
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "genuine_mmu": true,
+      "reference_libraries_sha256": {
+        "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4",
+        "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd"
+      },
+      "result": "PASS canonical-memory primary frontend and original continued source vectors=4096 compared_words=5476706 max_error=0",
+      "scope": "P72F canonical-memory frontend and continued P430 word vector",
+      "scratch_removed": true,
+      "seed_sha256": "56067422756e5ccb07291daca890774b49b61cad8dc1bc23db4cc78f8d328dbc",
+      "source_hashes_unchanged": true,
+      "ubsan": true
+    },
+    {
+      "binaries_sha256": {},
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "genuine_mmu": true,
+      "reference_libraries_sha256": {
+        "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4",
+        "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd"
+      },
+      "result": "PASS actual compiler/census/physical\u2192canonical source models0\u20137 static/pending repeated visits/full memory, live records/buffers/RNG/next-record R3/R5 visits=6912 codeLoaderAllocations=23137 codeLoaderMisses=15073 exact_checks=62908561 max_error=0",
+      "scope": "Actual compiler records to canonical native source models0\u20137, live state/RNG/buffers and Engine ownership hooks; ordinary native scheduler remains separate",
+      "scratch_removed": true,
+      "seed_sha256": null,
+      "source_hashes_unchanged": true,
+      "ubsan": false
+    },
+    {
+      "binaries_sha256": {},
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "genuine_mmu": true,
+      "reference_libraries_sha256": {
+        "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4",
+        "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd"
+      },
+      "result": "PASS actual compiler/census/physical\u2192canonical source models0\u20137 static/pending repeated visits/full memory, live records/buffers/RNG/next-record R3/R5 visits=6912 codeLoaderAllocations=23137 codeLoaderMisses=15073 exact_checks=62908561 max_error=0",
+      "scope": "Actual compiler records to canonical native source models0\u20137, live state/RNG/buffers and Engine ownership hooks; ordinary native scheduler remains separate",
+      "scratch_removed": true,
+      "seed_sha256": null,
+      "source_hashes_unchanged": true,
+      "ubsan": true
+    },
+    {
+      "binaries_sha256": {
+        "native-build": "b8a1f69a03d79ac179819a29fa426ad902586f3ec5dceedaad9153332783279f",
+        "original-build": "2eb363a2ad181c0874e98fb28da50f17f210844ccfb5e01709dd42a10009bdb8"
+      },
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "genuine_mmu": true,
+      "reference_libraries_sha256": {
+        "dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4",
+        "dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+        "dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd"
+      },
+      "result": "replay_callbacks=72768 packed_visits=1368 nonzero_source_words=2085808 voice_graph=1 PASS uncut 563DD primary/OSC3/control/filter/output graph and actual return, independent retained native memory scenarios=4096 exact_checks=47920900 max_error=0; volatile registers not outputs",
+      "scope": "Actual 563DD/56421 voice graph caller through source, OSC3, filter/output passes and return; native retained memory; no normal renderer activation claim",
+      "scratch_removed": true,
+      "seed_sha256": "56067422756e5ccb07291daca890774b49b61cad8dc1bc23db4cc78f8d328dbc",
+      "source_hashes_unchanged": true,
+      "ubsan": false
+    }
+  ],
+  "retained_initial_failures": [
+    "Initial reference compile exposed a signed/unsigned comparison in the new oracle, corrected before the passing runs.",
+    "A sandboxed reference run lacked shared-memory mapping and was rejected. All retained qualification passes used genuine MMU mapping.",
+    "An initial make run saw an intermediate shared tree before the Classic atlas API declaration. A later run correctly rejected an OSC3 Slave fixture that supplied a sampled WAV library to a TI2 oscillator. Both transition variants pass after that fixture tests portable playback and native admission separately.",
+    "A voice-graph run computed exact words while the source was being edited. The final stable-source run supersedes that result.",
+    "The original desktop test content directory was removed after copying. The final bundle was rebuilt using the verified copy as the CMake resource input."
+  ],
+  "scope": "Resource admission, original source descriptor production, ordinary and mixed P430 vectors, and isolated compiled-source continuation. Complete canonical host streaming remains open.",
+  "source_sha256": {
+    "comparison/reference/canonical_primary_frontend_check.cpp": "58a08190f69bf676a8be19dd28f80dc9be90384a112a7bbb53266711d63cbba0",
+    "comparison/reference/compiled_source_check.cpp": "5df9fa59c2e3259bd13c815a1c90a7b4477a31b6181224c3b425b8e99fd1abb8",
+    "desktop/DesktopContent.hpp": "311284aa3929f2721eb7e3b2669fb9eb56f3bbc6bffac7e6c0453d722f7ce04b",
+    "desktop/VirionVST3.cpp": "922e808b08ec6cf30f75ee575def75a03e61d471517470e55e33f925720b732b",
+    "include/virion/engine.hpp": "856a85aec16ab34d56b9f3e1868701765e2a9869cd077e181e652d18a6a9e4af",
+    "include/virion/patch.hpp": "db8be18743e6c9e9582be85d98458891a2da205e88a8df6e5879a177f7d87182",
+    "include/virion/ti2_advanced_control_descriptors.hpp": "65efa7f2ae0f219be45888c200d13cb110db07130adddd91e96819b9df8377f4",
+    "include/virion/ti2_canonical_primary_frontend.hpp": "77bc3bd756d205508a86ae86d26bdb7e8235309f2eeee1aa833b4ed2ef7432ee",
+    "include/virion/ti2_oscillators.hpp": "c2807d0833576be176a40355986b61a7f655d60568597061a629d37f92557869",
+    "include/virion/ti2_primary_control_frontend.hpp": "3744d9f7b92d0b246623199694a35b844d79ed6480d00baf8e48d5ae32fd4d5d",
+    "include/virion/ti2_primary_control_state.hpp": "fb4268dcf4ee28babafe1030a6681f1a805ab76fa5931da63622165679237496",
+    "include/virion/ti2_wave_resources.hpp": "0d57c8e7f71148d525c3509656e60e768e7539947b2bb238b3e141a8274d6f88",
+    "include/virion/virus_import.hpp": "0290ae4c30e3f589e947ecf4a7c9c0f86a3e375c69150b2eb825c4165caa80f5",
+    "mpc/Virion/src/Virion.cpp": "bacefa4712a76ed2126c31a6628354d2d0b877f4e0ca4103e1ea58102922956a",
+    "research/check_canonical_primary_frontend.py": "86522d5fc491ffb7ae95b830ace14679a94b518d3ce6b56f5579b51c69917aa8",
+    "scripts/render_sequence.cpp": "7bf748313e73c1a9601e68b58b2e3ad9098493f7daca4659c63e2ac5a5361147",
+    "tests/classic_keyfollow_test.cpp": "927183cd272c138bfc51d420f70e39cfc1ca3f05fa506fcd756507e350069931",
+    "tests/mpc_adapter_test.cpp": "a8f36ab9f85c228bce865587356d5b765bd27c4852c4a83466ec7bf8f6b2abc1",
+    "tests/static_classic_fm_test.cpp": "ea64934d39689ba2b99533dc5f7bbd1b4132d0fd4e59045b39d1658f5c9475e2",
+    "tests/ti2_canonical_primary_frontend_test.cpp": "1d979ed30e93c454d081ab19cb1dde4be85e7301dde049149335cf3ad592bec7",
+    "tests/ti2_osc3_transition_test.cpp": "f249aecf7774ab32a5c9ea5bf71ef69b6cf1a1e25a9f1b14df7c3f5bf5476086",
+    "tests/ti2_oscillator_engine_test.cpp": "bed74ba2f1aef407c4854129567505af7ddf95a93e0d1cdac7d81b6d619f8e14",
+    "tests/virus_import_test.cpp": "96c59354821d31b13ca1c5d59a7768ef6e24c33080e8fd91d7c1f0f1a40cd86f"
+  }
+}

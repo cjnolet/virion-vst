@@ -38,7 +38,7 @@ import mpc_ti_matrix
 import mpc_eq_panel
 from mpc_parameter_catalog import MOD_ENVELOPE_SLOPES
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT=Path(__file__).resolve().parents[2]
 PROJECT=ROOT/'mpc/Virion'
@@ -135,18 +135,19 @@ SETTINGS_COMPLEXITY_READOUTS=(
 LEGACY_ENVELOPE_FIELDS=('ti2Amplitude','ti2FilterEnvelope',
                         *(f'ti2Amplitude{i}' for i in (0,1,2,4)),
                         *(f'ti2FilterEnvelope{i}' for i in (0,1,2,4)))
+NATIVE_ENVELOPE_CONTROL_FONT=18
 
 
 def envelope_panel_geometry(index,native_tabs):
     if native_tabs:
-        return 24,92+260*index,1232,252,68
+        return 24,92+260*index,1232,252,112
     row,column=divmod(index,2)
     return 24+628*column,164+210*row,604,204,56
 
 
 def envelope_knob_geometry(width,height,native_tabs):
     if native_tabs:
-        caption_height,value_height=24,26
+        caption_height,value_height=20,22
         diameter=min(width-8,height-caption_height-value_height)
         return diameter,caption_height,caption_height+diameter,value_height
     diameter=48 if width<100 else 64
@@ -415,24 +416,17 @@ def make_header_branding(out):
         logo.thumbnail(size, Image.Resampling.LANCZOS)
         return logo
 
-    virion = fitted_logo('virion-logo.png', (192, 56))
-    freqheads = fitted_logo('freqheads-logo.png', (172, 44))
-    stroke = 2
-    mask = Image.new('L', (virion.width + 2 * stroke, virion.height + 2 * stroke))
-    mask.paste(virion.getchannel('A'), (stroke, stroke))
-    outlined = Image.new('RGBA', mask.size)
-    outlined.putalpha(mask.filter(ImageFilter.MaxFilter(2 * stroke + 1)))
-    outlined.alpha_composite(virion, (stroke, stroke))
+    virion = fitted_logo('virion-ui-logo.png', (192, 56))
+    freqheads = fitted_logo('freqheads-ui-logo.png', (188, 48))
 
-    # The existing title slot becomes one inert image for both logos. Keep its
-    # center transparent and pad just enough to keep both marks in place.
-    left, right = 24, 1256
+    # Keep both marks in one touch-transparent strip with room for the title.
+    left, right = 22, 1256
     height = max(virion.height, freqheads.height)
-    strip = Image.new('RGBA', (right - left + stroke, height + 2 * stroke))
-    strip.alpha_composite(outlined, (0, (height - virion.height) // 2))
-    strip.alpha_composite(freqheads, (strip.width - freqheads.width, stroke + (height - freqheads.height) // 2))
+    strip = Image.new('RGBA', (right - left, height))
+    strip.alpha_composite(virion, (2, (height - virion.height) // 2))
+    strip.alpha_composite(freqheads, (strip.width - freqheads.width, (height - freqheads.height) // 2))
     strip.save(out / HEADER_BRANDING, optimize=True)
-    return left - stroke, (72 - height) // 2 - stroke, strip.width, strip.height
+    return left, (72 - height) // 2, strip.width, strip.height
 
 
 def build(sdk, *, native_tabs=False):
@@ -703,14 +697,14 @@ def build(sdk, *, native_tabs=False):
             elif style=='envmini':
                 diameter,dial_y,value_y,value_height=envelope_knob_geometry(w,h,native_tabs)
                 caption_height=dial_y if native_tabs else 18
-                caption_size=22 if native_tabs else 11 if w<100 else 15
-                filmstrip_size=80 if native_tabs else diameter
+                caption_size=NATIVE_ENVELOPE_CONTROL_FONT if native_tabs else 11 if w<100 else 15
+                filmstrip_size=64 if native_tabs else diameter
                 polarity='bi' if bipolar else 'uni'
                 children=[label('name',caption or title.split()[-1].upper(),f'0 0 {w} {caption_height}',caption_size,
                                 'ffb8bac0',align='horizontallyCentred verticallyCentred'),
                     ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-{filmstrip_size}-{polarity}.png',127),
                         f'{(w-diameter)//2} {dial_y} {diameter} {diameter}','No','Show','Always'),
-                    readout(f'0 {value_y} {w} {value_height}',22 if native_tabs else 14,
+                    readout(f'0 {value_y} {w} {value_height}',NATIVE_ENVELOPE_CONTROL_FONT if native_tabs else 14,
                             align='horizontallyCentred verticallyCentred')]
             elif style=='envelope':
                 children=[label('name',title.split()[-1].upper(),f'0 6 {w} 28',19),
@@ -740,7 +734,7 @@ def build(sdk, *, native_tabs=False):
                         mpc_navigation.put(action,'handleName',f'Parameter {qlink}')
             if not screen_link:
                 actions=[action for action in actions if mpc_navigation.get(action,'handler')!='Q-Link']
-            define(key,[focus]+children,actions,background='ff18191d' if style=='sourceFMMode' else '00000000')
+            define(key,[focus]+children,actions)
         return ui.entry(theme.title(p),key,ui.obj(('version',1),('handleName','Data')),f'{x} {y} {w} {h}','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')])
     inactive_controls={}
     inactive_images=set()
@@ -981,7 +975,7 @@ def build(sdk, *, native_tabs=False):
                 plot_width=panel_width-28
                 d.rounded_rectangle((panel_x,y,panel_x+panel_width,y+height),radius=8,fill=PANEL,outline=EDGE)
                 if native_tabs:
-                    d.text((panel_x+14,y+18),title+' ENVELOPE',font=font(28,True),fill=WHITE,anchor='lm')
+                    d.text((panel_x+14,y+18),title+' ENVELOPE',font=font_at_size(22,True),fill=WHITE,anchor='lm')
                 else:
                     d.text((panel_x+14,y+10),title+' ENVELOPE',font=font(21,True),fill=WHITE)
                 cy=y+38+plot_height
@@ -1401,7 +1395,7 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
             if style in ('mode','fxmini','fxheader','fxenable','fxswitch','chip','arpSetting','modSelect','modDepth','browser','source.mode','source.tableSelector','subWaveSwitch','filterChoice') or style.startswith('step.'):continue
             if style=='sourceFMMode':
                 h=slot['h']
-                d.rectangle((x,y,x+w-1,y+h-1),fill='#18191d')
+                d.rectangle((x+mpc_source_panels.FM_MODE_VALUE_X-12,y,x+w-1,y+h-1),fill='#18191d')
                 d.text((x+12,y+h/2),slot['caption'],font=font(mpc_source_panels.OSC_PICKER_LABEL_SIZE,True),fill=MUTED,anchor='lm')
                 d.text((x+mpc_source_panels.FM_MODE_VALUE_X,y+h/2),value(p),font=font(mpc_source_panels.OSC_LABEL_SIZE),fill=WHITE,anchor='lm')
                 d.text((x+w-28,y+h/2),'v',font=font(mpc_source_panels.OSC_PICKER_LABEL_SIZE),fill=WHITE,anchor='lm')
@@ -1571,10 +1565,10 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
                 diameter,dial_y,value_y,value_height=envelope_knob_geometry(w,slot['h'],native_tabs)
                 polarity='bi' if p['min']<0 or p['id'] in BIPOLAR_ENVELOPE_SLOPES else 'uni'
                 caption=slot.get('caption') or theme.title(p).split()[-1].upper()
-                caption_size=label_size(22,w,dial_y,caption,bold=True) if native_tabs else readable_size(11 if w<100 else 15)
-                value_size=value_height-4 if native_tabs else readable_size(14)
+                caption_size=label_size(NATIVE_ENVELOPE_CONTROL_FONT,w,dial_y,caption) if native_tabs else readable_size(11 if w<100 else 15)
+                value_size=min(NATIVE_ENVELOPE_CONTROL_FONT,value_height-4) if native_tabs else readable_size(14)
                 d.text((x+w/2,y+(dial_y/2 if native_tabs else 9)),caption,
-                       font=font_at_size(caption_size,native_tabs),fill=MUTED,anchor='mm')
+                       font=font_at_size(caption_size),fill=MUTED,anchor='mm')
                 paste(im,f'knob-{diameter}-{polarity}.png',x+(w-diameter)//2,y+dial_y,norm(p))
                 d.text((x+w/2,y+value_y+value_height/2),value(p),font=font_at_size(value_size),fill=WHITE,anchor='mm')
             elif style=='envelope':

@@ -18,6 +18,8 @@ OSC3_PANEL_BOTTOM = 492
 OSC3_WAVE_STEP = 8
 PAIRED_WAVE_STEP = 6
 PAIRED_CONTROL_BOTTOM = 618
+OSC_PANEL_COLOUR = '#212225'
+OSC3_PANEL_COLOUR = '#1f2329'
 OSC_LABEL_SIZE = 22
 OSC_LABEL_HEIGHT = 24
 OSC_VALUE_SIZE = 22
@@ -137,7 +139,7 @@ def row_bounds(left, width, top, height, count):
     return [(start+4, top, end-start-8, height) for start, end in zip(edges, edges[1:])]
 
 
-def source_control_bounds(osc, controls, *, paired, combined, native):
+def source_control_bounds(osc, algorithm, controls, *, paired, combined, native):
     if combined:
         left, plot_top, width, plot_height = OSC3_PLOT
         top = plot_top + plot_height + 2
@@ -145,8 +147,10 @@ def source_control_bounds(osc, controls, *, paired, combined, native):
     if paired:
         left, plot_top, width, plot_height = paired_plot(osc)
         top = plot_top + plot_height + 4
-        if len(controls)>4:
-            first_row = (len(controls)+1)//2
+        if algorithm>=2 or len(controls)>4:
+            # Wavetable modes put the pitch controls in a centered row of their own.
+            first_row = (len(controls)-len(mpc_source_grid.tuning_keys(osc))
+                         if algorithm>=2 else (len(controls)+1)//2)
             gap = 2
             height = (PAIRED_CONTROL_BOTTOM-top-gap)//2
             return (row_bounds(left,width,top,height,first_row) +
@@ -236,6 +240,8 @@ def build_selectors(c,osc,combined,native_tabs,*,paired=False):
     family=b[mpc_source_grid.mode_id(osc) if native_tabs else f'source{osc}.algorithm']
     selector=f'SourceMode{osc}'
     table_selector=f'SourceTableSelector{osc}'
+    panel_colour=OSC3_PANEL_COLOUR if combined else OSC_PANEL_COLOUR
+    caption_background='ff'+panel_colour[1:]
     mode_bounds,table_bounds=selector_bounds(osc,combined,paired=paired)
     table_width=table_bounds[2]
     menu_actions=[ui.action(event,'Show Overlay','Data','menu overlay')
@@ -248,14 +254,14 @@ def build_selectors(c,osc,combined,native_tabs,*,paired=False):
         c.define(selector,[c.label('osc',f'OSC {osc+1}','10 0 76 32',OSC_PICKER_LABEL_SIZE,'fff4f3ef'),
             c.label('value',None,f'{OSC_MODE_VALUE_X} 0 {mode_width-OSC_MODE_VALUE_X-32} 32',
                     OSC_MODE_VALUE_SIZE if paired else OSC_LABEL_SIZE,'fff4f3ef','Value'),
-            c.label('arrow','v',f'{mode_width-24} 0 20 32',OSC_PICKER_LABEL_SIZE,'fff4f3ef')],mode_actions)
+            c.label('arrow','v',f'{mode_width-24} 0 20 32',OSC_PICKER_LABEL_SIZE,'fff4f3ef')],
+            mode_actions,background=caption_background)
     else:
         c.define(selector,[c.label('osc',f'OSC {osc+1}','12 0 100 36',20,'fff4f3ef'),
             c.label('type','TYPE','132 0 64 36',14,'ffaeb0b7'),
             c.label('value',None,'220 0 320 36',20,'fff4f3ef','Value'),
-            c.label('arrow','v','556 0 24 36',19,'fff4f3ef')],mode_actions)
+            c.label('arrow','v','556 0 24 36',19,'fff4f3ef')],mode_actions,background=caption_background)
     x,y,width,height=mode_bounds
-    c.draw.rounded_rectangle((x,y,x+width,y+height),radius=4,fill='#2b3139' if combined or paired else '#18191d')
     c.children.append(ui.entry(f'Source {osc+1} type',selector,ui.obj(('version',1),('handleName','Data')),
         ' '.join(map(str,mode_bounds)),'Yes','Show','Always',remap=[('Data',f'Parameter {family}')]))
     slot=dict(index=family,x=x,y=y,w=width,h=height,style='source.mode',source=osc)
@@ -268,11 +274,12 @@ def build_selectors(c,osc,combined,native_tabs,*,paired=False):
         c.define(table_selector,[c.label('caption','TABLE','10 0 72 32',OSC_PICKER_LABEL_SIZE,'ffaeb0b7'),
             c.label('value',None,f'{OSC_TABLE_VALUE_X} 0 {table_width-OSC_TABLE_VALUE_X-32} 32',
                     OSC_TABLE_VALUE_SIZE,'fff4f3ef','Value'),
-            c.label('arrow','v',f'{table_width-24} 0 20 32',OSC_PICKER_LABEL_SIZE,'fff4f3ef')],table_actions)
+            c.label('arrow','v',f'{table_width-24} 0 20 32',OSC_PICKER_LABEL_SIZE,'fff4f3ef')],
+            table_actions,background=caption_background)
     else:
         c.define(table_selector,[c.label('caption','WAVETABLE','12 0 140 36',14,'ffaeb0b7'),
             c.label('value',None,f'160 0 {table_width-204} 36',20,'fff4f3ef','Value'),
-            c.label('arrow','v',f'{table_width-36} 0 24 36',19,'fff4f3ef')],table_actions)
+            c.label('arrow','v',f'{table_width-36} 0 24 36',19,'fff4f3ef')],table_actions,background=caption_background)
     table=b[f'wavetable{osc}.id']
     table_gate=f'RangedEnabling/2/7/8/Parameter {family}'
     if table_link is not None:set_source_link(c,osc,15,table_link,paired=paired)
@@ -313,20 +320,20 @@ def build(c,*,native_tabs=False):
         waveform_gate=f'RangedEnabling/{waveform_min}/{waveform_max}/{mode_count}/Parameter {family}'
         table_gate=None if osc3 else f'RangedEnabling/2/7/8/Parameter {family}'
         if combined:
-            d.rounded_rectangle((24,80,824,OSC3_PANEL_BOTTOM),radius=7,fill='#1f2329',outline='#515966')
+            d.rounded_rectangle((24,80,824,OSC3_PANEL_BOTTOM),radius=7,fill=OSC3_PANEL_COLOUR,outline='#515966')
             plot_left,plot_top,plot_width,plot_height=OSC3_PLOT
             scope_top,scope_height=plot_top,plot_height
             grid_rows=(4,plot_height//2,plot_height-5)
             layouts={0:dict(width=plot_width,wave_step=OSC3_WAVE_STEP)}
         elif paired:
             panel_left=paired_panel_left(osc)
-            d.rounded_rectangle((panel_left,80,panel_left+604,620),radius=7,fill='#212225',outline='#515966')
+            d.rounded_rectangle((panel_left,80,panel_left+604,620),radius=7,fill=OSC_PANEL_COLOUR,outline='#515966')
             plot_left,plot_top,plot_width,plot_height=paired_plot(osc)
             scope_top,scope_height=plot_top,plot_height
             grid_rows=(4,plot_height//2,plot_height-5)
             layouts={0:dict(width=plot_width,wave_step=PAIRED_WAVE_STEP)}
         else:
-            d.rounded_rectangle((24,88,1256,616),radius=7,fill='#212225')
+            d.rounded_rectangle((24,88,1256,616),radius=7,fill=OSC_PANEL_COLOUR)
             plot_left,plot_top,plot_height=PLOT_LEFT,PLOT_TOP,PLOT_HEIGHT
             scope_top,scope_height=SCOPE_TOP,SCOPE_HEIGHT
             grid_rows=(12,220,428)
@@ -371,7 +378,7 @@ def build(c,*,native_tabs=False):
             algorithm=0 if osc3 else selected
             control_layouts[selected]=(native_source_control_layout(osc,algorithm,compact=combined)
                                        if native_tabs else source_control_layout(osc,algorithm))
-        bounds_by_mode={selected:source_control_bounds(osc,controls,
+        bounds_by_mode={selected:source_control_bounds(osc,selected,controls,
             paired=paired,combined=combined,native=native_tabs)
             for selected,controls in control_layouts.items()}
         if native_tabs:
@@ -485,11 +492,14 @@ def build_common(c):
     positions=row_bounds(36,656,144,130,2)+row_bounds(36,656,277,130,2)
     for (key,caption,link),bounds in zip(COMMON_CONTROLS,positions,strict=True):
         panel_control(c,key,caption,link,*bounds)
-    fm_amount,=row_bounds(732,512,144,130,1)
+    fm_sync,=row_bounds(732,512,144,130,1)
+    fm_amount,=row_bounds(732,512,150,126,1)
     fm_mode=(904,98,340,42)
     for modes,key,caption,link,style in FM_VARIANTS:
         if style=='sourceFMMode':
             bounds,caption=fm_mode,'Mode'
+        elif key=='hyper1.sync':
+            bounds=fm_sync
         else:
             bounds=fm_amount
         panel_control(c,key,caption,link,*bounds,style=style,

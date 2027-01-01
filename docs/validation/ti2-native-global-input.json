@@ -1,0 +1,98 @@
+{
+  "scope": "Native global input CPU service, two channel ring-history filter, attenuation and long-word scratch; independent physical RAM and full State; no ordinary playback or CPU timing claim",
+  "base_commit": "91b8892b",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "source_sha256": {
+    "include/virion/ti2_canonical_global_input.hpp": "2a3b2f03ca70c51652b00c1893ae6385aefa79d0bfe7b552232ce1a3d4dc3889",
+    "comparison/reference/canonical_global_input_check.cpp": "30a827a5cb7d8017529ef2eace9ee6dac9c58c5d90c19f57d59fde23af2e4822",
+    "tests/ti2_canonical_global_input_test.cpp": "4fe666a9521589d3bfefe34fcd43db9a2607d6d15aefb34bde386b043daf141f",
+    "research/check_canonical_global_input.py": "0bd82f3782d93e95af5bc1821ac94aa360abac58da57f528da35af62a2024718"
+  },
+  "reference": [
+    {
+      "private_receipt": "global-input-05-provenance-o2.json",
+      "private_receipt_sha256": "7ab7a7efb6f54aab6b0408b9a1287f598d2dc9022e8ce83f4dcace5840610a62",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 256,
+        "retainedVisits": 1024,
+        "filtered": 240,
+        "attenuated": 316,
+        "scratch": 256,
+        "checks": 1073769472,
+        "maximumWrites": 516,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_headers_and_archives_verified_before_and_after": true,
+      "original_source_files": 5127,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "global-input-06-provenance-ubsan.json",
+      "private_receipt_sha256": "60077412e32008b97e69ad37f52827c701d076092ed0ad351565612147b149ca",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 256,
+        "retainedVisits": 1024,
+        "filtered": 240,
+        "attenuated": 316,
+        "scratch": 256,
+        "checks": 1073769472,
+        "maximumWrites": 516,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_headers_and_archives_verified_before_and_after": true,
+      "original_source_files": 5127,
+      "scratch_removed": true
+    }
+  ],
+  "processing_allocations": 0,
+  "ordinary_streaming_active": false,
+  "complete_fallback_removal": false,
+  "limits": [
+    "Ordinary arithmetic mode and actual caller-owned physical inputs required",
+    "Complete SR/SSH/LA outputs and arbitrary interrupt interleavings not qualified",
+    "No complete-preset audio, hardware or CPU-performance claim"
+  ],
+  "cleanup": {
+    "disposable_workspaces_and_binaries_removed": true,
+    "superseded_prototypes_removed": true,
+    "private_originals_preserved": true,
+    "dependency_environment": "Retained while main-loop recovery continues"
+  },
+  "retained_failure": {
+    "receipt_sha256": "ab6e11a04707a994eb24e0dc517e63885b9f7c87e37911fc95f8da3ee70754d4",
+    "correction_sha256": "3856775dead970af0c458e9eeb120eb6a6f8af91432cb4483ac9f89a5c2ee8ee",
+    "native_arithmetic_changed": false
+  },
+  "current_main_integration": {
+    "base_commit": "ad829f9b",
+    "optimized_reference": {
+      "private_receipt": "global-input-07-current-main-o2.json",
+      "private_receipt_sha256": "98f86c7cb7aefa5640984348d4fd85b98ade2cf26fd15301ada0678c04c29c5f",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 256,
+        "retainedVisits": 1024,
+        "filtered": 240,
+        "attenuated": 316,
+        "scratch": 256,
+        "checks": 1073769472,
+        "maximumWrites": 516,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_source_and_archives_verified_before_and_after": true,
+      "scratch_removed": true
+    }
+  }
+}

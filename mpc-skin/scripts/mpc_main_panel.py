@@ -1,6 +1,5 @@
 """Native Main-page oscillator, filter, envelope and TI Soft Knob sections."""
 from copy import deepcopy
-import math
 
 import mpc_extra_panels
 import mpc_browser_preview
@@ -12,12 +11,12 @@ from mpc_parameter_catalog import MOD_ENVELOPE_SLOPES
 
 
 FILTER_POINTS = range(0, graphics.FILTER_POINTS + 1, 12)
-PANEL_Y = 358
+PANEL_Y = 370
 PANEL_BOTTOM = 623
 PLOT_WIDTH = 241
-PLOT_HEIGHT = 56
+PLOT_HEIGHT = 50
 FILTER_LINE_WIDTH = 2
-PLOT_Y = PANEL_Y + 40
+PLOT_Y = PANEL_Y + 34
 FILTER_X = (416, 686)
 FILTER_TYPE_RIGHT = 252
 FILTER_TYPE_WIDTH = 127
@@ -33,9 +32,9 @@ FILTER_CONTROL_WIDTH = 130
 FILTER_CONTROL_HEIGHT = KNOB_VALUE_Y + KNOB_VALUE_HEIGHT
 ENV_X = 956
 ENV_WIDTH = 300
-ENV_PANEL_STEP = 134
+ENV_PANEL_STEP = 128
 ENV_PLOT_INSET = 38
-ENV_PLOT_HEIGHT = 82
+ENV_PLOT_HEIGHT = 76
 SOFT_X = 24
 SOFT_WIDTH = 382
 SOFT_LABEL_WIDTH = 120
@@ -52,35 +51,16 @@ def soft_knob_x(slot):
     return SOFT_X+(SOFT_WIDTH-3*SOFT_LABEL_WIDTH)//2+SOFT_LABEL_WIDTH*slot
 
 
-def sustain_preview_levels(params, byid, prefix, sustain):
-    """Sketch the held phase over a fixed visual span, without a time scale."""
-    slope_id = ENVELOPE_SLOPES.get(prefix)
-    if slope_id is None:
-        return (sustain, sustain)
-    slope = params[byid[slope_id]]['default'] - 64
-    if slope >= 0:
-        return (sustain, sustain + (1 - sustain) * slope / 63)
-    # TI2 falling sustain decays with the current level. Rising sustain
-    # adds a fixed amount per tick. The preview uses the same curve directions.
-    depth = -slope / 64
-    bend = -3 * depth
-    return tuple(sustain * (1 - depth * math.expm1(bend * step / 12) / math.expm1(bend))
-                 for step in range(13))
-
-
-def sustain_preview_points(params, byid, prefix, sustain, left, right, level_y):
-    levels = sustain_preview_levels(params, byid, prefix, sustain)
-    return [(round(left + (right - left) * step / (len(levels) - 1)), level_y(level))
-            for step, level in enumerate(levels)]
-
-
 def envelope_preview_points(bounds, stages, slope=64):
-    """Illustrative normalized stage geometry, including the sustain interval."""
+    """Sketch the native ADSFR fade over an illustrative time scale."""
     left,top,width,height=bounds
     attack,decay,sustain,release=stages
-    sustain_time=.5 if slope==64 else slope/127 if slope<64 else 1-slope/127
-    durations=(max(.04,attack),max(.04,decay),max(.04,sustain_time),max(.04,release))
-    endpoint=sustain if slope==64 else 0 if slope<64 else 1
+    # The native envelope uses its fade to set vertical travel from Sustain
+    # toward the floor or peak. Hold has zero travel.
+    signed_slope=slope-64
+    travel=sustain/64 if signed_slope<0 else (1-sustain)/63
+    endpoint=sustain+signed_slope*travel
+    durations=(max(.04,attack),max(.04,decay),.5,max(.04,release))
     levels=(0,1,sustain,endpoint,0)
     positions=[0]
     for duration in durations:positions.append(positions[-1]+duration)
@@ -104,66 +84,35 @@ def envelope_data(ui, handles, *, read_only=False):
         ('handleArrowLineColourOnPressed', 'ffffffff'), ('handleArrowFillColourOnPressed', 'ffed2443'))
     for stage, handle in handles.items():
         env.append((stage + 'Handle', handle))
-    # The midpoint shape puts the quadratic attack control point on the ramp.
-    env.append(('attackShapeHandle', mpc_native_curves.fixed(.5)))
+    # The native exponential renderer uses exponent 1 + 10 * shape.
+    # Shape zero draws a straight ramp through the stage endpoints.
+    env.append(('attackShapeHandle', mpc_native_curves.fixed(0)))
     for stage in ('decay', 'release'):
         env.append((stage + 'ShapeHandle', 'Invalid'))
-    env.extend([('forceHideShapeHandles', True), ('forceCurveShape', .5), ('curveType', 'Quadratic')])
+    env.extend([('forceHideShapeHandles', True), ('forceCurveShape', 0), ('curveType', 'Exponential')])
     return env
 
 
 def envelope_component(ui,definitions,byid,prefix,title,bounds,*,read_only=False):
-    """Shared ADSR/ADSSR schematic; raw TI slope 64 holds, below falls, above rises.
-
-    Pitch supplies the extra level before release that native ADSR lacks.
-    Its third interval depicts sustain movement, not a delay before movement.
-    Times use the host's normalized schematic scale, not seconds.
-    """
+    """Mount one native envelope with a live fade binding for TI sustain slope."""
     _,_,width,height=map(int,bounds.split())
-    has_slope=prefix in ENVELOPE_SLOPES
-    key=f'SharedADSREnvelope_{int(read_only)}'+('_Slope' if has_slope else '')
-    stages=('attack','decay','sustain','release')
+    slope=ENVELOPE_SLOPES.get(prefix)
+    stages=('attack','decay','sustain','fade','release') if slope else ('attack','decay','sustain','release')
+    key=f'SharedADSREnvelope_{int(read_only)}'+('_Fade' if slope else '')
     handles={stage:'Envelope'+stage.title() for stage in stages}
     if not any(next(value for field,value in item if field=='key')==key for item in definitions):
         data=envelope_data(ui,handles,read_only=read_only)
-        nodes=[]
-        for mode in (('hold','fall','rise') if has_slope else ('hold',)):
-            drawing=deepcopy(data)
-            if mode!='hold':
-                # Pitch: level1 --delay--> level2 --attack--> level3
-                #        --decay--> sustain --release--> level5.
-                drawing[:]=[(field,value) for field,value in drawing
-                            if field not in tuple(stage+'Handle' for stage in stages)
-                            and not field.endswith('ShapeHandle')]
-                drawing[:]=[(field,'Pitch' if field=='envelopeType' else value) for field,value in drawing]
-                drawing.extend([
-                    ('pitchEnvelopeLevel1Handle',mpc_native_curves.fixed(0)),
-                    ('pitchEnvelopeDelayHandle',handles['attack']),
-                    ('pitchEnvelopeLevel2Handle',mpc_native_curves.fixed(1)),
-                    ('pitchEnvelopeAttackHandle',handles['decay']),
-                    ('pitchEnvelopeLevel3Handle',handles['sustain']),
-                    ('pitchEnvelopeDecayHandle','EnvelopeSlope' if mode=='fall' else 'Invert/EnvelopeSlope'),
-                    ('pitchEnvelopeSustainHandle',mpc_native_curves.fixed(0 if mode=='fall' else 1)),
-                    ('pitchEnvelopeReleaseHandle',handles['release']),
-                    ('pitchEnvelopeLevel5Handle',mpc_native_curves.fixed(0))])
-                options=[pair for pair in drawing if pair[0] in ('forceHideShapeHandles','forceCurveShape','curveType')]
-                drawing[:]=[pair for pair in drawing if pair not in options]+options
-            node=ui.entry('Shared envelope '+mode,'Envelope',drawing,f'0 0 {width} {height}','No','Show','Always')
-            area=next(value for field,value in node if field=='bounds')
-            area[:]=ui.Obj([(field,'Relative' if field=='boundsType' else value)
-                           for field,value in area if field!='bounds']+
-                          [('relativeBounds','0, 0, parent.width, parent.height')])
-            if has_slope:
-                gate={'hold':'IndexedEnabling/64/128/',
-                      'fall':'RangedEnabling/0/63/128/',
-                      'rise':'RangedEnabling/65/127/128/'}[mode]
-                mpc_extra_panels.when(node,gate+'EnvelopeSlope',ui)
-            nodes.append(node)
-        definitions.append(ui.obj(('key',key),('value',ui.component_definition([], nodes, '00000000',ignore_mouse=read_only))))
-    remap=[('Data',mpc_native_curves.FIXED_TIME)]+[(handles[stage],f'Parameter {byid[prefix+"."+stage]}') for stage in stages]
-    if has_slope:
-        slope=ENVELOPE_SLOPES[prefix]
-        remap.append(('EnvelopeSlope',f'Parameter {byid[slope]}'))
+        # Keep the native drawing mounted throughout the entire slope range.
+        node=ui.entry('Shared envelope','Envelope',data,f'0 0 {width} {height}','No','Show','Always')
+        area=next(value for field,value in node if field=='bounds')
+        area[:]=ui.Obj([(field,'Relative' if field=='boundsType' else value)
+                       for field,value in area if field!='bounds']+
+                      [('relativeBounds','0, 0, parent.width, parent.height')])
+        definitions.append(ui.obj(('key',key),('value',ui.component_definition([], [node], '00000000',ignore_mouse=read_only))))
+    remap=[('Data',mpc_native_curves.FIXED_TIME)]
+    for stage in stages:
+        identity=slope if stage=='fade' else f'{prefix}.{stage}'
+        remap.append((handles[stage],f'Parameter {byid[identity]}'))
     return ui.entry(title,key,ui.obj(('version',1),('handleName','Data')),bounds,'No','Show','Always',remap=remap)
 
 

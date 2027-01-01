@@ -1,0 +1,68 @@
+{
+  "scope": "Native selected-program global call 560D8, actual context snapshot/load and E04 phase/geometry/cost with real graph-end nodes; independent physical RAM and full State; no arbitrary graph or ordinary playback claim",
+  "base_commit": "ad829f9b",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "source_sha256": {
+    "include/virion/ti2_canonical_global_programs.hpp": "d24df69527780464be2b6c8bd748591167ddee0fdf400b8d2cb371c4fc8d0f9c",
+    "comparison/reference/canonical_global_programs_check.cpp": "e74b433df031c75b6d74ba0ab81cf66efe66e8202dcd816fbe4457abe2472c12",
+    "tests/ti2_canonical_global_programs_test.cpp": "7dc742d35511477e97d864b3f86e560cba8ca5aaee1b04b0cda92e84e7eb5bc0",
+    "research/check_canonical_global_programs.py": "85f3d0ac077b42e1cd1bee24b109db8f333e5a9be49dab1b0b684d525fd267c7"
+  },
+  "reference": [
+    {
+      "private_receipt": "global-programs-02-promoted-o2.json",
+      "private_receipt_sha256": "61a84be0f0a44a360e3b858dba1251741aef07da3ed21993cd6f4e109eb6c1cc",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 512,
+        "retainedVisits": 1536,
+        "controlCalls": 546,
+        "snapshots": 55,
+        "checks": 1610654208,
+        "maximumWrites": 151,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_source_and_archives_verified_before_and_after": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "global-programs-03-promoted-ubsan.json",
+      "private_receipt_sha256": "c34c7c3d157e56edb0d0465428c4e27e239e06c9f45f18fbaa2a0ce795884c7f",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 512,
+        "retainedVisits": 1536,
+        "controlCalls": 546,
+        "snapshots": 55,
+        "checks": 1610654208,
+        "maximumWrites": 151,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_source_and_archives_verified_before_and_after": true,
+      "scratch_removed": true
+    }
+  ],
+  "processing_allocations": 0,
+  "ordinary_streaming_active": false,
+  "complete_fallback_removal": false,
+  "limits": [
+    "Actual coherent physical bindings and ordinary arithmetic mode required",
+    "Complete SR/SSH/LA outputs, arbitrary interrupts and ordinary Engine streaming are not qualified",
+    "No end-to-end preset, hardware or CPU-performance claim",
+    "Actual graph-end nodes in this cohort; arbitrary graph policies and the 560A6/arpeggiator iteration remain open"
+  ],
+  "cleanup": {
+    "disposable_workspaces_and_binaries_removed": true,
+    "superseded_prototypes_removed": true,
+    "promotion_delta_sha256": "c72ec42b2d5f09e7661337bcbab6684312d87806bc1879d596508c385c968977",
+    "private_originals_preserved": true,
+    "active_environment_retained": true
+  }
+}

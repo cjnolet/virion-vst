@@ -1,0 +1,91 @@
+{
+  "scope": "Native52F9D/52FB4/52FCE/52E06/52E95/52E17 with real native mirror/controller/key/lifecycle/output dependencies; independent State/RAM; not ordinary playback",
+  "base_commit": "ff85f07",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "source_sha256": {
+    "include/virion/ti2_canonical_global_reset.hpp": "4a809f918e7e79e08b640d00998f54c014674c12aa936b35fb111b69697b4acc",
+    "include/virion/ti2_canonical_midi_router.hpp": "6c1f123fdebdc32245637321a757806e82f8ce3abc086dbca6df0196241af9b6",
+    "comparison/reference/canonical_global_reset_check.cpp": "16dbeab51cc1650112b2b60a895334bbf3d461ed16e3b35d55d140a54073ca8c",
+    "comparison/reference/canonical_global_reset_dependencies.hpp": "3374f1d1005eb4f5877cf9870068cf042ac3e4c17ebe70afe886e22ee6aaa7fb",
+    "tests/ti2_canonical_global_reset_test.cpp": "7153cbafa8a831fd45c79e98faf9effdaf76072ae4a35473694fb3140931762b",
+    "tests/ti2_canonical_midi_router_test.cpp": "65050d17825ffe254ebf45c9595c295202a3417a7dde5a2d6303886eb3690550",
+    "research/check_canonical_global_reset.py": "70ca2d4b919b69de56b46c7dcb4966b09a7e190b0997aaaf84ae3d1f7c579093"
+  },
+  "reference": [
+    {
+      "private_receipt": "global-reset-04-promoted-o2.json",
+      "sha256": "e22693921a3c173aabe8c6bfc1950f81fbbf57904f859d4482fda4a46c46ca76",
+      "ubsan": false,
+      "native_asan": false,
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "counts": {
+        "scenes": 288,
+        "retainedVisits": 864,
+        "resetMessages": 14976,
+        "outputMessages": 1184,
+        "callbacks": 14976,
+        "panics": 12,
+        "allStops": 4,
+        "checks": 905992992,
+        "maximumWrites": 6648,
+        "maxError": 0
+      },
+      "stock_receiver_visits": {
+        "519B5": 2496,
+        "4FBB7": 1248,
+        "5049A": 1248,
+        "504A5": 1248,
+        "535A3": 1248
+      }
+    },
+    {
+      "private_receipt": "global-reset-05-promoted-ubsan.json",
+      "sha256": "d8ed91ff69b729271a0742439e534065f85ddabc4ef34f3f3947bdb25b36e866",
+      "ubsan": true,
+      "native_asan": true,
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "counts": {
+        "scenes": 288,
+        "retainedVisits": 864,
+        "resetMessages": 14976,
+        "outputMessages": 1184,
+        "callbacks": 14976,
+        "panics": 12,
+        "allStops": 4,
+        "checks": 905992992,
+        "maximumWrites": 6648,
+        "maxError": 0
+      },
+      "stock_receiver_visits": {
+        "519B5": 2496,
+        "4FBB7": 1248,
+        "5049A": 1248,
+        "504A5": 1248,
+        "535A3": 1248
+      }
+    }
+  ],
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "processing_allocations": 0,
+  "ordinary_canonical_streaming_active": false,
+  "complete_fallback_removal": false,
+  "limits": [
+    "Original ordinary arithmetic, represented register inputs and caller-owned physical memory required",
+    "Reference policy qualifies reset event kinds and actual stock part receivers; global message handler fanout to channel-matching program records remains open",
+    "Program chains qualify declared modes0/1/2/3/4/6/7; mode5 full allocation/recompile and arbitrary heap lifetimes remain open",
+    "No full SR/SSH/LA output, interrupts, whole-preset, hardware or CPU-performance claim"
+  ],
+  "cleanup": {
+    "disposable_workspaces_binaries_removed": true,
+    "superseded_sources_removed": 5,
+    "promotion_delta_sha256": "680257f6833c5c42e9d660be7110dd52e269e8b04238cf77022ae497910327b8",
+    "private_originals_preserved": true,
+    "active_environment_retained": true
+  }
+}

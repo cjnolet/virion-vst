@@ -146,13 +146,56 @@ The missing noise scratch stores were a processing defect and are fixed in code.
 DSP Lab workspaces remove seeds and compiler products; static inspection retains
 hashes/ranges and findings while raw disassembly is removed.
 
+## Compiled-source control publication
+
+The canonical P72F frontend now publishes the live P566C6 descriptor bank for
+mixed and dual advanced source pairs. It uses the same descriptor producer as
+the existing Wavetable, Grain, Formant and HyperSaw kernels. The preceding
+shape and FM stages preserve the firmware's advanced-source gates. In
+particular, an advanced source skips the Classic pulse-pitch correction, and
+its paired ordinary source uses the original normalization. The firmware
+retains the pre-gate FM word for the compiled path separately from its ordinary
+FM input. The returned ordinary-source count is two, one, or zero. The compact
+ordinary-only frontend keeps its rejection contract.
+
+The ordinary-quality Engine P430 endpoint now also renders the ordinary
+contribution of a mixed pair. P70C copies the operand load at P712 into
+P430's ring slot, disabling ordinary Ring in this case. The copied instruction
+does not call the OSC3 refresh. Mixed alternate quality and Split remain
+outside this comparison. A fully advanced pair returns before P430 and uses
+compiled graph nodes. Continuous scheduling of those nodes remains open.
+
+`research/check_canonical_primary_frontend.py --advanced` exercises seven
+nonzero selector words and both mixed source orders with changing live
+controls. It compares original RAM at the P72F return for dual advanced pairs
+and at both the P430 entry and return for mixed pairs. The mixed comparison
+covers the ordinary part of the source output. Compiled nodes keep their own
+reference checks. O2 and UBSan each pass 3,175,445 exact comparisons across
+2,732 mixed vectors and 1,364 dual-advanced descriptor visits. The mixed
+vectors contain 491,520 nonzero source words. The separate ordinary test
+passes 5,476,706 exact comparisons across 4,096 continued P430 vectors with
+two ordinary sources.
+
 ## Remaining fallback removal
 
-Normal MIDI-to-output playback still needs canonical startup/program construction,
-note allocation, the actual graph caller around this source phase, quality and
-Unison scheduling, connected filter/output passes, retained graph lifetime and
-MAIN effects integration. Frontend P-code patches are not outputs of its data
-API; the executing native coordinator must own consistent source/code epochs.
-Advanced models and unsupported tuning/addressing contexts continue to reject
-at the explicit canonical endpoint. The ordinary renderer still has approximate
-paths, so this checkpoint is not a fallback-free engine or full-preset parity.
+| Source | Normal playback | Remaining integration |
+| --- | --- | --- |
+| Classic pair, Sync, FM and Sub | `oscillatorSample`, `oscillatorAt` and the normal source mixer still use portable waveform or control processing in some modes. | Publish live Classic pitch, phase, source geometry and code state through the recovered P430 owner. Connect the original mixer and qualify mixed Split and alternate-quality code states. |
+| OSC3 and Slave | `oscillatorSlaveSample` and the ordinary OSC3 renderer still approximate the third-source path, including its shared waveform, pitch and phase history. | Reach P56421/P4F946 from normal note admission and retain the expanded voice owner through release and reuse. |
+| HyperSaw | Active HyperSaw uses the native Curve, Sub Mix and applicable Cross-Sync resources. | Route live descriptor and controller words, random state, pitch and quality changes through the original compiled graph schedule. |
+| Wavetable and Wave PWM | TI2 modes use the selected decoded identity and native word samplers. `originalWaveSample` still models startup with a 64-frame warm-up. | Use the current TI2 cache descriptors and actual loader, cache service, partial-table and retirement events. Connect compiled source controls and history. |
+| Grain and Formant | `grainSample` uses the decoded table and the native grain window, with work-pitch and frame adaptation in the ordinary Engine. | Execute the selected model in `compiled_source` with the live compiler records, native clocks, buffers and histories. |
+
+P565BA is the per-voice work graph. The P543D0 transition copies its master
+records from X1F67 to the live X1F88 work block. The current work dispatcher
+recognizes fixed voice-stage entries and has no path into `compiled_source`.
+Binding the master record addresses directly would update the wrong phase and
+history words. The compiled-source comparison now also checks the original
+return R3 and R5 across all eight models. It uses a sentinel successor, so the
+next graph comparison still needs the live work block and the real subsequent
+node and its inputs.
+
+Normal MIDI-to-output playback still needs a shared retained owner for startup,
+program construction, note allocation, graph and code lifetime, quality and
+Unison scheduling, and source-to-filter/output publication. The existing
+canonical endpoints alone do not establish end-to-end source or patch parity.

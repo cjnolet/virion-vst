@@ -76,7 +76,13 @@ checks. Normal streaming activation and engine-wide fallback removal remain open
 The latest [source pipeline checkpoint](ti2-native-source-pipeline.md) connects
 cached-source replay, native envelope/LFO/matrix production, P72F preparation
 and canonical P430 source-vector execution in one Engine transaction, including
-shared-noise FM. Ordinary streaming activation remains incomplete.
+shared-noise FM. The same control frontend now publishes exact P566C6
+control words for mixed and dual advanced source pairs. Native wrapper
+admission requires the decoded wave identity and oscillator tables for TI
+wavetable, PWM, Grain and Formant, and the paired-gain/Sub and applicable
+pitch-warp tables for HyperSaw. The normal renderer still has Classic
+Saw/Pulse, OSC3/Slave, pitch/phase and wavetable cache approximations.
+Continuous source scheduling remains open.
 
 This checkout preserves a maintained-source snapshot of the existing
 `virion-ti2-completion-100` recovery candidate (base
@@ -219,6 +225,26 @@ stopped selecting fallbacks. Deleting those branches, making an unqualified
 research profile the default, or returning silence would not complete the
 requested replacement.
 
+The next shared runtime owners are now maintained and independently qualified:
+the [load governor](ti2-native-load-governor.md), the
+[control queue/snapshot/replay service](ti2-native-control-service.md), and the
+[global input filter/attenuation/scratch service](ti2-native-global-input.md).
+The [supervisor pre-cache boundary](ti2-native-supervisor-cache-boundary.md)
+also publishes a real successful native continuation before staged cache work.
+The [combined receipt](../validation/ti2-native-runtime-owner-recovery.json)
+records exact original comparisons, sanitizer contracts and native/SDK checks.
+These owners do not activate ordinary canonical streaming; the remaining
+global-producer calls, Hard4, Tape Delay and end-to-end qualification stay open.
+
+The [selected-program global control call](ti2-native-global-programs.md) and
+[physical pending-release service](ti2-native-pending-release.md) now also have
+complete native CPU owners with actual context/queue/work state. Their exact
+comparisons include real program swaps and a full55-slot pending-release pool.
+The [current-main integration receipt](../validation/ti2-native-runtime-owner-current-main.json)
+records the combined oscillator-admission/native-owner build and SDK checks.
+Program iteration/arpeggiation, reset/state service, descriptor input mixing
+and the complete ordinary runtime still require integration.
+
 ## Subsequent native MIDI-router work
 
 The [canonical queued MIDI router](ti2-canonical-midi-router.md) now has a
@@ -244,3 +270,91 @@ This adds an executing canonical Engine endpoint; it does not switch ordinary
 streaming to the canonical renderer. Startup/note/oscillator/cache/quality
 scheduling, retained graphs, audio-chain sequencing and MAIN effects remain
 necessary. Complete removal of production fallbacks is still unfulfilled.
+
+The [descriptor input mixer](ti2-native-global-input-mixer.md) now supplies
+actual50565/50580 and native55440/55452 reads, including external parallel-move
+alias ordering. The [MIDI control frontends](ti2-native-midi-controls.md) also
+supply native controller/alternate/pressure/bend entry laws and actual51A10/CB4
+continuations. Both have independent original-memory and sanitizer qualification.
+Global reset/iteration, retained streaming ownership and the remaining normal
+synthesis/effect approximations still prevent complete fallback removal.
+
+The [global reset/state service](ti2-native-global-reset.md) now supplies the
+actual counter, sixteen-channel replay, physical/key/program cleanup, protocol
+output and front-panel reset entries. The MIDI router exposes its real5231D
+entry with initialized visit budgets. Native dependencies and stock receiver PC
+positives pass independent original comparisons. Ordinary streaming, complete downstream program-message receivers, full heap
+lifetimes and the remaining source/effect
+approximations still require completion.
+
+The [selected LFO/input/load/pulse timing service](ti2-native-selected-lfo-timing.md)
+now implements25D and all current4693E..46948 target bodies with actual live
+vector/buffer code words and Timer0 post-write state. Its21-entry independent
+original comparison passes, including input clipping, pulse overflow and load
+fallthrough. Complete timer/interrupt epochs, program iteration/arpeggiation,
+ordinary retained streaming and normal source/effect replacements remain open.
+
+The [combined reset/MIDI/input-mixer validation](../validation/ti2-native-runtime-owner-reset-midi-mixer.json)
+records the full300-target native gate and19 passing packaged MPC SDK checks,
+including2,090 restored parameters and byte-identical re-saved state. Existing
+compiled inputs remain unchanged; the subsequently added selected-timing owner
+has separate optimized/sanitizer original and contract checks. No desktop,
+ARM/device, complete TI2 parity or coordinated CPU claim follows from these gates.
+
+The [post-public UI merge validation](../validation/ti2-native-runtime-owner-public-ui-merge.json)
+preserves73cfd8ce and passes the refreshed packaged SDK host, four adapter suites
+and47 native-skin tests. A stale legacy HyperSaw assertion now checks the actual
+strict native-resource admission, retained authored intent and atomic rejection;
+it still requires audible HyperSaw whenever the resources support it and checks
+subsequent Classic recovery. Production admission/DSP was not weakened. Invalid
+fixtures and the genuine pre-correction assertion remain retained separately.
+
+The [native arpeggiator State/global iterator](ti2-native-arpeggiator-state.md)
+now supplies560A6 and the actual clock, factory/user compile, key, selection,
+pulse and octave bodies with complete represented register output. Original
+mode51607 and silent-chord controls qualify that join with real program/physical
+admission/release. Downstream note-voice callbacks, complete MIDI frontends,
+retained continuous runtime and the remaining normal synthesis/FX substitutions
+still require completion; complete fallback removal remains unfulfilled.
+
+The [native global frame preparation](ti2-native-global-frame.md) now composes
+actual P5630A and all eleven native pre-serial callees in one retained-memory
+transaction through PC5633F, also exposed by the shared Engine API. Independent
+original comparisons cover selected control/graph-end calls, reset replay,
+arpeggiation, pending releases, MIDI dump and input/timing processing. This
+closes that explicit global-service join; serial events, complete ordinary
+streaming and the normal source/FX substitutes remain open. The engine must
+still not be described as fallback-free.
+
+The [native matching-program message owner](ti2-native-program-messages.md)
+now implements54FF0/55991/55AA5, including actual controller/data-entry laws,
+descriptor search, immediate quantization/receiver calls, smoothing-record
+insertion/retargeting and real scratch/free-list ownership. The original
+matching-program MIDI router/fan-out is independently qualified with native
+519B2 and50EEC receivers; other downstream receivers and complete ordinary
+activation remain explicit. This closes that callable program-message gap,
+not the remaining normal source/effect substitutions or complete streaming.
+
+The [native key-scaling owner](ti2-native-key-scale.md) now supplies the full
+represented53285/53292/532AF/53301/53319 bodies, all128 note-on/off pitches,
+actual family/interval resources and duplicate/release histories. The cold
+catalog's duplicate53319 body is removed in favor of this owner; actual program
+message dispatch into it is independently qualified. Full physical note/voice
+activation and the remaining ordinary source/effect replacements remain open.
+
+
+The [native note-release and MIDI-echo owners](ti2-native-note-release-midi-echo.md)
+now replace the arpeggiator's external53569 release and523EB/523ED echo calls,
+and the cold-default catalog's unsupported controller-feedback branch. They
+preserve actual pool/key ownership, deferred queue selection/backpressure,
+transmit queue words and peripheral state. Incoming note dispatch, physical
+onset/legato, ordinary continuous scheduling and remaining normal source/FX
+substitutes are still open; complete fallback removal remains unfulfilled.
+
+
+The [native transport owner](ti2-native-transport.md) replaces the cold catalog's
+unsupported active540D3 branch with the actual start/stop, measured-period
+smoothing, phase reset/restart and112-word history clear. Both540D6 clock
+continuations are independently qualified against unmodified firmware. This
+closes that receiver body while incoming note/legato, ordinary activation and
+the remaining normal synthesis/effect substitutes remain open.

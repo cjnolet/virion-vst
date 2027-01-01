@@ -673,6 +673,8 @@ def generate_header(parameters):
            f'inline constexpr std::array<int,{len(patch_parameters)}> kPatchParameters{{'+','.join(map(str,patch_parameters))+'};',
            'inline constexpr std::array<int,4> kAmpParameters{'+','.join(str(byid['amplitude.'+s]) for s in ['attack','decay','sustain','release'])+'};',
            'inline constexpr std::array<int,4> kFilterEnvParameters{'+','.join(str(byid['filterEnvelope.'+s]) for s in ['attack','decay','sustain','release'])+'};',
+           'inline constexpr std::array<int,4> kEnvelopeSlopeParameters{'+
+               ','.join(str(byid[key]) for key in ('ti2Amplitude3','filterEnvelopeSlope',*MOD_ENVELOPE_SLOPES))+'};',
            'struct FilterEnvelopeAmountBinding {int knob,depth,positive;};',
            'inline constexpr std::array<FilterEnvelopeAmountBinding,2> kFilterEnvelopeAmountBindings{{'+
                ','.join('{'+','.join(str(byid[key]) for key in (knob,f'filter{number}EnvelopeOctaves',
