@@ -518,7 +518,7 @@ public:
                 info.id = descriptor.id;
                 info.unitId = kRootUnitId;
                 info.stepCount = descriptor.steps;
-                info.flags = ParameterInfo::kCanAutomate;
+                info.flags = descriptor.legacyStorageOnly ? ParameterInfo::kIsHidden : ParameterInfo::kCanAutomate;
                 if (descriptor.steps && descriptor.choiceLabel(0.)) info.flags |= ParameterInfo::kIsList;
                 info.defaultNormalizedValue = getParameter(programs.front().patch, descriptor.id);
                 UString(info.title, 128).fromAscii(descriptor.title);

@@ -82,6 +82,11 @@ inline bool setParameter(Patch& patch,unsigned axis,unsigned raw)noexcept {
 }
 inline constexpr unsigned lowBand=1u,midBand=2u,highBand=4u;
 inline unsigned enabledBands(const EffectsSettings& fx)noexcept {
+    // The original EQ has seven receivers, with64 as neutral gain. Virion's
+    // former master/band switches are legacy state, never native receiver
+    // inputs. In particular they cannot bypass resource admission, suppress
+    // gain modulation, or retire the running original histories.
+    if(fx.ti2EqualizerRawValid)return lowBand|midBand|highBand;
     if(!fx.eqEnabled)return 0;
     return (fx.eqLowEnabled?lowBand:0u)|(fx.eqMidEnabled?midBand:0u)|(fx.eqHighEnabled?highBand:0u);
 }

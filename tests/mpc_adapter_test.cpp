@@ -2489,7 +2489,8 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
     }
     mpc::detail::processReplacing(&effect,nullptr,outputs,32);
     check(virion::samePatch(audible,plugin->audiblePatch()),"reading or editing the meter cannot alter the sound patch");
-    check(plugin->getInt(kPatchFxIndex)==0,"all FX switches off reports zero enabled");
+    check(plugin->getBool(kTI2EqualizerRawValidIndex) && plugin->getInt(kPatchFxIndex)==0,
+          "neutral native EQ and no legacy effect flags report zero base effects");
     const auto effectEdit=[&](const char* id,float plain,int expected) {
         plugin->set(indexOf(*plugin,id),plain);
         mpc::detail::processReplacing(&effect,nullptr,outputs,32);
@@ -2501,12 +2502,13 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
                         "eqEnabled","chorusEnabled","phaserEnabled",
                         "delayEnabled","reverbEnabled","atomizerEnabled"}) {
         const auto parameter=std::string("effects.")+id;
-        effectEdit(parameter.c_str(),1,++enabled);
+        if(std::string_view(id)!="eqEnabled")++enabled;
+        effectEdit(parameter.c_str(),1,enabled);
     }
-    effectEdit("effects.chorusMix",50,9);
-    effectEdit("effects.chorusMix",0,9);
+    effectEdit("effects.chorusMix",50,8);
+    effectEdit("effects.chorusMix",0,8);
     effectEdit("effects.eqLowGainDb",88,9);
-    effectEdit("effects.eqEnabled",0,8);
+    effectEdit("effects.eqEnabled",0,9);
     effectEdit("effects.eqEnabled",1,9);
     plugin->set(kAmpParameters[3],100.f);
     mpc::detail::processReplacing(&effect,nullptr,outputs,32);
@@ -2538,11 +2540,18 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
         check(program<256,"factory FX count fixture exists");
         plugin->setProgram(program);
         mpc::detail::processReplacing(&effect,nullptr,outputs,32);
-        check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchFxIndex)==7;}) &&
-              plugin->displayText(kPatchFxIndex)=="Global FX: 7 enabled",
-              "factory presets count all seven FX switches, including neutral effects");
+        // Original Low/Mid/High gains distinguish the wet EQ in FullonTB
+        // from DystanceBE's neutral64/64/64; the retired flag is irrelevant.
+        const std::array<int,3> gains=name=="FullonTB"?std::array<int,3>{0,114,78}:std::array<int,3>{64,64,64};
+        for(size_t i=0;i<gains.size();++i)
+            check(plugin->getInt(kRawEqualizerParameters[std::array<size_t,3>{0,2,5}[i]])==gains[i],
+                  "the factory count fixture retains its original three EQ gains");
+        const int expected=name=="FullonTB"?7:6;
+        check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchFxIndex)==expected;}) &&
+              plugin->displayText(kPatchFxIndex)=="Global FX: "+std::to_string(expected)+" enabled",
+              "factory effect counts follow native EQ gains alongside legacy module flags");
     }
-    std::cout<<"PASS: Settings complexity, all nine FX switches and seven-effect factory presets\n";
+    std::cout<<"PASS: Settings complexity, legacy FX flags, native EQ base gains and original factory gain fixtures\n";
 }
 void testPatchComplexityReadbacks() {
     for(const bool automatic:{false,true})testPatchComplexityReadbacksProfile(automatic);
@@ -8409,6 +8418,9 @@ void testNativeEQResponse() {
     auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
     effect->user=&host;plugin.host_=&CachedHost::callback;
     plugin.prepare(48000,32);
+    if(std::filesystem::exists(mpc::contentPath("virion-mpc-parameters.profile")))
+        check(plugin.publishedParameterCount()>0 && plugin.publishedParameterCount()<=kNativeMpcParameterLimit,
+              "a compact profile retains its EQ holes without rejecting the host permutation");
     const auto set=[&](const char* id,float value) {
         const int canonical=indexOf(plugin,id),physical=plugin.hostParameter(canonical);
         check(physical>=0,"each EQ gesture writes a published sound control");
@@ -8443,7 +8455,6 @@ void testNativeEQResponse() {
             if(host.values[size_t(kFirstEQResponseParameter)+point].load()!=expected[point])return false;
         return response()==expected;
     };
-    set("effects.eqEnabled",1);
     set("effects.eqLowGainDb",112);
     // The former18dB fixture exceeds the original TI2 gain range. Exercise
     // its actual +16dB endpoint, keeping the positive shelf/bell assertions.
@@ -8469,11 +8480,20 @@ void testNativeEQResponse() {
     check(wait([&]{const auto moved=response();return moved!=edited && displayed(moved);}),
           "the frequency and Q controls update the displayed response");
     const auto allBands=response();
-    const auto beforeToggles=parameterPrefixState(plugin,kEQBandEnableParameters.front());
-    constexpr std::array switches{"effects.eqLowEnabled","effects.eqMidEnabled","effects.eqHighEnabled"};
+    constexpr std::array switches{"effects.eqEnabled","effects.eqLowEnabled","effects.eqMidEnabled","effects.eqHighEnabled"};
     constexpr std::array gains{"effects.eqLowGainDb","effects.eqMidGainDb","effects.eqHighGainDb"};
     constexpr std::array frequencies{"effects.eqLowFrequencyHz","effects.eqMidFrequencyHz","effects.eqHighFrequencyHz"};
-    for(size_t band=0;band<switches.size();++band) {
+    for(unsigned mask=0;mask<16;++mask) {
+        const auto tick=plugin.visualWorkerTick();
+        for(size_t flag=0;flag<switches.size();++flag) {
+            const int canonical=indexOf(plugin,switches[flag]);
+            check(plugin.hostParameter(canonical)<0 && !plugin.param(canonical).automatable,
+                  "retained EQ bypass slots cannot become new automation or live controls");
+            plugin.set(canonical,float((mask>>flag)&1u));
+        }
+        check(wait([&]{return plugin.visualWorkerTick()>tick+2 && displayed(allBands);}),
+              "all retained bypass combinations leave the native EQ curve unchanged");
+        const size_t band=mask%gains.size();
         const float gain=plugin.get(indexOf(plugin,gains[band]));
         const int frequency=indexOf(plugin,frequencies[band]);
         const float savedFrequency=plugin.get(frequency);
@@ -8481,27 +8501,15 @@ void testNativeEQResponse() {
         Curve oneFlat{};
         check(wait([&]{oneFlat=response();return oneFlat!=allBands && displayed(oneFlat);}),
                "native neutral gain isolates the response of the other two bands");
-        set(gains[band],gain);
-        check(wait([&]{return displayed(allBands);}),"restoring the band gain restores the combined response");
-        set(switches[band],0);
-        check(wait([&]{return displayed(oneFlat);}),"bypassing one band matches its native neutral-gain response");
-        set(gains[band],4);
-        set(frequencies[band],plugin.param(frequency).min);
-        check(plugin.get(indexOf(plugin,gains[band]))==gain && plugin.get(frequency)==savedFrequency,
-              "disabled band knobs reject native MPC Q-Link edits and retain the saved settings");
-        set(switches[band],1);
-        check(wait([&]{return displayed(allBands);}),"re-enabling the band restores its response");
+        check(plugin.get(indexOf(plugin,gains[band]))==neutralGain,
+              "a retained disabled flag cannot block a native gain gesture");
+        const float movedFrequency=savedFrequency==0?127.f:0.f;
+        set(frequencies[band],movedFrequency);
+        check(plugin.get(frequency)==movedFrequency,"a retained disabled flag cannot block a native frequency gesture");
+        set(frequencies[band],savedFrequency);set(gains[band],gain);
+        check(wait([&]{return displayed(allBands);}),"restoring native coordinates restores the combined response");
     }
-    for(const auto* toggle:switches)set(toggle,0);
     Curve flat;flat.fill(.5f);
-    check(wait([&]{return displayed(flat);}),"all three band switches can be off independently of the master switch");
-    const auto bandsOff=plugin.internalSaveState();
-    check(plugin.internalLoadState(beforeToggles.data(),beforeToggles.size()) &&
-          wait([&]{return displayed(allBands);}),"older projects default to three enabled bands");
-    check(plugin.internalLoadState(bandsOff.data(),bandsOff.size()) &&
-          wait([&]{return displayed(flat);}),"project recall restores the three bypass states");
-    for(const auto* toggle:switches)set(toggle,1);
-    check(wait([&]{return displayed(allBands);}),"project recall retains stored EQ settings even with every band off");
     effect->setParameter(effect,output[0],0);
     check(response().front()>.6f,"host echo cannot overwrite the EQ response");
     const auto saved=plugin.internalSaveState();
@@ -8514,26 +8522,21 @@ void testNativeEQResponse() {
     };
     const auto knobValues=eqValues(kEqualizerParameters);
     const auto rawValues=eqValues(kRawEqualizerParameters);
-    const int master=indexOf(plugin,"effects.eqEnabled");
-    set("effects.eqEnabled",0);
-    check(!plugin.getBool(master) && wait([&]{return displayed(flat);}),
-          "the master switch flattens the native EQ response");
+    for(const auto* toggle:switches)plugin.set(indexOf(plugin,toggle),0);
+    check(wait([&]{return displayed(allBands);}),"retained zero bypass flags cannot flatten native EQ");
     check(knobValues==eqValues(kEqualizerParameters) && rawValues==eqValues(kRawEqualizerParameters),
-          "master bypass keeps the saved EQ controls and their original bytes");
+          "retained flags leave native controls and their original bytes intact");
     const auto bypassed=plugin.internalSaveState();
-    set("effects.eqEnabled",1);
-    check(wait([&]{return displayed(allBands);}),"re-enabling the EQ restores its exact response");
     for(const auto* gain:gains)set(gain,neutralGain);
     check(wait([&]{return displayed(flat);}),"native neutral gains flatten the graph");
-    check(plugin.internalLoadState(bypassed.data(),bypassed.size()) && !plugin.getBool(master) &&
+    check(plugin.internalLoadState(bypassed.data(),bypassed.size()) &&
           knobValues==eqValues(kEqualizerParameters) && rawValues==eqValues(kRawEqualizerParameters) &&
-          wait([&]{return displayed(flat);}),"a bypassed project recalls the switch and stored curve settings");
-    set("effects.eqEnabled",1);
-    check(wait([&]{return displayed(allBands);}),"a recalled bypass restores the exact stored response when enabled");
+          wait([&]{return displayed(allBands);}),"recall with retained zero bypass flags restores the native curve");
+    for(const auto* toggle:switches)check(!plugin.getBool(indexOf(plugin,toggle)),"retired flags remain readable legacy state");
     check(plugin.internalLoadState(saved.data(),saved.size()),"the EQ settings reload");
     check(wait([&]{return displayed(allBands);}),"the graph redraws the exact restored EQ");
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
-    std::cout<<"PASS: EQ response follows audible controls, bypass and chunk restore through native host bindings\n";
+    std::cout<<"PASS: EQ response and native edits ignore all16 retained bypass masks; neutral-gain and chunk restore use native host bindings\n";
 }
 
 void testPresetMenuOrder() {

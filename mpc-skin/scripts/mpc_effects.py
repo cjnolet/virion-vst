@@ -6,6 +6,11 @@ Topology names do not establish TI DSP or sound equivalence.
 import re
 from pathlib import Path
 
+# TI2 EQ has seven receiver coordinates; these switches are retained only for
+# reading older Virion state. They must neither gate nor edit native EQ.
+LEGACY_EQ_BYPASS_KEYS = ('effects.eqEnabled', 'effects.eqLowEnabled',
+                         'effects.eqMidEnabled', 'effects.eqHighEnabled')
+
 CHOICES={
 'chorusType':['Off','Classic','Vintage','Hyper Chorus','Air Chorus','Vibrato','Rotary Speaker'],
 'chorusWaveform':['Sine','Triangle','Saw','Square','Sample Hold','Random Glide'],
@@ -121,7 +126,7 @@ def panel_cases(title, *, separate=False):
         keys=['filterBankEnabled',*FILTER_BANK_CONTROLS]
         return 'filterBankType',{n:keys for n in range(len(CHOICES['filterBankType']))}
     if title=='EQ':
-        return None,{0:['eqEnabled','eqLowGainDb','eqLowFrequencyHz','eqMidGainDb','eqMidFrequencyHz','eqMidQ','eqHighGainDb','eqHighFrequencyHz']}
+        return None,{0:['eqLowGainDb','eqLowFrequencyHz','eqMidGainDb','eqMidFrequencyHz','eqMidQ','eqHighGainDb','eqHighFrequencyHz']}
     raise ValueError('Unknown effect panel: '+title)
 
 

@@ -1,0 +1,297 @@
+{
+  "format": 1,
+  "base_commit": "3a05780252722af04078794795ab123cd310fcf7",
+  "scope": "Native EQ receiver ownership and retirement of Virion master/band bypass controls. This is one control domain; complete TI2 mapping, ordinary canonical streaming and whole-chain fidelity remain incomplete.",
+  "dsp_lab_commit": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "contract": {
+    "original_ordinals": [
+      223,
+      173,
+      220,
+      221,
+      222,
+      224,
+      174
+    ],
+    "gain_neutral": 64,
+    "retained_flags": [
+      "effects.eqEnabled",
+      "effects.eqLowEnabled",
+      "effects.eqMidEnabled",
+      "effects.eqHighEnabled"
+    ],
+    "native_audio_controls_ignore_retained_flags": true,
+    "legacy_without_native_raw_coordinates_keeps_bypass_behavior": true,
+    "native_flags_cannot_suppress_modulation_clear_histories_restart_clock_or_bypass_resource_admission": true,
+    "mpc_slots_reserved_and_invisible": [
+      {
+        "host_index": 451,
+        "name": "",
+        "automatable": false
+      },
+      {
+        "host_index": 2073,
+        "name": "",
+        "automatable": false
+      },
+      {
+        "host_index": 2074,
+        "name": "",
+        "automatable": false
+      },
+      {
+        "host_index": 2072,
+        "name": "",
+        "automatable": false
+      }
+    ],
+    "desktop_hidden_storage_id": 95,
+    "old_native_bypass_automation_needs_remapping_to_original_gain_controls": true,
+    "published_canonical_IDs_and_aliases_unchanged": true
+  },
+  "checks": {
+    "optimized_and_ubsan_with_synthetic_and_actual_resources": {
+      "passed": true,
+      "masks": 16,
+      "ordinary_and_expanded": true,
+      "sample_comparisons_each": 3104,
+      "covers": [
+        "audio",
+        "original word histories",
+        "vector clock",
+        "fractional modulation",
+        "curve",
+        "allocation-free processing",
+        "atomic resource rejection"
+      ]
+    },
+    "coordinate_state_cases": 896,
+    "binding_inverses": 13141,
+    "actual_eq_resource_sha256": "a65b4c60c4867f9a29fabf63fb85ac0d5003f053434a14c4df0402bcfdba6391",
+    "display_original_impulse_max_error_db": 0.430764,
+    "display_bound_db": 0.5,
+    "full_and_compact_adapter": true,
+    "MPC_factory_program_equivalence": 256,
+    "SDK_release_O2": {
+      "binary_sha256": "f5d08f813798274f0ebe0181c7f8df1e5e05c9770fa18e9833a4a40e96f3f60a",
+      "passed": 19,
+      "failures": 0,
+      "expected_empty_reserved_slot_warnings": [
+        "WARN  parameter 451 has an empty name",
+        "WARN  parameter 2072 has an empty name",
+        "WARN  parameter 2073 has an empty name",
+        "WARN  parameter 2074 has an empty name"
+      ],
+      "all_2090_parameters_restored": true,
+      "state_byte_identical": true
+    },
+    "reserved_profile_negative_tests": [
+      {
+        "name": "valid-profile",
+        "exit": 0
+      },
+      {
+        "name": "duplicate-retained-EQ",
+        "exit": 1
+      },
+      {
+        "name": "unrelated-hidden-metadata",
+        "exit": 1
+      },
+      {
+        "name": "duplicate-live-control",
+        "exit": 1
+      },
+      {
+        "name": "restored-profile",
+        "exit": 0
+      }
+    ],
+    "desktop": {
+      "universal_build": [
+        "arm64",
+        "x86_64"
+      ],
+      "Steinberg_CTest": true,
+      "actual_host_architecture": "arm64",
+      "hosted_sample_rates": [
+        44100,
+        48000,
+        96000
+      ],
+      "coordinates_checked_per_rate": 384,
+      "audible_each_band_and_state_recall": true,
+      "binary_sha256": "8cd8a4d397fd31ae6b2da43b01b9dc949ba1c2af5b8ccc1356ef54c9b4add3ab",
+      "warnings": "Existing SDK codecvt deprecations and CMake output-directory/unused-Python probes; build, validator and hosted checks passed."
+    },
+    "skin": {
+      "native": 49,
+      "static_panels": 9,
+      "catalog": 10,
+      "aliases": 5
+    },
+    "host_permutations": {
+      "grouped": {
+        "baseline_slots": 2090,
+        "candidate_slots": 2090,
+        "equal": true,
+        "baseline_sha256": "545150215e2c09e1322e52e9d88f4a7d4efea5ad4d7b5624106df7728bc5f18e",
+        "candidate_sha256": "545150215e2c09e1322e52e9d88f4a7d4efea5ad4d7b5624106df7728bc5f18e",
+        "first_differences": []
+      },
+      "legacy": {
+        "baseline_slots": 4009,
+        "candidate_slots": 4009,
+        "equal": true,
+        "baseline_sha256": "b7649c0ac7c8ed5e9d6e0baf05dfe283bc6938c7842e2e6cbb2585d366dace19",
+        "candidate_sha256": "b7649c0ac7c8ed5e9d6e0baf05dfe283bc6938c7842e2e6cbb2585d366dace19",
+        "first_differences": []
+      }
+    },
+    "focused_native_regressions": [
+      "--native-eq-response-test",
+      "--patch-complexity-test",
+      "--native-distortion-coordinate-test",
+      "--fx-switch-modes-test",
+      "--native-pitch-coordinate-test",
+      "--filter-pitch-state-test",
+      "--native-soft-knob-test",
+      "--shared-knob-test",
+      "--canonical-ui-state-test",
+      "--patch-volume-state-test",
+      "--factory-preset-test",
+      "compact--native-eq-response-test",
+      "compact--native-distortion-coordinate-test",
+      "compact--native-pitch-coordinate-test",
+      "preset-test",
+      "virus-import-test",
+      "patch-update-test",
+      "ti2-classic-pitch-test",
+      "ti2-fine-state-test",
+      "ti2-oscillator-engine-test",
+      "ti2_distortion_parameters-test",
+      "ti2_distortion_primary_runtime-test",
+      "ti2_distortion_common_runtime-test",
+      "ti2_distortion_legacy_common_runtime-test",
+      "ti2_distortion_wave_runtime-test",
+      "ti2_distortion_legacy_rate_runtime-test",
+      "ti2_distortion_rate_runtime-test",
+      "ti2_distortion_spice_runtime-test",
+      "ti2_equalizer_runtime-test",
+      "static-equalizer-test",
+      "effect-bypass-test",
+      "ti2-equalizer-order-test",
+      "ti2-rectifier-equalizer-order-test",
+      "static-phaser-admission-test"
+    ],
+    "explicit_legacy_renderer": {
+      "baseline": "a940d7d7",
+      "equal": true,
+      "variants": [
+        {
+          "variant": "reference",
+          "bytes": 15360480,
+          "sha256": "b5bcefeb85b7334b6a03d0a7010e556bf0579afd61db9945fa31a90d2a746342"
+        },
+        {
+          "variant": "candidate",
+          "bytes": 15360480,
+          "sha256": "b5bcefeb85b7334b6a03d0a7010e556bf0579afd61db9945fa31a90d2a746342"
+        }
+      ]
+    },
+    "full_native_gate_before_EQ": "ti2-native-pitch-distortion-runtime-main-integration.json; final EQ changes use the affected regression cohorts above"
+  },
+  "strict_frontend_audit": {
+    "mapping_complete": false,
+    "mpc_parameter_count": 531,
+    "mpc_status_counts": {
+      "legacy_or_virion_control": 17,
+      "native_coordinate_and_processor_guard": 28,
+      "unverified": 462,
+      "exact_coordinate_only_backend_not_qualified": 24
+    },
+    "desktop_count": 83,
+    "desktop_status_counts": {
+      "legacy_or_virion_control": 7,
+      "exact_coordinate_only_backend_not_qualified": 8,
+      "unverified": 56,
+      "native_coordinate_and_processor_guard": 12
+    },
+    "unknown_aliases": 0,
+    "unresolved_local_handles": 7
+  },
+  "evidence": [
+    {
+      "path": "private/native-control-completion/pitch-eq-native-r3-gate.json",
+      "sha256": "d1972e76d753befe1d21b6829be31d734cccfd1766df92bd9e47063669033176"
+    },
+    {
+      "path": "private/native-control-completion/pitch-skin-eq-native-r2.json",
+      "sha256": "803b5d4dbd2273d936ec4ce94cd19695a3c3508a763a1d8c1e9f89e7fedfe486"
+    },
+    {
+      "path": "private/native-control-completion/pitch-wrappers-eq-native-fixture-r3.json",
+      "sha256": "2447a37e6ce28a77e58e92b616014eb77d15deb7585f05b3a8f26854630b9eab"
+    },
+    {
+      "path": "private/native-control-completion/pitch-wrappers-eq-native-final-r1.json",
+      "sha256": "e9ad23defe6535d8d1fc3f8e87babf90fb5eef112414decb4c4f8ab8e06a4792"
+    },
+    {
+      "path": "private/native-control-completion/eq-desktop-native-r1.json",
+      "sha256": "bcfc5d9c989ccab8cb4496c7e49e43b901985b5de5291663506a9a84ca92b254"
+    },
+    {
+      "path": "private/native-control-completion/eq-reserved-profile-final-r1.json",
+      "sha256": "6c0b3d1eacf0ee3f971384a6501ff47f62a67001f713d731aea1c454731f3980"
+    },
+    {
+      "path": "private/native-control-completion/distortion-profile-eq-native-r1.json",
+      "sha256": "f09e4e5796ce523cb0cc758a18dcb9f644f5635d9468eb9baa338572efe12014"
+    },
+    {
+      "path": "private/native-control-completion/eq-native-final-audit-receipt.json",
+      "sha256": "71cb986c9890b097e89d74f8f3f29f1b3544d873491523eb240e5eda64615a13"
+    }
+  ],
+  "retained_failed_attempts": [
+    {
+      "path": "private/native-control-completion/pitch-eq-native-r1-gate.json",
+      "sha256": "fd1ed7e7abe9bb0f981c04f44fbff9fe375c1e9fbfc68c0f4761d9a599a09878",
+      "scratch_removed": true
+    },
+    {
+      "path": "private/native-control-completion/pitch-skin-eq-native-r1.json",
+      "sha256": "68a2acb959d6da5813c48fe00f8da417ed169c3e5d8809d714d1ac7b03ff531f",
+      "scratch_removed": true
+    },
+    {
+      "path": "private/native-control-completion/pitch-wrappers-eq-native-r1.json",
+      "sha256": "cd0335c69c0617a4cbd054b2579699e7b85dba494236e1c4e62b79d5cf2e51d6",
+      "scratch_removed": true
+    },
+    {
+      "path": "private/native-control-completion/pitch-wrappers-eq-native-fixture-r1.json",
+      "sha256": "a0280de8e50d96639a9a80661c1a37bf6cf3025f41e9aa236c0db2e6225404a9",
+      "scratch_removed": true
+    },
+    {
+      "path": "private/native-control-completion/pitch-wrappers-eq-native-fixture-r2.json",
+      "sha256": "7da10f16d9e95f4c21a40f1c94bad7ad29c70fa2c0b619705fc8fef3fef6bace",
+      "scratch_removed": true
+    }
+  ],
+  "cleanup": {
+    "all_eight_validation_workspaces_removed": true,
+    "root_build_link_absent": true,
+    "mpc_build_link_absent": true
+  },
+  "remaining": [
+    "Envelope3/4 ordinary consumers and original release ownership",
+    "Original post-effects Patch Volume law and placement",
+    "Hard4 dynamic voice-template dependencies",
+    "Remaining oscillator/filter/LFO/chorus/delay/reverb domains and Virion-only visible controls",
+    "Full original streaming startup/note/cache/voice/FX owner integration"
+  ]
+}

@@ -491,11 +491,12 @@ class MpcSkinTests(unittest.TestCase):
         nodes=tab['componentDefinition']['componentsData']
         by_name={node['componentData']['name']:node for node in nodes}
         self.assertEqual(sum(node['componentData']['type']=='XYPad' for node in nodes),6)
-        master=f'Parameter {by_id["effects.eqEnabled"]}'
-        master_gate=f'IndexedEnabling/1/2/{master}'
-        switch=by_name['EQ On']
-        self.assertEqual(switch['handle remapping']['map'],[{'key':'Data','value':master}])
-        self.assertFalse(switch['bounds'].get('additionalInvalidatingHandles'))
+        self.assertNotIn('EQ On',by_name)
+        for key in eq.LEGACY_BYPASS_KEYS:
+            self.assertTrue(self.params[by_id[key]]['readonly'])
+            self.assertTrue(self.params[by_id[key]]['hostHidden'])
+            self.assertTrue(self.params[by_id[key]]['reserveHostSlot'])
+            self.assertNotIn(by_id[key],self._native_screen_qlinks(tab).values())
         shield=by_name['EQ passive marker shield']
         self.assertFalse(self.defs[shield['componentData']['type']]['ignoreMousePresses'])
         self.assertLessEqual(eq.GRAPH_H,144)
@@ -528,20 +529,13 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(caption_node['componentData']['type'],'Label')
             self.assertEqual(caption_node['componentData']['data']['text'],band.upper())
             self.assertGreaterEqual(caption_node['componentData']['data']['textStyle']['font']['height'],28)
-            enabled=f'Parameter {by_id[eq.BAND_ENABLE_KEYS[position]]}'
-            on,off=f'IndexedEnabling/1/2/{enabled}',f'IndexedEnabling/0/2/{enabled}'
-            switch=by_name[f'{band} band On']
-            self.assertEqual(switch['handle remapping']['map'],[{'key':'Data','value':enabled}])
-            switch_button,=(node for node in self.defs[switch['componentData']['type']]['componentsData']
-                            if node['componentData']['type']=='Button')
-            data=switch_button['componentData']['data']
-            self.assertEqual((data['buttonId'],data['numButtonsInGroup']),(1,1))
+            self.assertNotIn(f'{band} band On',by_name)
             passive,editor=(by_name[f'{band} EQ {role}'] for role in ('marker','editor'))
             self.assertLess(nodes.index(passive),nodes.index(shield))
             self.assertLess(nodes.index(shield),nodes.index(editor))
-            for pad,gates in ((passive,[on,master_gate]),(editor,[on,master_gate,gate])):
+            for pad,gates in ((passive,[]),(editor,[gate])):
                 data=pad['componentData']['data']
-                self.assertEqual(pad['bounds']['additionalInvalidatingHandles'],gates)
+                self.assertEqual(pad['bounds'].get('additionalInvalidatingHandles',[]),gates)
                 self.assertEqual(data['image'],eq.puck_asset(band))
                 self.assertEqual(data['xPositionHandle'],f'Parameter {by_id[f"effects.eq{band}FrequencyHz"]}')
                 self.assertEqual(data['yPositionHandle'],f'Parameter {by_id[f"effects.eq{band}GainDb"]}')
@@ -551,17 +545,14 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertLessEqual(x+w,eq.GRAPH_X+eq.GRAPH_W)
                 self.assertGreaterEqual(y,eq.GRAPH_Y)
                 self.assertLessEqual(y+h,eq.GRAPH_Y+eq.GRAPH_H)
-            flat=by_name[f'{band} EQ flat response']
-            self.assertEqual(flat['bounds']['additionalInvalidatingHandles'],[off])
-            self.assertEqual(flat['bounds']['acceptsHWFocus'],'No')
-            self.assertEqual((flat['componentData']['type'],flat['componentData']['data']['text']),('Label','Flat'))
+            self.assertNotIn(f'{band} EQ flat response',by_name)
             control_names=('Frequency','Gain','Q') if band=='Mid' else ('Frequency','Gain')
             card_x,card_width=eq.BANDS[position][2:4]
             bounds=[]
             for name in control_names:
                 control=by_name[f'{band} EQ {name}']
                 self.assertNotIn(f'{band} EQ {name} disabled',by_name)
-                self.assertEqual(control['bounds']['additionalInvalidatingHandles'],[on])
+                self.assertFalse(control['bounds'].get('additionalInvalidatingHandles'))
                 rect=tuple(map(int,control['bounds']['bounds'].split()))
                 bounds.append(rect)
                 self.assertGreaterEqual(rect[1],eq.GRAPH_Y+eq.GRAPH_H)
@@ -4842,14 +4833,14 @@ class MpcSkinTests(unittest.TestCase):
                 if index>=0:
                     self.assertNotIn(self.params[index]['id'],browser_ids)
 
-        from mpc_eq_panel import BAND_ENABLE_KEYS
+        from mpc_eq_panel import LEGACY_BYPASS_KEYS
         from mpc_parameter_catalog import (FILTER_ENVELOPE_AMOUNT_CONTROLS, MATRIX_CLEAR_CONTROLS,
                                            MOD_ENVELOPE_SLOPES, SETTINGS_CATEGORY_LIST_SLOTS, SOFT_DESTINATION_NAVIGATION_SLOTS)
         appended={'browser.favoritesFilter','visual.browserFavorite','browser.cursor','browser.confirm',
                   'browser.previous','browser.next',
                   'browser.drag','visual.browserSelectionRow',*(f'browser.select.{row}' for row in range(7)),
                   'ui.softKnob.nameCommand','ui.softKnob.nameDraft','visual.settings.view',
-                  'visual.filter0.response','visual.filter1.response',BROWSER_CURRENT_CATEGORIES,*BAND_ENABLE_KEYS,
+                  'visual.filter0.response','visual.filter1.response',BROWSER_CURRENT_CATEGORIES,*LEGACY_BYPASS_KEYS[1:],
                   *FILTER_ENVELOPE_AMOUNT_CONTROLS,*MOD_ENVELOPE_SLOPES,*MATRIX_CLEAR_CONTROLS}
         order=[(GROUPS.index(group(self.params[i])),i!=0,host_name(self.params[i]).casefold(),i)
                for i in new_mapping if self.params[i]['id'] not in appended and self.params[i]['id'] not in CATEGORY_PICKER_SLOTS

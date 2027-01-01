@@ -16,6 +16,7 @@ from mpc_graphics import NATIVE_MPC_PARAMETER_LIMIT, native_mpc_parameter_aliase
 import mpc_matrix_choice_picker
 from mpc_navigation import NATIVE_FUNCTION_KEYS, get
 from mpc_parameter_catalog import sort_key
+from mpc_effects import LEGACY_EQ_BYPASS_KEYS
 
 
 PROFILE_NAME = 'virion-mpc-parameters.profile'
@@ -164,6 +165,9 @@ def project(ui, tui, qlinks, parameters, *, grouped=False, prior_mapping=()):
     # Keep the existing diagnostic handle when the visible status line uses
     # the new combined reason/cumulative-count readout.
     used.add(physical['visual.settings.audioIssue'])
+    # Removing the Virion-only EQ switches must not shift existing MPC
+    # automation. Keep the old slots as hidden, nonautomatable state carriers.
+    used.update(physical[key] for key in LEGACY_EQ_BYPASS_KEYS)
     # Retain the retired row-drag slot so it cannot shift the wheel or the
     # later browser bindings in an existing MPC project.
     if 'browser.drag' in physical:

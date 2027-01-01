@@ -132,9 +132,9 @@ outputs are excluded. Callback semantics, dynamic Soft Knob destinations and
 unlisted interactive SDK component types remain unqualified. The command's
 strict mode intentionally fails while this coverage is incomplete.
 
-The current integrated inventory contains 536 reachable MPC parameter identities, including editor commands, navigation and dispatchers; this is not a count of sound knobs. 28 have reviewed native coordinates and processor guards, 17 have exact-coordinate bindings without qualified backend integration, 18 have identified legacy or Virion behavior, and 473 remain unverified. Of 84 desktop descriptors, 12 have reviewed native coordinates and guards, 6 have exact-coordinate bindings without qualified complete backends, 8 have identified legacy or Virion behavior, and 58 remain unverified. Unverified does not mean nonnative.
+Following the native EQ bypass cleanup, the inventory contains531 reachable MPC parameter identities, including editor commands, navigation and dispatchers; this is not a count of sound knobs. 28 have reviewed native coordinates and processor guards,24 have exact-coordinate bindings without qualified backend integration,17 have identified legacy or Virion behavior, and462 remain unverified. Of83 visible desktop descriptors,12 have reviewed native coordinates and guards,8 have exact-coordinate bindings without qualified complete backends,7 have identified legacy or Virion behavior, and56 remain unverified. Desktop ID95 remains separate hidden legacy storage. Unverified does not mean nonnative.
 
-The refreshed strict audit has 0 unknown compact aliases and 7 unresolved local handles. Callback semantics, dynamic Soft Knob destinations and unlisted interactive SDK types remain unqualified. The audit still fails. Its integrated source snapshot and counts are recorded in [the main integration report](../validation/ti2-native-cache-main-latest-integration.json).
+The refreshed strict audit has0 unknown compact aliases and7 unresolved local handles. Callback semantics, dynamic Soft Knob destinations and unlisted interactive SDK types remain unqualified. The audit still fails. The preceding runtime integration is recorded in [the integration report](../validation/ti2-native-pitch-distortion-runtime-main-integration.json); the EQ follow-up records the refreshed surface separately.
 
 ## Phaser controls and admission
 
@@ -185,6 +185,16 @@ Engine effect bus, requires the private v1 resource for wet or possibly
 modulated gain, and rejects unsupported rates/profiles atomically. Existing
 parameter IDs/aliases remain stable; eight new storage-only records consume no
 MPC control slots. Old EQ automation needs remapping.
+
+Native EQ no longer accepts Virion's master or band bypass flags as DSP inputs.
+All seven original receivers remain active; raw gain64 is neutral. Native
+histories, vector timing, modulation, resource admission and response curves
+ignore the four retained flags. MPC removes their switches and editor gates,
+including the host ingress that previously blocked gain/frequency gestures.
+The four existing MPC slots are reserved holes in full/compact host layouts,
+and desktop ID95 is hidden. Their saved bits remain readable for explicit
+legacy state; older native bypass automation needs remapping to original gains.
+The other effect modules' software bypass controls remain unfinished.
 
 Final optimized/UBSan checks pass, as do actual original-instruction comparisons,
 MPC adapter/skin checks and the hosted universal desktop core/EQ cohort. The
@@ -240,7 +250,7 @@ original selectors reject admission without replacing the audible Patch.
 
 See [the distortion coordinate checkpoint](ti2-native-distortion-coordinates.md)
 for the mapping and remaining processor limits. Hard4 and the software bypass
-are still unqualified. The refreshed frontend inventory has535 MPC identities
+are still unqualified. That distortion checkpoint had535 MPC identities
 and84 desktop identities; it still fails the strict completion gate.
 
 ## Remaining implementation blockers
@@ -301,7 +311,8 @@ also has explicit Engine APIs and original-execution qualification. Its polling
 tests use declared ESAI samples and retained-peak interventions; they do not
 establish an executing SSI clock or event owner. Ordinary streaming, full voice
 call context and frontend consumers remain unfinished. A fresh strict audit
-still reports the same 536 MPC and 84 desktop identities and still fails.
+reported536 MPC and84 desktop identities and still failed. The refreshed
+inventory above includes the later pitch, distortion and EQ frontend changes.
 
 The [builder/output integration report](../validation/ti2-native-builder-output-integration.json)
 records 28 passing native UBSan contracts on the combined sources. This includes

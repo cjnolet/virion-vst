@@ -26,12 +26,8 @@ public:
         if(bands!=enabledBands_) {
             if(!bands)reset();
             else if(native_) {
-                // A band bypass clears only its own history and takes effect
-                // on the next sample without restarting the vector clock.
-                const unsigned disabled=enabledBands_&~bands;
-                if(disabled&lowBand)clearHistory(0x39,2);
-                if(disabled&midBand)clearHistory(0x3f,4);
-                if(disabled&highBand)clearHistory(0x3b,2);
+                // Entering native coordinates updates the original plan;
+                // retained software bypass flags cannot clear its histories.
                 replan_=true;
             }
             enabledBands_=bands;
@@ -104,9 +100,6 @@ public:
         return Word(std::clamp(std::llround(sample*8388608.),-8388608LL,8388607LL));
     }
 private:
-    void clearHistory(unsigned first,unsigned count)noexcept {
-        for(unsigned offset=0;offset<count;++offset)state_.X(first+offset)=state_.Y(first+offset)=0;
-    }
     std::optional<Tables> tables_{};
     State state_{};Scratch scratch_{};Plan plan_{};
     std::array<Word,7> raw_{{0x400000,0,0x400000,0,0,0x400000,0}},effective_=raw_;

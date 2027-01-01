@@ -79736,6 +79736,9 @@
     "scale": 1,
     "unit": "",
     "hostName": "FX EQ Enabled",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true,
     "nativeMpcAlias": 3966
   },
   {
@@ -92607,6 +92610,9 @@
     "scale": 1,
     "unit": "",
     "hostName": "FX EQ Low Enabled",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true,
     "nativeMpcAlias": 2637
   },
   {
@@ -92621,6 +92627,9 @@
     "scale": 1,
     "unit": "",
     "hostName": "FX EQ Mid Enabled",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true,
     "nativeMpcAlias": 2638
   },
   {
@@ -92635,6 +92644,9 @@
     "scale": 1,
     "unit": "",
     "hostName": "FX EQ High Enabled",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true,
     "nativeMpcAlias": 2639
   },
   {

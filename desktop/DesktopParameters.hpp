@@ -37,6 +37,9 @@ struct Parameter {
     // A reviewed byte identity can exist before the complete processor path
     // has an admission guard. Keep that weaker claim distinct in the audit.
     std::int16_t ti2CoordinateOrdinal = -1;
+    // Preserve the published ID for old state while removing Virion-only
+    // controls from the host's visible, automatable parameter surface.
+    bool legacyStorageOnly = false;
 
     double toPlain(double normalized) const noexcept {
         if (!std::isfinite(normalized) || normalized <= 0.) return minimum;
@@ -65,6 +68,10 @@ struct Parameter {
 };
 
 namespace detail {
+constexpr Parameter legacyStorage(Parameter parameter) {
+    parameter.legacyStorageOnly=true;
+    return parameter;
+}
 template<auto Member, int Scale = 1>
 constexpr Parameter field(std::uint32_t id, const char* title, const char* units, double minimum, double maximum,
                           Mapping mapping = Mapping::linear, int steps = 0, const char* const* choices = nullptr) {
@@ -330,8 +337,8 @@ inline constexpr auto parameters = [] {
                                                                 Mapping::linear, 1, switches),
         grouped<&Patch::effects, &EffectsSettings::reverbEnabled>(94, "FX Reverb Enabled", "", 0., 1.,
                                                                  Mapping::linear, 1, switches),
-        grouped<&Patch::effects, &EffectsSettings::eqEnabled>(95, "FX EQ Enabled", "", 0., 1.,
-                                                             Mapping::linear, 1, switches),
+        legacyStorage(grouped<&Patch::effects, &EffectsSettings::eqEnabled>(95, "FX EQ Enabled", "", 0., 1.,
+                                                             Mapping::linear, 1, switches)),
     };
 }();
 

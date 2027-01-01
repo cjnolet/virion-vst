@@ -160,7 +160,16 @@ private:
             int index=0;
             if(!(profile>>index) || index < -1 || index>=kParamCount)return;
             if(index<0 || isUnpublishedHostParameter(index)) {
-                if(reordered)return;
+                // Old EQ switch slots stay reserved in the published
+                // permutation. They are holes in the live host surface,
+                // while canonical preset/state decoding retains their bits.
+                bool retainedEQ=false;
+                for(const auto legacy:kRetainedEQBypassParameters)if(index==legacy)retainedEQ=true;
+                if(reordered && !retainedEQ)return;
+                if(retainedEQ) {
+                    if(projected[size_t(index)]>=0)return;
+                    projected[size_t(index)]=hostIndex;
+                }
                 continue;
             }
             if(projected[size_t(index)]>=0)return;
@@ -202,11 +211,6 @@ public:
     static_assert(kEQResponseParameterCount==virion_visual::eqResponsePoints);
     static constexpr bool isEQResponse(int index) {
         return index>=kFirstEQResponseParameter && index<kFirstEQResponseParameter+kEQResponseParameterCount;
-    }
-    bool disabledEQControl(int index) const {
-        constexpr std::array<size_t,7> band{0,0,1,1,1,2,2};
-        const auto control=size_t(index-kFirstEQBandControl);
-        return nativeTabs_ && control<band.size() && !getBool(kEQBandEnableParameters[band[control]]);
     }
     bool handleNativeGraphParameter(int index,float normal) {
         if(softNameWordSlot(index)>=0 || softNameEditorSlot(index)>=0)return true;
@@ -7671,8 +7675,7 @@ static void virionSetParameter(AEffect* effect,VstInt32 index,float value) {
     auto* plugin=effect?static_cast<Virion*>(mpc::detail::self(effect)):nullptr;
     if(!plugin)return;
     index=plugin->canonicalHostParameter(index);
-    if(index<0 || plugin->ignoreTIControlEcho(index) || plugin->ignoreFilterEnvelopeEcho(index) ||
-       plugin->disabledEQControl(index))return;
+    if(index<0 || plugin->ignoreTIControlEcho(index) || plugin->ignoreFilterEnvelopeEcho(index))return;
     if(index==kBrowserScrollIndex || index==kBrowserCategoryScrollIndex || index==kPresetCategoryEditorScroll)
         value=1.f-value;
     if(!plugin->handleNativeGraphParameter(index,value) && !plugin->setArpVelocityKnob(index,value) &&

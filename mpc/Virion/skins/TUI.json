@@ -123346,101 +123346,6 @@
           }
         },
         {
-          "key": "EqEnabledSwitch",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Data",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Toggle Switch",
-                "handleName": "Data",
-                "additionalData": ""
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Proportional",
-                  "bounds": "0 0 1 1"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "toggle",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "fx-switch-on.png",
-                    "offImage": "fx-switch-off.png",
-                    "buttonId": 1,
-                    "numButtonsInGroup": 1,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 100 48"
-                }
-              }
-            ]
-          }
-        },
-        {
           "key": "EqBandCaptionLow",
           "value": {
             "version": 2,
@@ -336256,13 +336161,6 @@
         ]
       },
       {
-        "key": "Parameter 3966",
-        "value": [
-          "Off",
-          "On"
-        ]
-      },
-      {
         "key": "Parameter 3967",
         "value": [
           "Off",
@@ -337917,27 +337815,6 @@
           "12 dB/oct per side",
           "2 stages",
           "Unavailable"
-        ]
-      },
-      {
-        "key": "Parameter 2637",
-        "value": [
-          "Off",
-          "On"
-        ]
-      },
-      {
-        "key": "Parameter 2638",
-        "value": [
-          "Off",
-          "On"
-        ]
-      },
-      {
-        "key": "Parameter 2639",
-        "value": [
-          "Off",
-          "On"
         ]
       },
       {
@@ -384466,76 +384343,6 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Low band On",
-                "type": "EqEnabledSwitch",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 2637"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "204 107 100 48"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Low EQ flat response",
-                "type": "Label",
-                "data": {
-                  "version": 1,
-                  "textStyle": {
-                    "version": 1,
-                    "font": {
-                      "version": 1,
-                      "name": "Titillium Web",
-                      "style": "Regular",
-                      "height": 30.0
-                    },
-                    "colour": "ffaeb0b7",
-                    "justification": "horizontallyCentred verticallyCentred",
-                    "case": "Original"
-                  },
-                  "type": "Text",
-                  "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                  "text": "Flat"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": []
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "No",
-                "showWhenDataModelInvalid": "Show",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "36 392 320 228",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/0/2/Parameter 2637"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
                 "name": "Low EQ Frequency",
                 "type": "p4245-eqDetail",
                 "data": {
@@ -384553,15 +384360,12 @@
                 ]
               },
               "bounds": {
-                "version": 2,
+                "version": 1,
                 "acceptsHWFocus": "Yes",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "28 392 168 228",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/1/2/Parameter 2637"
-                ]
+                "bounds": "28 392 168 228"
               }
             },
             {
@@ -384585,15 +384389,12 @@
                 ]
               },
               "bounds": {
-                "version": 2,
+                "version": 1,
                 "acceptsHWFocus": "Yes",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "196 392 168 228",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/1/2/Parameter 2637"
-                ]
+                "bounds": "196 392 168 228"
               }
             },
             {
@@ -384685,76 +384486,6 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Mid band On",
-                "type": "EqEnabledSwitch",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 2638"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "444 107 100 48"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Mid EQ flat response",
-                "type": "Label",
-                "data": {
-                  "version": 1,
-                  "textStyle": {
-                    "version": 1,
-                    "font": {
-                      "version": 1,
-                      "name": "Titillium Web",
-                      "style": "Regular",
-                      "height": 30.0
-                    },
-                    "colour": "ffaeb0b7",
-                    "justification": "horizontallyCentred verticallyCentred",
-                    "case": "Original"
-                  },
-                  "type": "Text",
-                  "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                  "text": "Flat"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": []
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "No",
-                "showWhenDataModelInvalid": "Show",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "392 392 496 228",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/0/2/Parameter 2638"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
                 "name": "Mid EQ Frequency",
                 "type": "p4247-eqDetail",
                 "data": {
@@ -384772,15 +384503,12 @@
                 ]
               },
               "bounds": {
-                "version": 2,
+                "version": 1,
                 "acceptsHWFocus": "Yes",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "388 392 168 228",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/1/2/Parameter 2638"
-                ]
+                "bounds": "388 392 168 228"
               }
             },
             {
@@ -384804,15 +384532,12 @@
                 ]
               },
               "bounds": {
-                "version": 2,
+                "version": 1,
                 "acceptsHWFocus": "Yes",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "556 392 168 228",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/1/2/Parameter 2638"
-                ]
+                "bounds": "556 392 168 228"
               }
             },
             {
@@ -384836,15 +384561,12 @@
                 ]
               },
               "bounds": {
-                "version": 2,
+                "version": 1,
                 "acceptsHWFocus": "Yes",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "724 392 168 228",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/1/2/Parameter 2638"
-                ]
+                "bounds": "724 392 168 228"
               }
             },
             {
@@ -384936,76 +384658,6 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "High band On",
-                "type": "EqEnabledSwitch",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 2639"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "684 107 100 48"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "High EQ flat response",
-                "type": "Label",
-                "data": {
-                  "version": 1,
-                  "textStyle": {
-                    "version": 1,
-                    "font": {
-                      "version": 1,
-                      "name": "Titillium Web",
-                      "style": "Regular",
-                      "height": 30.0
-                    },
-                    "colour": "ffaeb0b7",
-                    "justification": "horizontallyCentred verticallyCentred",
-                    "case": "Original"
-                  },
-                  "type": "Text",
-                  "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                  "text": "Flat"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": []
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "No",
-                "showWhenDataModelInvalid": "Show",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "924 392 320 228",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/0/2/Parameter 2639"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
                 "name": "High EQ Frequency",
                 "type": "p4250-eqDetail",
                 "data": {
@@ -385023,15 +384675,12 @@
                 ]
               },
               "bounds": {
-                "version": 2,
+                "version": 1,
                 "acceptsHWFocus": "Yes",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "916 392 168 228",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/1/2/Parameter 2639"
-                ]
+                "bounds": "916 392 168 228"
               }
             },
             {
@@ -385055,15 +384704,12 @@
                 ]
               },
               "bounds": {
-                "version": 2,
+                "version": 1,
                 "acceptsHWFocus": "Yes",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1084 392 168 228",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/1/2/Parameter 2639"
-                ]
+                "bounds": "1084 392 168 228"
               }
             },
             {
@@ -385084,16 +384730,12 @@
                 "map": []
               },
               "bounds": {
-                "version": 2,
+                "version": 1,
                 "acceptsHWFocus": "No",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "166 213 445 61",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/1/2/Parameter 2637",
-                  "IndexedEnabling/1/2/Parameter 3966"
-                ]
+                "bounds": "166 213 445 61"
               }
             },
             {
@@ -385114,16 +384756,12 @@
                 "map": []
               },
               "bounds": {
-                "version": 2,
+                "version": 1,
                 "acceptsHWFocus": "No",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "88 213 1153 61",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/1/2/Parameter 2638",
-                  "IndexedEnabling/1/2/Parameter 3966"
-                ]
+                "bounds": "88 213 1153 61"
               }
             },
             {
@@ -385144,16 +384782,12 @@
                 "map": []
               },
               "bounds": {
-                "version": 2,
+                "version": 1,
                 "acceptsHWFocus": "No",
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "740 213 501 61",
-                "additionalInvalidatingHandles": [
-                  "IndexedEnabling/1/2/Parameter 2639",
-                  "IndexedEnabling/1/2/Parameter 3966"
-                ]
+                "bounds": "740 213 501 61"
               }
             },
             {
@@ -385210,8 +384844,6 @@
                 "boundsType": "Absolute",
                 "bounds": "166 213 445 61",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/1/2/Parameter 2637",
-                  "IndexedEnabling/1/2/Parameter 3966",
                   "IndexedEnabling/0/3/Local/3/eqBand"
                 ]
               }
@@ -385241,8 +384873,6 @@
                 "boundsType": "Absolute",
                 "bounds": "88 213 1153 61",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/1/2/Parameter 2638",
-                  "IndexedEnabling/1/2/Parameter 3966",
                   "IndexedEnabling/1/3/Local/3/eqBand"
                 ]
               }
@@ -385272,39 +384902,8 @@
                 "boundsType": "Absolute",
                 "bounds": "740 213 501 61",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/1/2/Parameter 2639",
-                  "IndexedEnabling/1/2/Parameter 3966",
                   "IndexedEnabling/2/3/Local/3/eqBand"
                 ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "EQ On",
-                "type": "EqEnabledSwitch",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 3966"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "1138 107 100 48"
               }
             }
           ]
@@ -385312,8 +384911,7 @@
         "qlinkBoundsData": [
           "26 388 340 236",
           "382 388 516 236",
-          "914 388 340 236",
-          "1134 103 108 56"
+          "914 388 340 236"
         ]
       },
       {

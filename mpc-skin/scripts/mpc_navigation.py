@@ -71,7 +71,7 @@ def write_header(path,layout,qlinks,params,*,native_tabs=False):
         set_row(9,'AMPLITUDE DETAIL',[None]*12+['amplitudeVelocityAmount','ti2Amplitude3',None,None])
         set_row(19,'STEP 1 / 2',[None]*12+['effects.reverbType','effects.delayType',
                                              'effects.chorusType',None])
-        set_row(20,'STEP 2 / 2',['effects.eqEnabled','effects.eqLowGainDb','effects.eqLowFrequencyHz']+
+        set_row(20,'STEP 2 / 2',[None,'effects.eqLowGainDb','effects.eqLowFrequencyHz']+
                 [None]*9+['effects.distortionType','effects.atomizerMode',None,None])
         set_row(21,'FX FILTER BANK',[None]*12+['effects.filterBankType',None,None,None])
     # A saved one-root selection of a former route page opens the Matrix.

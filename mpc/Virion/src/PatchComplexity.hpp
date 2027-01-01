@@ -33,13 +33,17 @@ inline double ampReleaseSeconds(const virion::Patch& patch,
     return (updates+1)*16/sampleRate;
 }
 
-// The Settings readout counts the On switches, including enabled effects
-// with neutral controls. The shared effects bus has its own DSP bypass rules.
+// Legacy effects count their On switches, including neutral controls. Native
+// EQ counts nonneutral base gains independently of its retained software flag.
 inline unsigned globalEffectCount(const virion::EffectsSettings& effects) noexcept {
     unsigned count=0;
 #define VIRION_COUNT_ENABLED_EFFECT(type,name,initial,low,high) count+=unsigned(effects.name);
     VIRION_EFFECT_BYPASS_FIELDS(VIRION_COUNT_ENABLED_EFFECT)
 #undef VIRION_COUNT_ENABLED_EFFECT
+    if(effects.ti2EqualizerRawValid) {
+        count-=unsigned(effects.eqEnabled);
+        count+=unsigned(virion::ti2::equalizer::wet(effects));
+    }
     return count;
 }
 

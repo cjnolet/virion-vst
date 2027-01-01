@@ -347,9 +347,9 @@ On MPC, factory presets and newly imported Virus presets use the expanded effect
 
 ### EQ
 
-Open **EQ** to see the combined response and a dot for each enabled band. Tap **Low**, **Mid**, or **High** to select a dot. Drag it left or right to set frequency and up or down to set gain. Use **Mid Q** to narrow or widen the bell. A band's switch hides its dot and controls and flattens that band. Turn it back on to restore its saved settings.
+Open **EQ** to see the combined response and a dot for each band. Tap **Low**, **Mid**, or **High** to select a dot. Drag it left or right to set frequency and up or down to set gain. Use **Mid Q** to narrow or widen the bell.
 
-The switch at the upper right bypasses the entire EQ. The graph goes flat, and your band switches and knob values are kept. Switch it back on to hear the stored curve again. Native TI2 controls use 0–127, with neutral gain at 64. Native EQ requires the matching Content resource. Remap older automation written in dB, Hz, or Q.
+Native TI2 controls use 0–127, with neutral gain at 64. Set all three gains to 64 for a flat EQ. The former Virion master and band switches are removed; their saved flags cannot block native knob edits or bypass native EQ. Native EQ requires the matching Content resource. Remap older bypass automation to native gain controls, and remap automation written in dB, Hz, or Q.
 
 ### FX Filter Bank
 
@@ -408,7 +408,7 @@ Open **Global Settings**, the second page under **SETTINGS**, to see the active 
 | **Usable notes** | The number of notes the current patch can admit across its active banks, followed by the available synthesis voices. An arrow can show a pending change. |
 | **Voice limit** | The active synthesis voice ceiling. A parenthetical **selected** value shows the higher ceiling you requested if fewer banks are active. |
 | **Active notes / voices** | The notes and synthesis voices sounding or fading at the moment. With Unison, the voice count can exceed the note count. |
-| **Global FX** | Counts every effect with its On switch enabled, including effects with zero Mix or flat EQ. Global effects share the summed patch signal. |
+| **Global FX** | Counts the legacy effect On flags and native EQ with nonneutral base gains. Global effects share the summed patch signal. |
 | **Audio Engine** | **Underrun** means worker audio was missing, **Late** means a callback exceeded its deadline, and **Both** means the engine flagged both. The missed count persists after the light clears and resets when a new instance opens. |
 | **Voice Steal** | **Note stolen** means a held or sustained note was replaced. **Release tail reused** means a fading note was shortened to make room. |
 
@@ -483,7 +483,7 @@ These are the sound parameters in the DAW’s generic editor. Values below are i
 | **FX Reverb Send**, **FX Reverb Size**, **FX Reverb Damping** | 0–100%, 0–100%, 0–95% | Reverb level, room scale, and how quickly highs fade. |
 | **FX EQ Low Gain**, **FX EQ Mid Gain**, **FX EQ High Gain** | 0–127 | Original TI2 gain controls; 64 is neutral. |
 | **FX Distortion Enabled**, **FX Chorus Enabled**, **FX Phaser Enabled** | Off, On | Bypasses or activates the legacy effect settings. Native Phaser uses Mix0 for dry output. |
-| **FX Delay Enabled**, **FX Reverb Enabled**, **FX EQ Enabled** | Off, On | Bypasses or activates the legacy effect settings. Native EQ uses neutral gains64. |
+| **FX Delay Enabled**, **FX Reverb Enabled** | Off, On | Bypasses or activates the legacy effect settings. |
 
 ## Matrix and Soft Knob menu options
 

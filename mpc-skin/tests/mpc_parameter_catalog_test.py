@@ -213,8 +213,18 @@ class ParameterCatalogTests(unittest.TestCase):
                         names=[host_name(self.parameters[index]).casefold() for index,item in zip(existing,sections)
                                if item==section and index!=0]
                         self.assertEqual(names,sorted(names))
-                self.assertFalse(any(self.parameters[index].get('retired') or
-                                     self.parameters[index].get('hostHidden') for index in bound))
+                from mpc_effects import LEGACY_EQ_BYPASS_KEYS
+                retained_eq={by_id[identity] for identity in LEGACY_EQ_BYPASS_KEYS}
+                hidden={index for index in bound if self.parameters[index].get('retired') or
+                        self.parameters[index].get('hostHidden')}
+                self.assertEqual(hidden,retained_eq)
+                for index in retained_eq:
+                    self.assertTrue(self.parameters[index]['readonly'])
+                    self.assertTrue(self.parameters[index]['reserveHostSlot'])
+                # Keeping the exact host slots is independent of exposing a
+                # control: the projected live skin must not bind those slots.
+                live={mapping[slot] for slot in host.bindings(projected)}
+                self.assertFalse(live&retained_eq)
                 self.assertTrue(set(category_selection)<=set(bound))
                 self.assertTrue(browser_navigation<=set(bound))
                 self.assertTrue(rename_keyboard<=set(bound))

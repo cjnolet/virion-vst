@@ -953,6 +953,8 @@ def generate_header(parameters):
     if eq_points!=list(range(eq_points[0],eq_points[0]+len(eq_points))):
         raise ValueError('EQ response parameters must be consecutive')
     bands=('Low','Mid','High')
+    lines.append('inline constexpr std::array<int,4> kRetainedEQBypassParameters{'+
+                 ','.join(str(byid[identity]) for identity in mpc_effects.LEGACY_EQ_BYPASS_KEYS)+'};')
     lines.append('inline constexpr std::array<int,3> kEQBandEnableParameters{'+
                  ','.join(str(byid[f'effects.eq{band}Enabled']) for band in bands)+'};')
     eq_controls=[byid[f'effects.eq{band}{axis}'] for band in bands
@@ -1813,6 +1815,8 @@ def main():
     for parameter in parameters:
         if parameter['id'] in graphics.EQ_REPLACED_TABLE_HANDLES:
             parameter.update(hostHidden=True)
+        if parameter['id'] in mpc_effects.LEGACY_EQ_BYPASS_KEYS:
+            parameter.update(readonly=True,hostHidden=True,reserveHostSlot=True)
     existing={p['id'] for p in parameters}
     for point in range(graphics.EQ_RESPONSE_POINTS):
         identity=f'visual.eq.{point}'

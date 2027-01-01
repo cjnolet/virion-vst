@@ -15401,10 +15401,6 @@
     "section": "EQ",
     "title": "EQ",
     "params": [
-      5664,
-      6504,
-      6505,
-      6506,
       4245,
       4244,
       4247,
@@ -15417,22 +15413,13 @@
     "native_extra": true,
     "slots": [
       {
-        "index": 6504,
-        "x": 204,
-        "y": 107,
-        "w": 100,
-        "h": 48,
-        "style": "fxswitch"
-      },
-      {
         "index": 4245,
         "x": 28,
         "y": 392,
         "w": 168,
         "h": 228,
         "style": "eqDetail",
-        "caption": "Frequency",
-        "eq_band_enabled": 6504
+        "caption": "Frequency"
       },
       {
         "index": 4244,
@@ -15441,16 +15428,7 @@
         "w": 168,
         "h": 228,
         "style": "eqDetail",
-        "caption": "Gain",
-        "eq_band_enabled": 6504
-      },
-      {
-        "index": 6505,
-        "x": 444,
-        "y": 107,
-        "w": 100,
-        "h": 48,
-        "style": "fxswitch"
+        "caption": "Gain"
       },
       {
         "index": 4247,
@@ -15459,8 +15437,7 @@
         "w": 168,
         "h": 228,
         "style": "eqDetail",
-        "caption": "Frequency",
-        "eq_band_enabled": 6505
+        "caption": "Frequency"
       },
       {
         "index": 4246,
@@ -15469,8 +15446,7 @@
         "w": 168,
         "h": 228,
         "style": "eqDetail",
-        "caption": "Gain",
-        "eq_band_enabled": 6505
+        "caption": "Gain"
       },
       {
         "index": 4248,
@@ -15479,16 +15455,7 @@
         "w": 168,
         "h": 228,
         "style": "eqDetail",
-        "caption": "Q",
-        "eq_band_enabled": 6505
-      },
-      {
-        "index": 6506,
-        "x": 684,
-        "y": 107,
-        "w": 100,
-        "h": 48,
-        "style": "fxswitch"
+        "caption": "Q"
       },
       {
         "index": 4250,
@@ -15497,8 +15464,7 @@
         "w": 168,
         "h": 228,
         "style": "eqDetail",
-        "caption": "Frequency",
-        "eq_band_enabled": 6506
+        "caption": "Frequency"
       },
       {
         "index": 4249,
@@ -15507,16 +15473,7 @@
         "w": 168,
         "h": 228,
         "style": "eqDetail",
-        "caption": "Gain",
-        "eq_band_enabled": 6506
-      },
-      {
-        "index": 5664,
-        "x": 1138,
-        "y": 107,
-        "w": 100,
-        "h": 48,
-        "style": "fxswitch"
+        "caption": "Gain"
       }
     ],
     "background": "page-28.png",
@@ -16246,8 +16203,7 @@
     "qlink_rects": [
       "26 388 340 236",
       "382 388 516 236",
-      "914 388 340 236",
-      "1134 103 108 56"
+      "914 388 340 236"
     ],
     "bank_direction": "RowTopDown",
     "dropdowns": [],
