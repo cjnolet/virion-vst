@@ -350,3 +350,11 @@ preserve actual pool/key ownership, deferred queue selection/backpressure,
 transmit queue words and peripheral state. Incoming note dispatch, physical
 onset/legato, ordinary continuous scheduling and remaining normal source/FX
 substitutes are still open; complete fallback removal remains unfulfilled.
+
+
+The [native transport owner](ti2-native-transport.md) replaces the cold catalog's
+unsupported active540D3 branch with the actual start/stop, measured-period
+smoothing, phase reset/restart and112-word history clear. Both540D6 clock
+continuations are independently qualified against unmodified firmware. This
+closes that receiver body while incoming note/legato, ordinary activation and
+the remaining normal synthesis/effect substitutes remain open.

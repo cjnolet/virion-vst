@@ -1,0 +1,142 @@
+{
+  "scope": "Native TI2 transport start/stop, period smoothing, phase reset and history clear with active native cold-catalog binding; no hardware-clock or ordinary fallback-free streaming claim",
+  "base_commit": "c0240a97d5b0f70fb5c546d57dec47c3699f9f57",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "source_sha256": {
+    "Makefile": "1dc9b041428a1b49ef20be98d4f9049cf855a2452f1b207497458bebf13090b4",
+    "include/virion/ti2_canonical_transport.hpp": "ca6e5295ba4b213a88ce930f8ac1ab35a27bcb25d8cfa84f83ffe742698c0c3e",
+    "include/virion/ti2_canonical_boot_defaults.hpp": "b77f5484e63a6864790cdc260cf71fc87871e5b86b006b8d3e3ed9088ab78d0b",
+    "comparison/reference/canonical_transport_check.cpp": "b4d76b898356ede9cf9b70ce1e29b7d540e70406660489f5ac30414cd71dc3d0",
+    "research/check_canonical_transport.py": "615c41e926f3b8c2e5040745fb76d49290e7d3657a28c5b299e78dd493902a26",
+    "tests/ti2_canonical_transport_test.cpp": "63668b8d2b0f0ae67cb0e625b75ed841765f64c123a88ef92c8a5d9fb00b2c19"
+  },
+  "reference": [
+    {
+      "private_receipt": "transport-04-promoted-o2.json",
+      "sha256": "ea859d650fa950a97a2c2023423244b1e8c423b49fb3142987c76163d17fc453",
+      "cohort": "direct_transport",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 640,
+        "retainedVisits": 1920,
+        "smoothing": 267,
+        "reconfigured": 214,
+        "restarted": 245,
+        "retainedPulses": 22,
+        "resetPulses": 53,
+        "checks": 2013317760,
+        "maximumWrites": 138,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true
+    },
+    {
+      "private_receipt": "transport-05-promoted-ubsan.json",
+      "sha256": "4139b98e8f3cc6035e82bd73b6512c121b114c1014dfedff4f834d219729f771",
+      "cohort": "direct_transport",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 640,
+        "retainedVisits": 1920,
+        "smoothing": 267,
+        "reconfigured": 214,
+        "restarted": 245,
+        "retainedPulses": 22,
+        "resetPulses": 53,
+        "checks": 2013317760,
+        "maximumWrites": 138,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true
+    },
+    {
+      "private_receipt": "transport-06-boot-binding-ubsan.json",
+      "sha256": "8661730ede68e17dd17c0d9e957d1947031a60c9fc09e4ecba6491349701f899",
+      "cohort": "uncut_cold_default_zero_start_regression",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "callbacks": 769,
+        "stages": 775,
+        "boundary_checks": 43362,
+        "exact_checks": 2359317,
+        "max_error": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "reference_handlers_unmodified": true
+    }
+  ],
+  "processing_allocations": 0,
+  "ordinary_canonical_streaming_active": false,
+  "complete_fallback_removal": false,
+  "full_308_target_gate_run": false,
+  "limits": [
+    "Ordinary unscaled/convergent arithmetic and caller-owned original RAM/register context",
+    "Full incoming note/legato, timer/serial epochs, ordinary activation and source/effect replacements remain open",
+    "No full-preset sonic, desktop VST3, ARM/device or CPU-performance qualification"
+  ],
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "focused_native_gate": {
+    "private_receipt": "transport-focused-01.json",
+    "sha256": "76385fc28421e20817571fd05704696b2559de29280e8dd83d01cbc238f9828c",
+    "targets": [
+      "ti2_canonical_transport-test",
+      "ti2_canonical_arpeggiator-test",
+      "ti2_canonical_note_release-test",
+      "ti2_canonical_midi_echo-test",
+      "ti2_canonical_key_scale-test",
+      "ti2_canonical_boot_defaults-test",
+      "ti2_canonical_global_frame-test",
+      "ti2_canonical_program_messages-test",
+      "ti2_canonical_control_ingress-test"
+    ],
+    "all_commands_passed": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "build_link_removed": true,
+    "active_cold_catalog_contract_passed": true
+  },
+  "preceding_full_native_and_mpc_gates": {
+    "scalar_receipt": "docs/validation/ti2-native-note-release-midi-echo.json",
+    "sha256": "c9e770ea91a3c72f56c9700a74bc46fc98e46226d8ec55ab42545cfdc373c3e9",
+    "full_native_targets": 307,
+    "mpc_host_result": "19 passed, 0 warnings, 0 failures",
+    "meaning": "Both precede this additive transport owner; not a final308-target or new wrapper rerun"
+  },
+  "earlier_runs": [
+    {
+      "private_receipt": "transport-01-candidate-ubsan.json",
+      "sha256": "9e6e215e9f4dfefc988c06507e568a8012442ff729677cc7318030c245233a2f",
+      "meaning": "Compile-only fixture failure from leftover echo identifiers"
+    },
+    {
+      "private_receipt": "transport-02-candidate-ubsan.json",
+      "sha256": "8c213997030ee7f407381a53ebad03866c40b619e3739acf071fb5c0d7ca33cf",
+      "meaning": "Original numerical failure: two long/ALU immediate values were misread as short-data-register values"
+    },
+    {
+      "private_receipt": "transport-03-candidate-ubsan.json",
+      "sha256": "0de0a32469130ba3455ddad23cf0a2f47c53f3a44e05de59e7c31a40545483d6",
+      "meaning": "640-scene private candidate original and native contract pass, preceding actual binding and explicit two-branch coverage counters"
+    }
+  ],
+  "promotion_cleanup": {
+    "private_receipt": "transport-promotion-cleanup.json",
+    "sha256": "72d591e050fda05441ffa7070bc40df24a36e92993cbefed64a25325e5ce2ceb",
+    "owned_superseded_files_removed": 7,
+    "promotion_diffs_and_fixture_recipe_retained_privately": true
+  }
+}
