@@ -1,4 +1,5 @@
 #include "virion/effects.hpp"
+#include "ti2_distortion_wave_fixture.hpp"
 #include <cassert>
 #include <cmath>
 #include <iostream>
@@ -10,7 +11,7 @@ void verifyEffectOrder(const virion::ti2::FilterTables& tables) {
     const auto prepare = [&](const EffectsSettings& settings) {
         auto effect = std::make_unique<Effects>();
         effect->prepare(48000.0);
-        effect->setTI2WaveShaperTables(tables);
+        const auto primary=distortion_native_fixture::primaryTables();assert(effect->setTI2PrimaryDistortionTables(&primary)&&effect->setTI2WaveShaperTables(tables));
         effect->setSettings(settings, 120.0, true, true);
         return effect;
     };
@@ -50,7 +51,7 @@ void verifySharedWaveShaper(const virion::ti2::FilterTables& tables) {
     for (bool expanded : {false,true}) for (bool imported : {false,true}) {
         auto effects=std::make_unique<Effects>();
         effects->prepare(48000.);
-        effects->setTI2WaveShaperTables(tables);
+        const auto primary=distortion_native_fixture::primaryTables();assert(effects->setTI2PrimaryDistortionTables(&primary)&&effects->setTI2WaveShaperTables(tables));
         EffectsSettings settings;
         settings.expanded=expanded;
         settings.chorusMix=settings.delayMix=settings.reverbMix=0.;
@@ -74,52 +75,36 @@ int main() {
         tables.shaperCurve[index]=std::clamp(coordinate,-0x800000,0x7fffff);
     }
 
-    LegacyDistortion insert;
-    insert.prepare(48000);
-    insert.configure(6,20.0,true);
-    assert(!insert.enabled());
-
+    LegacyDistortion removed;
+    for(double rate:{44100.,48000.,96000.})for(bool imported:{false,true}) {
+        removed.prepare(rate);removed.configure(6,20.,imported);assert(!removed.enabled());
+    }
     tables.hasParallelShaper=true;
-    insert.setWaveShaperTables(tables);
-    insert.configure(6,20.0,false);
-    assert(!insert.enabled());
-    insert.configure(6,20.0,true);
-    assert(insert.enabled());
-    const auto wet=insert.process({.01,-.01},1.0);
-    // In the linear fixture the doubled 1/8 pre-gain, 64x phase scale
-    // and quarter post-gain give an approximately fourfold response.
-    assert(std::abs(wet[0]-.04)<.00001);
-    assert(std::abs(wet[1]+.04)<.00001);
-    insert.reset();
-    const auto silent=insert.process({0.0,0.0},1.0);
-    assert(silent[0]==0.0 && silent[1]==0.0);
-
-    insert.configure(6,21.0,true);
-    assert(insert.enabled());
-    assert(insert.process({.01,-.01},1.0)==wet);
-    insert.reset();
-    insert.configure(6,20480.0,true);
-    assert(insert.enabled());
-    const auto filtered=insert.process({.01,-.01},1.0);
-    assert(filtered[0]>0.0 && filtered[0]<wet[0]*.01);
-    assert(filtered[1]<0.0 && std::abs(filtered[1])<std::abs(wet[1])*.01);
-    const auto tail=insert.process({0.0,0.0},1.0);
-    assert(tail[0]>filtered[0] && tail[1]<filtered[1]);
-    insert.reset();
-    assert(insert.process({0.0,0.0},1.0)==silent);
-    insert.configure(6,20.0,true);
-    assert(insert.process({.01,-.01},1.0)==wet);
-
-    verifyEffectOrder(tables);
-    verifySharedWaveShaper(tables);
-
-    insert.prepare(44100);
-    insert.configure(6,20.0,true);
-    assert(!insert.enabled());
-    insert.prepare(48000);
-    tables.hasParallelShaper=false;
-    insert.setWaveShaperTables(tables);
-    insert.configure(6,20.0,true);
-    assert(!insert.enabled());
-    std::cout << "PASS: TI2 FX Wave Shaper transfer, High Cut lifecycle and resource/rate/profile guards\n";
+    const auto primary=distortion_native_fixture::primaryTables();
+    const auto bound=distortion_classic_word::WaveShaperTables::bind(primary,tables);assert(bound);
+    std::array<std::array<virion::Stereo,1024>,3> responses{};unsigned scenario=0;
+    for(double highcut:{20.,21.,20480.}) {
+        distortion_classic_word::WaveShaperRuntime runtime;runtime.prepare(48000);assert(runtime.setTables(&*bound));
+        virion::EffectsSettings settings;settings.distortionType=6;settings.distortionMix=1.;settings.drive=1.;settings.distortionHighCutHz=highcut;
+        runtime.setBase(settings,false);distortion_classic_word::Graph reference;assert(reference.construct(6));
+        for(unsigned vector=0;vector<16;++vector) {
+            std::array<std::array<int,64>,2> input{};
+            if(!vector){input[0][0]=83886;input[1][0]=-83886;}
+            auto expected=input;assert(reference.processOriginal(bound->primary,bound->controls,runtime.visit(),expected,&bound->transfer));
+            for(unsigned i=0;i<64;++i) {
+                const auto actual=runtime.process({input[0][i]/8388608.,input[1][i]/8388608.});assert(actual);
+                assert(actual->left==expected[0][i]/8388608.&&actual->right==expected[1][i]/8388608.);responses[scenario][vector*64+i]=*actual;
+            }
+        }
+        runtime.reset();const auto silent=runtime.process({0.,0.});assert(silent&&silent->left==0.&&silent->right==0.);
+        ++scenario;
+    }
+    bool changed=false,tail=false;
+    for(unsigned i=0;i<1024;++i) {
+        changed|=responses[0][i].left!=responses[2][i].left;
+        if(i)tail|=responses[2][i].left!=0.;
+    }
+    assert(changed&&tail);
+    verifyEffectOrder(tables);verifySharedWaveShaper(tables);
+    std::cout << "PASS: native TI2 Wave Shaper transfer, original High Cut histories/reset, EQ order, resource/rate/profile guards and deleted legacy transfer\n";
 }

@@ -53,6 +53,7 @@ Run these commands from the repository root.
 .venv/bin/python -m pip install Pillow
 .venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk \
   --target native --ti2-envelopes /path/to/ti2-envelope.tables \
+  --ti2-filters /path/to/ti2-filter-v8.tables \
   --ti2-phaser /path/to/ti2-phaser.bin \
   --ti2-equalizer /path/to/ti2-equalizer.bin \
   --ti2-distortion-common /path/to/ti2-distortion-common.bin \
@@ -112,8 +113,14 @@ Soft and Medium require `ti2-distortion-primary.bin` at a48kHz Engine rate.
 Extract the complete immutable neighborhoods with
 `research/extract_distortion_primary_resource.py`. The CLI and MPC builder
 accept `--ti2-distortion-primary FILE`; both wrappers load that Content filename.
-Light, Hard and Wave Shaper remain separate recovery work. See the
+Light and Hard remain separate recovery work. See the
 [Soft/Medium contract](research/ti2-native-soft-medium-playback.md).
+
+Wave Shaper requires the existing `ti2-filter.tables` shaper/Drive/gain owner
+(version5 or later) and `ti2-distortion-primary.bin` graph controls at a48kHz
+Engine rate. Both wrappers load those files. The CLI and MPC builder use
+`--ti2-filters FILE --ti2-distortion-primary FILE`; missing either resource
+rejects selection. See the [Wave Shaper contract](research/ti2-native-wave-shaper-playback.md).
 
 Native Phaser editors use original raw212–218. Wet Phaser playback and possible
 Mix receivers require the private v2 Phaser resource at a 48 kHz engine rate;

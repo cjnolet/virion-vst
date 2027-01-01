@@ -1256,3 +1256,15 @@ complete immutable curve neighborhoods, coefficient design, PART publication,
 requires every Soft/Medium curve mask; it does not certify the outer Light/Hard
 neighbors. No fitted gain, buffering, latency or processing allocation is added.
 See the [Soft/Medium qualification](research/ti2-native-soft-medium-playback.md).
+
+
+`distortion_classic_word::WaveShaperStream` specializes the same maintained
+common legacy sample schedule as Digital/Rectifier, with separate6-only
+admission. `WaveShaperRuntime` binds the existing decoded FilterTables sine,
+Drive/gain owner and the primary bundle's graph coefficient controls. The pinned
+DSP Lab signed24 interpolation/transfer, shifted first-order filters, biquads
+and gain ramps retain original arithmetic. Virion owns the signed wrapping,
+129-cell reachability, control/resource epoch, topology and48kHz lifecycle.
+The broad wave-memory aperture stays unavailable. No fitted scale, buffering,
+latency or processing allocations are added. See the
+[Wave Shaper qualification](research/ti2-native-wave-shaper-playback.md).

@@ -2,16 +2,18 @@
 #include "ti2_distortion_classic_graph.hpp"
 
 namespace virion::ti2::distortion_classic_word {
-// Sample scheduling of56B80's Digital/Rectifier visits. Actual PART controls
+// Sample scheduling of56B80's separately admitted Digital/Rectifier or Wave visits.
+// Wave reads only the129 cells of the explicitly supplied sine-atlas epoch.
+// Actual PART controls
 // and histories are supplied at every vector, independently of graph lifetime.
 // No inferred panel law, buffering, fitted gain or allocation belongs here.
-class LegacyCommonStream final {
+template<bool WaveOnly> class CommonLegacySampleStream final {
 public:
     using Stereo=character::WordStereo;
-    static constexpr bool supports(unsigned selected)noexcept{return selected==5||selected==7;}
+    static constexpr bool supports(unsigned selected)noexcept{return WaveOnly?selected==6:(selected==5||selected==7);}
     bool construct(unsigned selected)noexcept {
         if(!supports(selected))return false;
-        *this=LegacyCommonStream{};selected_=selected;return true;
+        *this=CommonLegacySampleStream{};selected_=selected;return true;
     }
     bool active()const noexcept{return index_<64;}
     unsigned index()const noexcept{return index_;}
@@ -37,11 +39,15 @@ public:
         if(next.legacy_) {
             const auto control=commonLegacyControls(primary,common,next.legacy_,visit.legacy);
             if(!control)return false;next.gain_=control->gain;
-            if(next.legacy_==5) {
+            if(next.legacy_==5||next.legacy_==6) {
                 const auto coordinate=std::max<std::int64_t>(0,2*(std::int64_t(visit.legacy.y34)-0x400000));
                 const auto phase=16*coordinate;const auto at=unsigned(phase/unit);if(at>=8)return false;
                 next.drive_=transfer(rt::interpolateSigned24Accumulator(primary.drive[at],primary.drive[at+1],
                     Word((std::uint64_t(phase)&0xffffffu)>>1)));
+                if constexpr(WaveOnly)for(unsigned i=0;i<next.wave_.size();++i) {
+                    if(common.waveKnown[64+i]!=1)return false;
+                    next.wave_[i]=common.wave[64+i];
+                }
             } else {
                 const auto phase=rt::detail::floorShiftI64<8>(2*std::int64_t(std::max(0,visit.rectifierRateOffset))*0x1f00);
                 const auto at=unsigned(phase/unit)*2;const auto fraction=Word((std::uint64_t(phase)&0xffffffu)>>1);
@@ -102,6 +108,17 @@ public:
                 value=transfer(128*std::int64_t(value)*next.drive_);
                 value=transfer(16*std::int64_t(value)*unit);
                 sample=transfer(8*std::int64_t(value)*next.gain_);
+            } else if(next.legacy_==6) {
+                if constexpr(WaveOnly) {
+                    const auto pre=transfer(4*std::int64_t(sample)*next.drive_);
+                    const auto shifted=rawWord(std::int64_t(pre)*64);
+                    const auto phase=std::int64_t(0x400c2)*unit+128*std::int64_t(shifted);
+                    const auto index=rt::detail::floorShiftI64<24>(phase)-0x40082;
+                    if(index<0||index+1>=std::int64_t(next.wave_.size()))return {};
+                    const auto fraction=Word((std::uint64_t(phase)&0xffffffu)>>1);
+                    const auto shaped=transfer(rt::interpolateSigned24Accumulator(next.wave_[unsigned(index)],next.wave_[unsigned(index)+1],fraction));
+                    sample=transfer(2*std::int64_t(shaped)*next.gain_);
+                }
             } else if(next.legacy_==7) {
                 auto accumulator=4*std::int64_t(sample)*next.rectifierLevel_;
                 const auto limited=transfer(accumulator);
@@ -130,10 +147,13 @@ private:
     Word drive_=0,gain_=0,rectifierHP_=0,rectifierFeedback_=0,rectifierLevel_=0,rectification_=0;
     Word trebleCountdown_=0,highcutCountdown_=0;
     CommonLegacyState legacyHistory_{};
+    std::array<Word,WaveOnly?129:0> wave_{};
     character::FirstOrderCoefficients trebleCoefficients_{};character::BiquadCoefficients highcutCoefficients_{};
     std::array<character::FirstOrderState,2> treble_{};
     std::array<character::BiquadState,2> highcut_{};
     std::array<character::GainHistory,2> dry_{},wet_{};
     std::array<character::GainVector,2> dryVector_{},wetVector_{};
 };
+using LegacyCommonStream=CommonLegacySampleStream<false>;
+using WaveShaperStream=CommonLegacySampleStream<true>;
 } // namespace virion::ti2::distortion_classic_word

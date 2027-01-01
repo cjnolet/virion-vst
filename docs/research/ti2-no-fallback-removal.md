@@ -35,8 +35,11 @@ substitutes are deleted.
 The [native Soft/Medium playback](ti2-native-soft-medium-playback.md) now
 replaces selectors2/3 with the complete immutable primary neighborhoods,
 original graph arithmetic, PART publication and64-frame controls. The legacy
-and portable2/3 substitutes are deleted. Remaining distortion substitutes are
-Light1, Hard4 and Wave Shaper6; wider engine gaps remain open.
+and portable2/3 substitutes are deleted.
+The [native Wave Shaper playback](ti2-native-wave-shaper-playback.md) also
+replaces6 using the existing decoded sine/Drive/gain owner and native graph
+controls. Its fitted bus/High Cut and portable transfers are deleted. Remaining
+distortion substitutes are Light1 and Hard4; wider engine gaps remain open.
 
 The [native graph construction](ti2-native-graph-construction.md),
 [copied-code FX dispatch](ti2-native-relocated-fx.md) and

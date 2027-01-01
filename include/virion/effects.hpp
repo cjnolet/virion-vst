@@ -12,6 +12,7 @@
 #include "ti2_distortion_legacy_rate_runtime.hpp"
 #include "ti2_distortion_legacy_common_runtime.hpp"
 #include "ti2_distortion_primary_runtime.hpp"
+#include "ti2_distortion_wave_runtime.hpp"
 #include "ti2_distortion_spice_runtime.hpp"
 #include "ti2_equalizer_controls.hpp"
 #include "ti2_phaser_runtime.hpp"
@@ -106,7 +107,14 @@ public:
     }
     bool ti2LegacyCommonDistortionStarted()const noexcept{return nativeLegacyCommonDistortion_.started();}
     bool setTI2PrimaryDistortionTables(const ti2::distortion_classic_word::PrimaryTables* tables) {
-        return nativePrimaryDistortion_.setTables(tables);
+        std::optional<ti2::distortion_classic_word::WaveShaperTables> wave;
+        if(tables&&waveAtlas_&&waveAtlas_->hasParallelShaper) {
+            wave=ti2::distortion_classic_word::WaveShaperTables::bind(*tables,*waveAtlas_);
+            if(!wave)return false;
+        }
+        auto primary=nativePrimaryDistortion_;auto nextWave=nativeWaveShaper_;
+        if(!primary.setTables(tables)||!nextWave.setTables(wave?&*wave:nullptr))return false;
+        nativePrimaryDistortion_=std::move(primary);nativeWaveShaper_=std::move(nextWave);return true;
     }
     const ti2::distortion_classic_word::PrimaryTables* ti2PrimaryDistortionTables()const noexcept {
         return nativePrimaryDistortion_.tables();
@@ -115,6 +123,10 @@ public:
         return nativePrimaryDistortion_.supports(settings,researchModels_);
     }
     bool ti2PrimaryDistortionStarted()const noexcept{return nativePrimaryDistortion_.started();}
+    bool supportsTI2WaveShaperDistortion(const EffectsSettings& settings)const noexcept {
+        return nativeWaveShaper_.supports(settings,researchModels_);
+    }
+    bool ti2WaveShaperDistortionStarted()const noexcept{return nativeWaveShaper_.started();}
     bool setTI2SpiceDistortionTables(const ti2::distortion_spice_word::Tables* tables) {
         return nativeSpiceDistortion_.setTables(tables);
     }
@@ -227,6 +239,7 @@ public:
         nativeLegacyReducers_.prepare(rate_);
         nativeLegacyCommonDistortion_.prepare(rate_);
         nativePrimaryDistortion_.prepare(rate_);
+        nativeWaveShaper_.prepare(rate_);
         nativeSpiceDistortion_.prepare(rate_);
         phaser_.prepare(rate_);
         equalizer_.prepare(rate_);
@@ -291,10 +304,12 @@ public:
         nativeLegacyReducers_.setBase(baseSettings_,researchModels_);
         nativeLegacyCommonDistortion_.setBase(baseSettings_,researchModels_);
         nativePrimaryDistortion_.setBase(baseSettings_,researchModels_);
+        nativeWaveShaper_.setBase(baseSettings_,researchModels_);
         nativeModernReducers_.setMatrix(matrixOffsets_);
         nativeLegacyReducers_.setMatrix(matrixOffsets_);
         nativeLegacyCommonDistortion_.setMatrix(matrixOffsets_);
         nativePrimaryDistortion_.setMatrix(matrixOffsets_);
+        nativeWaveShaper_.setMatrix(matrixOffsets_);
         nativeSpiceDistortion_.setBase(baseSettings_,researchModels_);
         nativeSpiceDistortion_.setMatrix(matrixOffsets_);
         phaser_.setBase(baseSettings_,expanded_,researchModels_);
@@ -409,10 +424,18 @@ private:
     }
 public:
     void setPresets(const ti2::EffectPresets& value) { extended_.setPresets(value);room_.setPresets(value); }
-    void setTI2WaveShaperTables(const ti2::FilterTables& tables) {
-        tiDistortion_.setWaveShaperTables(tables);
+    bool setTI2WaveShaperTables(const ti2::FilterTables& tables) {
+        std::optional<ti2::distortion_classic_word::WaveShaperTables> wave;
+        if(const auto* primary=nativePrimaryDistortion_.tables();primary&&tables.hasParallelShaper) {
+            wave=ti2::distortion_classic_word::WaveShaperTables::bind(*primary,tables);
+            if(!wave)return false;
+        }
+        auto atlas=std::make_shared<const ti2::FilterTables>(tables);
+        if(!nativeWaveShaper_.setTables(wave?&*wave:nullptr))return false;
+        waveAtlas_=std::move(atlas);
         extended_.setClassicDelayColorTables(tables);
         room_.setFilterTables(tables);
+        return true;
     }
     void setTI2ClassicChorusRateCurve(const std::array<std::int32_t, 37>& decay) {
         classicChorusRateCurve_ = decay;
@@ -443,6 +466,7 @@ public:
         nativeLegacyReducers_.reset();
         nativeLegacyCommonDistortion_.reset();
         nativePrimaryDistortion_.reset();
+        nativeWaveShaper_.reset();
         nativeSpiceDistortion_.reset();
         phaser_.reset();
         equalizer_.reset();
@@ -505,6 +529,7 @@ private:
         nativeLegacyReducers_.setMatrix(matrixOffsets_);
         nativeLegacyCommonDistortion_.setMatrix(matrixOffsets_);
         nativePrimaryDistortion_.setMatrix(matrixOffsets_);
+        nativeWaveShaper_.setMatrix(matrixOffsets_);
         nativeSpiceDistortion_.setMatrix(matrixOffsets_);
         phaser_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & phaserModule)!=0);
         equalizer_.setMatrix(matrixOffsets_,expanded_ || (legacyModules_ & eqModule)!=0);
@@ -618,6 +643,7 @@ private:
         if(!nativeLegacyReducers_.supports(baseSettings_,researchModels_))return {};
         if(!nativeLegacyCommonDistortion_.supports(baseSettings_,researchModels_))return {};
         if(!nativePrimaryDistortion_.supports(baseSettings_,researchModels_))return {};
+        if(!nativeWaveShaper_.supports(baseSettings_,researchModels_))return {};
         if(!nativeSpiceDistortion_.supports(baseSettings_,researchModels_))return {};
         if(expanded_) {
             const bool originalInserts=importedTI_&&!researchModels_;
@@ -648,8 +674,6 @@ private:
         const bool carrierBank=extended_.usesTICarrierFilterBank();
         const bool wetCarrierBank=carrierBank && baseSettings_.filterBankEnabled && baseSettings_.filterBankMix>0;
         const bool equalizerAfterCarrier=equalizer && wetCarrierBank;
-        // Wave Shaper generates harmonics before the EQ bands.
-        const bool equalizerAfterShaper=equalizer && distortion && tiDistortion_.waveShaper() && !equalizerAfterCarrier;
         if(distortion&&!nativeDistortion)recordWetWork(EffectModule::distortion);
         Stereo result;
         if(nativeDistortion) {
@@ -667,17 +691,16 @@ private:
             // Qualified ordinary imported path: original EQ completes before the
             // output high-pass. Keep nonlinear/alternate routing cases separate.
             const bool eqBeforeHighpass=importedTI_ && !researchModels_ && equalizer &&
-                !distortion && !equalizerAfterCarrier && !equalizerAfterShaper;
+                !distortion && !equalizerAfterCarrier;
             if(!eqBeforeHighpass)input = busHighpass(input);
             result=researchModels_?extended_.processTICharacter(input):input;
-            if(equalizer && !equalizerAfterCarrier && !equalizerAfterShaper)result=processEqualizer(result);
+            if(equalizer && !equalizerAfterCarrier)result=processEqualizer(result);
             if(eqBeforeHighpass)result=busHighpass(result);
             if (distortion&&tiDistortion_.enabled()) {
                 result = processTIDistortion(result, c[drive], c[distortionMix]);
             } else if (distortion) {
                 result=processFallbackDistortion(result,c[drive],c[distortionMix],distortionType);
             }
-            if(equalizerAfterShaper)result=processEqualizer(result);
         }
         if(!baseSettings_.ti2CharacterRawValid)result=analogBoost_.process(result);
         if (postDistortionGain != 1.0) {
@@ -868,9 +891,14 @@ private:
         return output?*output:Stereo{};
     }
     bool nativeDistortionSelected()const noexcept {
-        return nativePrimaryDistortion_.selected()||nativeLegacyCommonDistortion_.selected()||nativeLegacyReducers_.selected()||nativeCommonDistortion_.selected()||nativeModernReducers_.selected()||nativeSpiceDistortion_.selected();
+        return nativeWaveShaper_.selected()||nativePrimaryDistortion_.selected()||nativeLegacyCommonDistortion_.selected()||nativeLegacyReducers_.selected()||nativeCommonDistortion_.selected()||nativeModernReducers_.selected()||nativeSpiceDistortion_.selected();
     }
     std::optional<Stereo> processNativeDistortion(Stereo input) {
+        if(nativeWaveShaper_.selected()) {
+            const auto result=nativeWaveShaper_.process(input);
+            if(result&&nativeWaveShaper_.wetWork())recordWetWork(EffectModule::distortion);
+            return result;
+        }
         if(nativeSpiceDistortion_.selected()) {
             const auto result=nativeSpiceDistortion_.process(input);
             if(result&&nativeSpiceDistortion_.wetWork())recordWetWork(EffectModule::distortion);
@@ -1022,6 +1050,8 @@ private:
     ti2::distortion_rate_word::LegacyRuntime nativeLegacyReducers_;
     ti2::distortion_classic_word::LegacyCommonRuntime nativeLegacyCommonDistortion_;
     ti2::distortion_classic_word::PrimaryRuntime nativePrimaryDistortion_;
+    ti2::distortion_classic_word::WaveShaperRuntime nativeWaveShaper_;
+    std::shared_ptr<const ti2::FilterTables> waveAtlas_;
     ti2::distortion_spice_word::Runtime nativeSpiceDistortion_;
     ti2::AnalogBoost analogBoost_;
     ti2::character::Bus nativeCharacter_;

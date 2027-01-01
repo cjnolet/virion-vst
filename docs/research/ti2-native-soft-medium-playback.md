@@ -4,7 +4,9 @@ Soft2 and Medium3 now use the recovered56B80 graph and P506DE/P0B62 curve
 interpolation through `PrimaryStream` and `PrimaryRuntime` in ordinary and
 expanded Effects, for authored and imported patches. Their analytic transfers,
 fitted gain rows and duplicate portable paths are deleted. Light1, Hard4 and
-Wave Shaper6 remain approximate. Wider engine fallback removal is incomplete.
+Wave Shaper6 remained approximate at this checkpoint. Subsequent
+[Wave Shaper playback](ti2-native-wave-shaper-playback.md) leaves Light1 and Hard4.
+Wider engine fallback removal is incomplete.
 
 Both Soft/Medium neighborhoods contain all1026 certified immutable words.
 The existing primary resource masks already distinguish these complete rows

@@ -232,6 +232,8 @@ public:
             throw std::invalid_argument("Native TI2 Digital/Rectifier require 48000 Hz");
         if(ti2::distortion_classic_word::PrimaryRuntime::selected(patch_.effects) && requested!=48000.)
             throw std::invalid_argument("Native TI2 Soft/Medium require 48000 Hz");
+        if(ti2::distortion_classic_word::WaveShaperRuntime::selected(patch_.effects) && requested!=48000.)
+            throw std::invalid_argument("Native TI2 Wave Shaper requires 48000 Hz");
         if(ti2::distortion_spice_word::Runtime::selected(patch_.effects) && requested!=48000.)
             throw std::invalid_argument("Native TI2 spice distortion requires 48000 Hz");
         if((ti2::character::required(patch_.effects)||effects_.ti2CharacterStarted())&&
@@ -316,11 +318,15 @@ public:
     }
     bool setTI2PrimaryDistortionTables(const ti2::distortion_classic_word::PrimaryTables* tables) {
         if(activeVoices()||(!tables&&(ti2::distortion_classic_word::PrimaryRuntime::selected(patch_.effects)||
-            effects_.ti2PrimaryDistortionStarted())))return false;
+            ti2::distortion_classic_word::WaveShaperRuntime::selected(patch_.effects)||
+            effects_.ti2WaveShaperDistortionStarted()||effects_.ti2PrimaryDistortionStarted())))return false;
         return effects_.setTI2PrimaryDistortionTables(tables);
     }
     bool supportsTI2PrimaryDistortion(const Patch& patch)const noexcept {
         return effects_.supportsTI2PrimaryDistortion(patch.effects);
+    }
+    bool supportsTI2WaveShaperDistortion(const Patch& patch)const noexcept {
+        return effects_.supportsTI2WaveShaperDistortion(patch.effects);
     }
     bool setTI2SpiceDistortionTables(const ti2::distortion_spice_word::Tables* tables) {
         if(activeVoices()||(!tables&&(ti2::distortion_spice_word::Runtime::selected(patch_.effects)||
@@ -396,8 +402,8 @@ public:
     // control-lifetime fixes are automatic and do not need this profile.
     bool setTI2EffectResearchModels(bool enabled){
         const bool retainedNative=(patch_.effects.ti2PhaserRawValid && effects_.ti2PhaserAllocated()) ||
-            (patch_.effects.ti2EqualizerRawValid && effects_.ti2EqualizerStarted()) || effects_.ti2CharacterStarted() || effects_.ti2CommonDistortionStarted() || effects_.ti2PrimaryDistortionStarted() || effects_.ti2LegacyCommonDistortionStarted() || effects_.ti2LegacyReducersStarted() || effects_.ti2ModernReducersStarted() || effects_.ti2SpiceDistortionStarted();
-        if(activeVoices() || (enabled && (ti2::distortion_classic_word::PrimaryRuntime::selected(patch_.effects)||ti2::distortion_classic_word::LegacyCommonRuntime::selected(patch_.effects)||ti2::distortion_spice_word::Runtime::selected(patch_.effects)||ti2::distortion_rate_word::LegacyRuntime::selected(patch_.effects)||ti2::distortion_rate_word::ModernRuntime::selected(patch_.effects)||ti2::distortion_classic_word::CommonRuntime::selected(patch_.effects)||ti2_phaser::required(patch_)||ti2::equalizer::required(patch_)||ti2::character::required(patch_.effects)||retainedNative)))return false;
+            (patch_.effects.ti2EqualizerRawValid && effects_.ti2EqualizerStarted()) || effects_.ti2CharacterStarted() || effects_.ti2CommonDistortionStarted() || effects_.ti2WaveShaperDistortionStarted() || effects_.ti2PrimaryDistortionStarted() || effects_.ti2LegacyCommonDistortionStarted() || effects_.ti2LegacyReducersStarted() || effects_.ti2ModernReducersStarted() || effects_.ti2SpiceDistortionStarted();
+        if(activeVoices() || (enabled && (ti2::distortion_classic_word::WaveShaperRuntime::selected(patch_.effects)||ti2::distortion_classic_word::PrimaryRuntime::selected(patch_.effects)||ti2::distortion_classic_word::LegacyCommonRuntime::selected(patch_.effects)||ti2::distortion_spice_word::Runtime::selected(patch_.effects)||ti2::distortion_rate_word::LegacyRuntime::selected(patch_.effects)||ti2::distortion_rate_word::ModernRuntime::selected(patch_.effects)||ti2::distortion_classic_word::CommonRuntime::selected(patch_.effects)||ti2_phaser::required(patch_)||ti2::equalizer::required(patch_)||ti2::character::required(patch_.effects)||retainedNative)))return false;
         effects_.setTI2ResearchModels(enabled);return true;
     }
     bool ti2EffectResearchModels()const{return effects_.ti2ResearchModels();}
@@ -482,6 +488,7 @@ public:
     }
     bool setTI2FilterTables(const ti2::FilterTables& tables) {
         if(activeVoices() || (sampleRate_!=44100 && sampleRate_!=48000))return false;
+        if((ti2::distortion_classic_word::WaveShaperRuntime::selected(patch_.effects)||effects_.ti2WaveShaperDistortionStarted())&&!tables.hasParallelShaper)return false;
         const auto valid=[](const auto& values) {
             return std::all_of(values.begin(),values.end(),[](auto word){return word>=-8388608 && word<=8388607;});
         };
@@ -530,8 +537,8 @@ public:
                    !std::is_sorted(gain.rbegin(),gain.rend()))return false;
             }
         }
+        if(!effects_.setTI2WaveShaperTables(tables))return false;
         ti2FilterTables_=tables;ti2FiltersLoaded_=true;
-        effects_.setTI2WaveShaperTables(tables);
         ++filterTableGeneration_;invalidateFilterDesignCache();
         for(auto& voice:voices_)for(auto& lane:voice.lanes){lane.filter1={};lane.filter2={};lane.saturation={};}
         refreshPatchComplexity();
@@ -643,7 +650,7 @@ public:
         arpPatterns_ = patterns; return true;
     }
     bool setPatch(Patch patch) {
-        if(patch.ti2ControlSmoothMode>20 || !supportsTI2PrimaryDistortion(patch) || !supportsTI2LegacyCommonDistortion(patch) || !supportsTI2LegacyReducers(patch) || !supportsTI2SpiceDistortion(patch) || !supportsTI2ModernReducers(patch) || !supportsTI2CommonDistortion(patch) || !supportsTI2Phaser(patch) || !supportsTI2Equalizer(patch) || !supportsTI2AnalogBoost(patch) || !supportsTI2Character(patch))return false;
+        if(patch.ti2ControlSmoothMode>20 || !supportsTI2WaveShaperDistortion(patch) || !supportsTI2PrimaryDistortion(patch) || !supportsTI2LegacyCommonDistortion(patch) || !supportsTI2LegacyReducers(patch) || !supportsTI2SpiceDistortion(patch) || !supportsTI2ModernReducers(patch) || !supportsTI2CommonDistortion(patch) || !supportsTI2Phaser(patch) || !supportsTI2Equalizer(patch) || !supportsTI2AnalogBoost(patch) || !supportsTI2Character(patch))return false;
         // An authored TI2 envelope must not silently become a portable ADSR
         // when its original coefficient resource is unavailable.
         if((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !ti2TablesLoaded_)return false;

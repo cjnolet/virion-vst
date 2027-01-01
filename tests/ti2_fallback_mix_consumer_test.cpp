@@ -5,6 +5,7 @@
 #include "ti2_distortion_legacy_rate_fixture.hpp"
 #include "ti2_distortion_legacy_common_fixture.hpp"
 #include "ti2_distortion_primary_fixture.hpp"
+#include "ti2_distortion_wave_fixture.hpp"
 #include "ti2_distortion_spice_fixture.hpp"
 #include <array>
 #include <cstdlib>
@@ -41,6 +42,7 @@ std::vector<Stereo> render(unsigned kind, unsigned type, unsigned rawMix,
     const auto old=distortion_native_fixture::legacyRateTables();check(fx.setTI2LegacyReducerTables(&old),"legacy reducer resource rejected");
     const auto legacyCommon=distortion_native_fixture::legacyCommonTables();check(fx.setTI2LegacyCommonDistortionTables(&legacyCommon),"Digital/Rectifier resource rejected");
     const auto primary=distortion_native_fixture::primaryTables();check(fx.setTI2PrimaryDistortionTables(&primary),"Soft/Medium resource rejected");
+    check(fx.setTI2WaveShaperTables(distortion_native_fixture::waveAtlas()),"Wave Shaper atlas rejected");
     auto s = settings(kind, type, rawMix);
     fx.setSettings(s, 120., true, kind != 1);
     std::vector<Stereo> result(1024);
@@ -65,25 +67,19 @@ std::vector<Stereo> render(unsigned kind, unsigned type, unsigned rawMix,
 
 void verifyStaticLaw() {
     const auto tables=distortion_native_fixture::modernTables();
+    const auto primary=distortion_native_fixture::primaryTables();const auto atlas=distortion_native_fixture::waveAtlas();
+    const auto waveTables=distortion_native_fixture::waveTables();
     for(double rate:{44100.,48000.,96000.})for(unsigned type:{6u,18u})
     for(unsigned raw:{0u,1u,64u,76u,126u,127u}) {
-        Effects fx;fx.prepare(rate);check(fx.setTI2ModernReducerTables(&tables),"native reducer resource binds");
+        Effects fx;fx.prepare(rate);check(fx.setTI2ModernReducerTables(&tables)&&fx.setTI2PrimaryDistortionTables(&primary)&&fx.setTI2WaveShaperTables(atlas),"native distortion resources bind");
         auto s=settings(0,type,raw);fx.setSettings(s,120.,true,true);
-        ti2::distortion_rate_word::ModernRuntime native;native.prepare(rate);
-        check(native.setTables(&tables),"native reducer reference binds");native.setBase(s,false);
-        check(fx.supportsTI2ModernReducers(s)==(type!=18||rate==48000.),"native reducer admission is explicit");
-        const double weight=raw==127?1.:raw/128.;
+        ti2::distortion_rate_word::ModernRuntime reducer;reducer.prepare(rate);check(reducer.setTables(&tables),"native reducer reference binds");reducer.setBase(s,false);
+        ti2::distortion_classic_word::WaveShaperRuntime wave;wave.prepare(rate);check(wave.setTables(&waveTables),"native Wave Shaper reference binds");wave.setBase(s,false);
         for(unsigned i=0;i<257;++i) {
             const double x=.2*std::sin(2*pi*347*i/rate);const Stereo input{x,-.7*x};const auto out=fx.process(input);
-            if(type==18) {
-                const auto expected=native.process(input);
-                if(rate!=48000.) {check(!expected&&out.left==0&&out.right==0,"unavailable reducer cannot choose a substitute");continue;}
-                check(expected&&out.left==expected->left&&out.right==expected->right,"ordinary reducer consumes its full native Mix graph");
-            } else {
-                const auto expected=[&](double sample){return (1.-weight)*sample+weight*std::tanh(5.*sample)/std::tanh(5.);};
-                check(std::abs(out.left-expected(input.left))<1e-14&&std::abs(out.right-expected(input.right))<1e-14,
-                      "remaining Wave Shaper fallback retains its declared mix law");
-            }
+            const auto expected=type==6?wave.process(input):reducer.process(input);
+            if(rate!=48000.) {check(!expected&&out.left==0&&out.right==0,"unavailable native distortion cannot choose a substitute");continue;}
+            check(expected&&out.left==expected->left&&out.right==expected->right,"ordinary distortion consumes its full native Mix graph");
         }
     }
 }

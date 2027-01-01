@@ -8,6 +8,7 @@
 #include "ti2_distortion_legacy_rate_fixture.hpp"
 #include "ti2_distortion_legacy_common_fixture.hpp"
 #include "ti2_distortion_primary_fixture.hpp"
+#include "ti2_distortion_wave_fixture.hpp"
 #include "ti2_distortion_spice_fixture.hpp"
 #include <cstdlib>
 #include <iostream>
@@ -57,7 +58,8 @@ void verifyTICabinetOrder() {
         const bool nativeLegacy=ti2::distortion_rate_word::LegacyStream::supports(distortionType);
         const bool nativeLegacyCommon=ti2::distortion_classic_word::LegacyCommonStream::supports(distortionType);
         const bool nativePrimary=ti2::distortion_classic_word::PrimaryStream::supports(distortionType);
-        const bool nativeWord=nativeCommon||nativeReducer||nativeSpice||nativeLegacy||nativeLegacyCommon||nativePrimary;
+        const bool nativeWave=ti2::distortion_classic_word::WaveShaperStream::supports(distortionType);
+        const bool nativeWord=nativeWave||nativeCommon||nativeReducer||nativeSpice||nativeLegacy||nativeLegacyCommon||nativePrimary;
         const auto nativeTables=distortion_native_fixture::commonTables();
         const auto reducerTables=distortion_native_fixture::modernTables();
         const auto spiceTables=distortion_native_fixture::spiceTables();
@@ -87,6 +89,11 @@ void verifyTICabinetOrder() {
         if(nativePrimary) {
             check(combined.setTI2PrimaryDistortionTables(&primaryTables)&&mint.setTI2PrimaryDistortionTables(&primaryTables),"native Soft/Medium resources bind");
             if(rate!=48000.) {check(!combined.supportsTI2PrimaryDistortion(settings),"Soft/Medium unsupported rate rejects");continue;}
+        }
+        if(nativeWave) {
+            const auto atlas=distortion_native_fixture::waveAtlas();
+            check(combined.setTI2PrimaryDistortionTables(&primaryTables)&&mint.setTI2PrimaryDistortionTables(&primaryTables)&&combined.setTI2WaveShaperTables(atlas)&&mint.setTI2WaveShaperTables(atlas),"native Wave Shaper resource owners bind");
+            if(rate!=48000.) {check(!combined.supportsTI2WaveShaperDistortion(settings),"Wave Shaper unsupported rate rejects");continue;}
         }
         cabinet.prepare(rate);
         combined.setSettings(settings,120.,true,true);
@@ -126,6 +133,7 @@ void verifyTICabinetOrder() {
         ti2::distortion_rate_word::LegacyRuntime legacyDry;
         ti2::distortion_classic_word::LegacyCommonRuntime legacyCommonDry;
         ti2::distortion_classic_word::PrimaryRuntime primaryDry;
+        ti2::distortion_classic_word::WaveShaperRuntime waveDry;
         if(nativeWord) {
             nativeDry.prepare(rate);check(nativeDry.setTables(&nativeTables),"native dry reference binds");nativeDry.setBase(dryMint,false);cabinet.reset();
             reducerDry.prepare(rate);check(reducerDry.setTables(&reducerTables),"native reducer dry reference binds");reducerDry.setBase(dryMint,false);
@@ -133,13 +141,14 @@ void verifyTICabinetOrder() {
             legacyDry.prepare(rate);check(legacyDry.setTables(&legacyTables),"native legacy dry reference binds");legacyDry.setBase(dryMint,false);
             legacyCommonDry.prepare(rate);check(legacyCommonDry.setTables(&legacyCommonTables),"native Digital/Rectifier dry reference binds");legacyCommonDry.setBase(dryMint,false);
             primaryDry.prepare(rate);check(primaryDry.setTables(&primaryTables),"native Soft/Medium dry reference binds");primaryDry.setBase(dryMint,false);
+            const auto wave=distortion_native_fixture::waveTables();waveDry.prepare(rate);check(waveDry.setTables(&wave),"native Wave Shaper dry reference binds");waveDry.setBase(dryMint,false);
         }
         for (unsigned frame=0; frame<1024; ++frame) {
             const Stereo input{frame==0?.1:0.,frame==40?-.07:0.};
             const auto off=combined.process(input);
             const auto zeroMix=mint.process(input);
             if(nativeWord) {
-                const auto wordDry=nativePrimary?primaryDry.process(input):nativeLegacyCommon?legacyCommonDry.process(input):nativeLegacy?legacyDry.process(input):nativeCommon?nativeDry.process(input):nativeReducer?reducerDry.process(input):spiceDry.process(input);check(bool(wordDry),"native Mix0 reference runs");
+                const auto wordDry=nativeWave?waveDry.process(input):nativePrimary?primaryDry.process(input):nativeLegacyCommon?legacyCommonDry.process(input):nativeLegacy?legacyDry.process(input):nativeCommon?nativeDry.process(input):nativeReducer?reducerDry.process(input):spiceDry.process(input);check(bool(wordDry),"native Mix0 reference runs");
                 const auto expected=cabinet.process(*wordDry);
                 check(expected.left==zeroMix.left&&expected.right==zeroMix.right,"Cabinet consumes native Mix0 word output");
             } else check(off.left==zeroMix.left && off.right==zeroMix.right,
@@ -574,6 +583,7 @@ void verifyLegacyTIDistortion() {
     const auto legacyTables=distortion_native_fixture::legacyRateTables();check(fx.setTI2LegacyReducerTables(&legacyTables)&&dryReference.setTI2LegacyReducerTables(&legacyTables),"legacy reducer resources bind");
     const auto legacyCommonTables=distortion_native_fixture::legacyCommonTables();check(fx.setTI2LegacyCommonDistortionTables(&legacyCommonTables)&&dryReference.setTI2LegacyCommonDistortionTables(&legacyCommonTables),"Digital/Rectifier resources bind");
     const auto primaryTables=distortion_native_fixture::primaryTables();check(fx.setTI2PrimaryDistortionTables(&primaryTables)&&dryReference.setTI2PrimaryDistortionTables(&primaryTables),"Soft/Medium resources bind");
+    const auto atlas=distortion_native_fixture::waveAtlas();check(fx.setTI2WaveShaperTables(atlas)&&dryReference.setTI2WaveShaperTables(atlas),"Wave Shaper decoded atlas binds");
     auto settings = dry();
     settings.expanded = false;
     settings.distortionType = 11;
@@ -851,13 +861,14 @@ void verifyDeferredDistortionPatchVolume() {
     for(auto* engine:{direct.get(),bank.get(),quiet.get()}) {
         check(engine->setTI2CommonDistortionTables(&commonTables),"deferred native distortion resources bind");
         const auto primaryTables=distortion_native_fixture::primaryTables();check(engine->setTI2PrimaryDistortionTables(&primaryTables),"deferred native Soft/Medium resources bind");
+        check(engine->setTI2FilterTables(distortion_native_fixture::waveEngineAtlas()),"deferred native Wave Shaper atlas binds");
         check(engine->setTI2ModernReducerTables(&reducerTables),"deferred native reducer resources bind");
         const auto spiceTables=distortion_native_fixture::spiceTables();check(engine->setTI2SpiceDistortionTables(&spiceTables),"deferred native spice resources bind");
     }
     std::array<float,frames> left{},right{},bankLeft{},bankRight{},quietLeft{},quietRight{};
     std::array<Stereo,frames> signal{};
     std::array<double,frames> patchVolumes{};
-    for (const auto type : {1u,2u,3u,4u,13u,16u,18u,19u,20u,21u,22u,23u,24u,25u}) {
+    for (const auto type : {1u,2u,3u,4u,6u,13u,16u,18u,19u,20u,21u,22u,23u,24u,25u}) {
         for (auto* engine : {direct.get(),bank.get(),quiet.get()}) {
             engine->panic();
             Patch patch;
@@ -1186,7 +1197,7 @@ int main(){
     check(response(30,-12,0)<.3,"low shelf attenuates lows");
     check(std::abs(response(40,0,-12)-1)<.01,"high shelf leaves distant lows at unity");
     check(response(18000,0,-12)<.32,"high shelf attenuates highs");
-    Effects fx;fx.prepare(48000);const auto primaryTables=distortion_native_fixture::primaryTables();check(fx.setTI2PrimaryDistortionTables(&primaryTables),"ordinary Soft/Medium resources bind");const auto legacyCommonTables=distortion_native_fixture::legacyCommonTables();check(fx.setTI2LegacyCommonDistortionTables(&legacyCommonTables),"ordinary Digital/Rectifier resources bind");const auto legacyTables=distortion_native_fixture::legacyRateTables();check(fx.setTI2LegacyReducerTables(&legacyTables),"ordinary legacy reducer resources bind");const auto spiceTables=distortion_native_fixture::spiceTables();check(fx.setTI2SpiceDistortionTables(&spiceTables),"ordinary spice resource binds");const auto reducerTables=distortion_native_fixture::modernTables();check(fx.setTI2ModernReducerTables(&reducerTables),"ordinary reducer resource binds");const auto commonTables=distortion_native_fixture::commonTables();check(fx.setTI2CommonDistortionTables(&commonTables),"ordinary native common resource binds");fx.setSettings(dry());const auto baseline=render(fx);
+    Effects fx;fx.prepare(48000);const auto primaryTables=distortion_native_fixture::primaryTables();check(fx.setTI2PrimaryDistortionTables(&primaryTables),"ordinary Soft/Medium resources bind");check(fx.setTI2WaveShaperTables(distortion_native_fixture::waveAtlas()),"ordinary Wave Shaper atlas binds");const auto legacyCommonTables=distortion_native_fixture::legacyCommonTables();check(fx.setTI2LegacyCommonDistortionTables(&legacyCommonTables),"ordinary Digital/Rectifier resources bind");const auto legacyTables=distortion_native_fixture::legacyRateTables();check(fx.setTI2LegacyReducerTables(&legacyTables),"ordinary legacy reducer resources bind");const auto spiceTables=distortion_native_fixture::spiceTables();check(fx.setTI2SpiceDistortionTables(&spiceTables),"ordinary spice resource binds");const auto reducerTables=distortion_native_fixture::modernTables();check(fx.setTI2ModernReducerTables(&reducerTables),"ordinary reducer resource binds");const auto commonTables=distortion_native_fixture::commonTables();check(fx.setTI2CommonDistortionTables(&commonTables),"ordinary native common resource binds");fx.setSettings(dry());const auto baseline=render(fx);
     // Each implemented family has an audible, deterministic path and full reset.
     unsigned variants=0;
     const auto verify=[&](EffectsSettings s){fx.reset();fx.setSettings(s);const auto a=render(fx);check(difference(a,baseline)>.1,"effect variant changes audio");fx.reset();fx.setSettings(s);check(difference(a,render(fx))==0,"effect reset repeats exactly");++variants;};

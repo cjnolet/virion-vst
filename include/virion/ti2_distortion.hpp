@@ -10,8 +10,8 @@
 #include "ti2_analog.hpp"
 
 namespace virion::ti2 {
-// Remaining legacy approximations: Light1, Hard4 and Wave Shaper6.
-// Soft2, Medium3, Digital5, Rectifier7 and selectors8..25 have no implementation
+// Remaining legacy approximations: Light1 and Hard4.
+// Soft2, Medium3, Digital5, Wave Shaper6, Rectifier7 and selectors8..25 have no implementation
 // here: Effects routes them exclusively to recovered native graphs.
 // Coefficients and shaper nodes are generated here from their control laws.
 class LegacyDistortion {
@@ -25,21 +25,8 @@ public:
         reset();
     }
 
-    void setWaveShaperTables(const FilterTables& tables) {
-        waveShaperLoaded_=tables.hasParallelShaper;
-        if(waveShaperLoaded_) {
-            waveShaperCurve_=tables.shaperCurve;
-            waveShaperPreGain_=tables.hardInputGain;
-            waveShaperPostGain_=tables.shaperOutputGain;
-        }
-        if(type_==6)reset();
-    }
-
-    void configure(unsigned type, double highCutHz, bool ordinaryImported = false, double /*tone*/ = 0.0, double /*treble*/ = 0.0, double /*rawQuality*/ = -1.0) {
-        const bool waveShaper = type == 6 && ordinaryImported && waveShaperLoaded_ &&
-            rate_ == 48000.0;
-        const auto next = (type == 1 || type == 4) ||
-            waveShaper ? type : 0;
+    void configure(unsigned type, double highCutHz, bool /*ordinaryImported*/ = false, double /*tone*/ = 0.0, double /*treble*/ = 0.0, double /*rawQuality*/ = -1.0) {
+        const auto next = type == 1 || type == 4 ? type : 0;
         const bool changedType = next != type_;
         if (changedType) reset();
         type_ = next;
@@ -47,7 +34,6 @@ public:
     }
 
     bool enabled() const { return type_ != 0; }
-    bool waveShaper() const noexcept { return type_ == 6; }
     // Patch Volume follows the nonlinear insert for the remaining Light/Hard modes.
     bool volumeFollowsShaper() const noexcept { return type_ == 1 || type_ == 4; }
 
@@ -59,7 +45,6 @@ public:
     }
 
     void reset() {
-        cutState_ = {};
         for (auto& delay : wetDelay_) delay.reset();
         lastDrive_ = -1.0;
     }
@@ -75,15 +60,7 @@ public:
         for (unsigned channel = 0; channel < out.size(); ++channel) {
             auto value = input[channel];
             if (!std::isfinite(value)) value = 0.0;
-            if (type_ == 6) {
-                const auto sample = std::clamp(std::floor(value*waveShaperBusScale_*8388608.0),
-                                               -8388608.0,8388607.0);
-                // The insert doubles the interpolated pre-drive before the
-                // shared wrapped table. Its output multiplier is half scale.
-                const auto driven = filterWord(4*int64_t(sample)*waveShaperPreWord_);
-                const auto wet = shaperSaturation(waveShaperCurve_,driven,waveShaperPostWord_);
-                out[channel] = applyHighCut(wet/(8388608.0*waveShaperBusScale_),channel);
-            } else if (type_ == 1 || type_ == 4) {
+            if (type_ == 1 || type_ == 4) {
                 const auto& curve = curveBank()[type_ == 4 ? 1 : 0][value < 0.0 ? 0 : 1];
                 const double coordinate = std::min(std::abs(value * preGain_), 256.0);
                 const auto bottom = std::min(255u, unsigned(coordinate));
@@ -102,34 +79,10 @@ public:
     }
 
 private:
-    double applyHighCut(double wet,unsigned channel) {
-        if (!cutActive_) return wet;
-        auto& state=cutState_[channel];
-        return dsp_lab::runtime::biquadTransposed(wet,cutB0_,2.0*cutB0_,cutB0_,
-            cutA1_,cutA2_,state[0],state[1],1e-30);
-    }
-
     void configureHighCut(double hz) {
         highCutHz_ = hz;
         const auto position = hz >= 20000.0 ? 127.0 :
             std::clamp(12.7 * std::log2(hz / 20.0), 0.0, 127.0);
-        if (type_ == 6) {
-            // These inserts use a two-pole Butterworth low pass after
-            // shaping. Higher High Cut values lower its corner frequency.
-            constexpr auto pi = 3.14159265358979323846;
-            const auto corner = 33400.0 * std::exp2(-position / 24.0);
-            cutActive_ = position >= 12.0 && corner < rate_ * .5;
-            if (cutActive_) {
-                const auto g = std::tan(pi * corner / rate_);
-                const auto g2 = g * g;
-                const auto k = std::sqrt(2.0) * g;
-                const auto normalize = 1.0 / (1.0 + k + g2);
-                cutB0_ = g2 * normalize;
-                cutA1_ = 2.0 * (g2 - 1.0) * normalize;
-                cutA2_ = (1.0 - k + g2) * normalize;
-            } else cutState_ = {};
-            return;
-        }
         // Interpolate the measured wet group delay at the control points.
         // High Cut zero bypasses this stage. This models the delay component
         // of High Cut.
@@ -161,8 +114,8 @@ private:
     using GainBank = std::array<std::array<double, 9>, 3>;
     static const GainBank& gainBank() {
         static const auto gains = [] {
-            // The four voicing curves express attenuation in dB at the
-            // control knots. Digital uses its own gain curve.
+            // The remaining Light/Hard curves express attenuation in dB
+            // at the control knots.
             constexpr double profile[2][3]{
                 {-11.502877,-4.544533,4.520526}, {-5.578676,.370376,1.107828}
             };
@@ -183,17 +136,6 @@ private:
 
     void update(double raw) {
         const double q = raw / 128.0;
-        if (type_ == 6) {
-            const double position = 8.0*q;
-            const auto index = std::min(7u,unsigned(position));
-            const double fraction = position-index;
-            const auto interpolate = [index,fraction](const auto& nodes) {
-                return nodes[index]+fraction*(nodes[index+1]-nodes[index]);
-            };
-            waveShaperPreWord_=int32_t(std::floor(interpolate(waveShaperPreGain_)));
-            waveShaperPostWord_=int32_t(std::floor(.5*interpolate(waveShaperPostGain_)));
-            return;
-        }
         if (type_ == 1 || type_ == 4) {
             const double position = 8.0 * q;
             const auto node = std::min(7u, unsigned(position));
@@ -212,19 +154,10 @@ private:
 
     }
 
-    std::array<int32_t,130> waveShaperCurve_{};
-    std::array<int32_t,9> waveShaperPreGain_{},waveShaperPostGain_{};
-    int32_t waveShaperPreWord_=0,waveShaperPostWord_=0;
-    bool waveShaperLoaded_=false;
-    std::array<std::array<double,2>,2> cutState_{};
     std::array<dsp_lab::runtime::DelayLine<double>, 2> wetDelay_;
-    // Remaining fitted Wave Shaper boundary, pending its native replacement.
-    static constexpr double waveShaperBusScale_ = .30545;
     unsigned type_ = 0;
     double rate_ = 48000.0, highCutHz_ = 20.0, shaperDelay_ = 0.0;
     double lastDrive_ = -1.0;
     double preGain_ = 1.0, postGain_ = 1.0;
-    bool cutActive_ = false;
-    double cutB0_ = 0.0, cutA1_ = 0.0, cutA2_ = 0.0;
 };
 } // namespace virion::ti2
