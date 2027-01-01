@@ -15,6 +15,22 @@ coalescing. Missing words, capacity, graph rejection, unexpected continuations
 and exhausted budgets reject the current stage atomically. This does not undo
 previous successful stages that the caller has already published.
 
+The [retained P565BA path](ti2-native-compiled-work.md) also accepts an
+actual compiler plan and follows the live records published by P543D0.
+`Engine::processTI2CanonicalRetainedWork` joins a single original work
+transition or work call to the same dispatcher. In that entry point the
+supervisor runs the prefix and ring-meter return once, and the threaded
+nodes use its pending allocation and RAM stores. The single-call interface
+shares the supervisor's fixed journal capacity. In the 512-frame mixed
+reference case it rejects capacity without publishing. The staged interface
+passes that comparison with 8,513 ordered stores across 16 stages.
+
+Use `Cursor::forTransition()` to begin the staged path at P0F51, or pass
+`0x543d0` for its already selected transition. Allocation and the live
+record copy publish before the P0F59 prefix. When P543D0 temporarily
+changes block geometry, restoration follows the P0F60 return in a separate
+stage. All stages use the same live program and work-record identity.
+
 The P55267 ring meter reads the actual supplied R7 and canonical ring words.
 Native elapsed CPU time, host block sizes and guessed hardware responses are
 not substitutes for those inputs.
