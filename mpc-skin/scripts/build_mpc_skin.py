@@ -514,7 +514,12 @@ def build(sdk, *, native_tabs=False):
                           shared_label('value',byid[p['id']+'.readout'],88 if w==136 else 82,14 if w==136 else 16)]
             elif style=='mixerSelect':
                 children=[label('name',title,'12 0 112 48',16,'fff4f3ef'),label('value',None,'132 0 108 48',20,'fff4f3ef','Value'),label('arrow','v','248 0 24 48',18,'fff4f3ef')]
-            elif style in ('sourceFMMode','filterSelect'):
+            elif style=='sourceFMMode':
+                value_x=mpc_source_panels.FM_MODE_VALUE_X
+                children=[label('name',title,f'12 0 {value_x-24} {h}',mpc_source_panels.OSC_PICKER_LABEL_SIZE,'ffb8bac0'),
+                          label('value',None,f'{value_x} 0 {w-value_x-40} {h}',mpc_source_panels.OSC_LABEL_SIZE,'fff4f3ef','Value'),
+                          label('arrow','v',f'{w-28} 0 20 {h}',mpc_source_panels.OSC_PICKER_LABEL_SIZE,'fff4f3ef')]
+            elif style=='filterSelect':
                 body=key+'Body'
                 define(body,[label('value',None,f'12 0 {w-52} 48',16 if w<200 else 20,'fff4f3ef','Value'),label('arrow','v',f'{w-28} 0 20 48',18,'fff4f3ef')],
                     [ui.action('Mouse Down','Q-Link',f'Parameter {qlink}' if qlink is not None else 'Data'),ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')])
@@ -558,18 +563,24 @@ def build(sdk, *, native_tabs=False):
                     value_y=min(value_y,h-value_height)
                     diameter=min(diameter,value_y-dial_y-2)
                 title_size=16 if overview else 12 if w<=mpc_source_grid.SECTION_CONTROL_WIDTH else 14
+                value_size=14 if tight else 18 if overview or p['kind']=='bool' else 16
                 if oscillator_dial:
                     dial_y,diameter,value_y,value_height=mpc_source_panels.oscillator_dial_geometry(w,h)
                     label_height=dial_y
-                    filmstrip_size,title_size=80,16
+                    filmstrip_size=80
+                    title_size=mpc_source_panels.OSC_LABEL_SIZE
+                    value_size=mpc_source_panels.OSC_VALUE_SIZE
                 children=[label('name',title,f'0 0 {w} {label_height}',title_size,'fff4f3ef',align='horizontallyCentred verticallyCentred')]
-                if p['kind']=='bool':children.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),f'{(w-100)//2} 26 100 48','Yes','Show','Always'))
+                if p['kind']=='bool':
+                    on,off=((mpc_extra_panels.FX_SWITCH_ON,mpc_extra_panels.FX_SWITCH_OFF)
+                            if oscillator_dial else ('chip-on.png','chip-off.png'))
+                    children.append(ui.entry('toggle','Button',ui.button_data(on,off,1,1),
+                                             f'{(w-100)//2} 26 100 48','Yes','Show','Always'))
                 else:children.append(ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-{filmstrip_size}-{"bi" if bipolar else "uni"}.png',127),f'{(w-diameter)//2} {dial_y} {diameter} {diameter}','No','Show','Always'))
                 # Menu rotaries keep their own readout scene, so they retain the
                 # plain dial styling instead of acquiring a dropdown background.
                 inline=flat_readout or (native_tabs and not has_options and p['kind']!='bool')
-                value_label=readout(f'0 {value_y if inline else 0} {w} {value_height}',
-                                    14 if tight else 18 if overview or p['kind']=='bool' else 16,
+                value_label=readout(f'0 {value_y if inline else 0} {w} {value_height}',value_size,
                                     align='horizontallyCentred verticallyCentred')
                 if inline:
                     if p['kind']!='bool':children.append(value_label)
@@ -613,7 +624,7 @@ def build(sdk, *, native_tabs=False):
                 diameter=min(filmstrip_size,value_y-dial_y-2) if native_tabs else filmstrip_size
                 if oscillator_dial:
                     dial_y,diameter,value_y,value_height=mpc_source_panels.oscillator_dial_geometry(w,h)
-                    filmstrip_size,value_size=80,16
+                    filmstrip_size,value_size=80,mpc_source_panels.OSC_VALUE_SIZE
                 children=[ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-{filmstrip_size}-uni.png',127),
                                    f'{(w-diameter)//2} {dial_y} {diameter} {diameter}','No','Show','Always'),
                           readout(f'0 {value_y} {w} {value_height}',value_size,align='horizontallyCentred verticallyCentred')]
@@ -626,13 +637,13 @@ def build(sdk, *, native_tabs=False):
                 children=[label('name',title,f'0 0 {w} 22',14,'fff4f3ef',align='horizontallyCentred verticallyCentred')]
                 if oscillator_dial:
                     dial_y,diameter,value_y,value_height=mpc_source_panels.oscillator_dial_geometry(w,h)
-                    filmstrip_size,value_size=80,16
+                    filmstrip_size,value_size=80,mpc_source_panels.OSC_VALUE_SIZE
                 if style=='classicDual':
                     osc=re.fullmatch(r'source([0-2])\.classic\.waveOrWidth',p['id'])[1]
                     region=byid[f'source{osc}.classic.pulseRegion']
                     children=[]
                     for selected,text in [(0,'WAVE TYPE'),(1,'PULSE WIDTH')]:
-                        title_size=16 if oscillator_dial else 12 if w<=mpc_source_grid.SECTION_CONTROL_WIDTH else 14
+                        title_size=mpc_source_panels.OSC_LABEL_SIZE if oscillator_dial else 12 if w<=mpc_source_grid.SECTION_CONTROL_WIDTH else 14
                         label_height=dial_y if oscillator_dial else 18 if tight else 22
                         name=label(f'name {selected}',text,f'0 0 {w} {label_height}',title_size,'fff4f3ef',align='horizontallyCentred verticallyCentred')
                         mpc_extra_panels.when(name,f'IndexedEnabling/{selected}/2/Parameter {region}',ui)
@@ -718,7 +729,7 @@ def build(sdk, *, native_tabs=False):
                     readout(f'94 64 {w-104} 36',23)]
             focus=ui.entry('focus','Focus',ui.focus_data('ffed2443'),f'0 0 {w} {h}','No','Show','WhenFocussed')
             actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')] if opens_menu else ui.control_actions(overlay)
-            if style in ('sourceFMMode','filterSelect'):actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')]
+            if style=='filterSelect':actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')]
             if style=='filterLink':
                 actions=[ui.action('Enter Pressed','Toggle Switch','Data')]
             if p['id']=='oscillatorSync' and style=='sourceRow':
@@ -729,7 +740,7 @@ def build(sdk, *, native_tabs=False):
                         mpc_navigation.put(action,'handleName',f'Parameter {qlink}')
             if not screen_link:
                 actions=[action for action in actions if mpc_navigation.get(action,'handler')!='Q-Link']
-            define(key,[focus]+children,actions)
+            define(key,[focus]+children,actions,background='ff18191d' if style=='sourceFMMode' else '00000000')
         return ui.entry(theme.title(p),key,ui.obj(('version',1),('handleName','Data')),f'{x} {y} {w} {h}','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')])
     inactive_controls={}
     inactive_images=set()
@@ -771,7 +782,8 @@ def build(sdk, *, native_tabs=False):
         bounds=get(get(node,'bounds'),'bounds')
         if not any(get(get(child,'componentData'),'name').startswith('name') for child in children):
             _,_,width,_=map(int,bounds.split())
-            children.append(label('name',caption,f'0 0 {width} 18',12,align='horizontallyCentred verticallyCentred'))
+            children.append(label('name',caption,f'0 0 {width} {mpc_source_panels.OSC_LABEL_HEIGHT}',
+                                  mpc_source_panels.OSC_LABEL_SIZE,align='horizontallyCentred verticallyCentred'))
         for child in children:
             component=get(child,'componentData')
             if get(component,'type')=='Label':
@@ -1311,8 +1323,10 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
                 continue
             text=value(parameter) if data['type']=='Value' else data['text']
             text_style=dict(data['textStyle'])
-            size=int(dict(text_style['font'])['height'])
-            draw.text((x+w/2,y+h/2),text,font=font_at_size(size),fill='#'+text_style['colour'][-6:],anchor='mm')
+            styling=dict(text_style['font'])
+            size=int(styling['height'])
+            draw.text((x+w/2,y+h/2),text,font=font_at_size(size,styling.get('style')=='Bold'),
+                      fill='#'+text_style['colour'][-6:],anchor='mm')
 
     def line_preview(im,file,x,y,height,kind,channel,point,layer=None,*,sample_stride=1):
         if kind=='table':return
@@ -1385,12 +1399,14 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
             if 'eq_band_enabled' in slot and not params[slot['eq_band_enabled']]['default']:
                 continue
             if style in ('mode','fxmini','fxheader','fxenable','fxswitch','chip','arpSetting','modSelect','modDepth','browser','source.mode','source.tableSelector','subWaveSwitch','filterChoice') or style.startswith('step.'):continue
-            if style in ('sourceFMMode','filterSelect'):
+            if style=='sourceFMMode':
+                h=slot['h']
+                d.rectangle((x,y,x+w-1,y+h-1),fill='#18191d')
+                d.text((x+12,y+h/2),slot['caption'],font=font(mpc_source_panels.OSC_PICKER_LABEL_SIZE,True),fill=MUTED,anchor='lm')
+                d.text((x+mpc_source_panels.FM_MODE_VALUE_X,y+h/2),value(p),font=font(mpc_source_panels.OSC_LABEL_SIZE),fill=WHITE,anchor='lm')
+                d.text((x+w-28,y+h/2),'v',font=font(mpc_source_panels.OSC_PICKER_LABEL_SIZE),fill=WHITE,anchor='lm')
+            elif style=='filterSelect':
                 d.text((x+w/2,y+11),slot.get('caption') or theme.title(p),font=font(14),fill=WHITE,anchor='mm')
-                if page['kind']=='oscCommon':
-                    d.rounded_rectangle((x,y+30,x+w-1,y+78),radius=4,fill='#18191d',outline=EDGE)
-                    d.text((x+12,y+54),value(p),font=font(20),fill=WHITE,anchor='lm')
-                    d.text((x+w-24,y+54),'v',font=font(18),fill=WHITE,anchor='lm')
             elif style=='mixerSelect':
                 d.text((x+12,y+24),slot['caption'],font=font(16),fill=WHITE,anchor='lm');d.text((x+132,y+24),value(p),font=font(20),fill=WHITE,anchor='lm');d.text((x+248,y+24),'v',font=font(18),fill=WHITE,anchor='lm')
             elif slot.get('oscillator_dial'):
@@ -1400,15 +1416,19 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
                     region=f"source{slot['source']}.classic.pulseRegion"
                     caption='PULSE WIDTH' if params[byid[region]]['default']>=.5 else 'WAVE TYPE'
                 if style!='classicShape':
+                    bold=style!='classicDual'
+                    size=label_size(mpc_source_panels.OSC_LABEL_SIZE,w,dial_y,caption,bold)
                     d.text((x+w/2,y+dial_y/2),caption,
-                           font=font_at_size(label_size(16,w,dial_y,caption)),fill=WHITE,anchor='mm')
+                           font=font_at_size(size,bold),fill=WHITE,anchor='mm')
                 if p['kind']=='bool':
-                    paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+(w-100)//2,y+26)
+                    face=mpc_extra_panels.FX_SWITCH_ON if p['default'] else mpc_extra_panels.FX_SWITCH_OFF
+                    paste(im,face,x+(w-100)//2,y+26)
                 else:
                     bipolar=p['min']<0 or p['id'] in ('oscillatorMix','tiModulation.noiseColor','tiModulation.unisonLfoPhase')
                     paste(im,f'knob-{diameter}-{"bi" if bipolar else "uni"}.png',
                           x+(w-diameter)//2,y+dial_y,norm(p))
-                    d.text((x+w/2,y+value_y+value_height/2),value(p),font=font(16),fill=WHITE,anchor='mm')
+                    size=min(readable_size(mpc_source_panels.OSC_VALUE_SIZE),value_height-4)
+                    d.text((x+w/2,y+value_y+value_height/2),value(p),font=font_at_size(size),fill=WHITE,anchor='mm')
             elif style=='eqDetail':
                 eq=mpc_eq_panel
                 diameter=eq.DIAL_SIZE
@@ -1638,7 +1658,9 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
                 for x,yy in points[1:-1]:d.ellipse((x-4,yy-4,x+4,yy+4),fill=RED,outline=WHITE)
         if page['kind']=='filterdetails' and not native_tabs:
             for state in range(3):paste(im,f'filter-settings-{state}-{"on" if state==round(params[byid["ui.filter.settings"]]["default"]) else "off"}.png',32+416*state,90)
-        mpc_source_panels.render(SimpleNamespace(page=page,draw=d,params=params,byid=byid,paste=paste,image=im,font=font,norm=norm,value=value,actual=actual,line_preview=line_preview,skins=skins))
+        mpc_source_panels.render(SimpleNamespace(page=page,draw=d,params=params,byid=byid,paste=paste,image=im,
+            font=font,font_exact=font_at_size,label_size=label_size,norm=norm,value=value,actual=actual,
+            line_preview=line_preview,skins=skins))
         context=SimpleNamespace(page=page,draw=d,params=params,byid=byid,paste=paste,image=im,font=font,font_exact=font_at_size,
                                 norm=norm,value=value,actual=actual,line_preview=line_preview,skins=skins)
         if page.get('main_overview'):mpc_main_panel.render(context)

@@ -13,11 +13,20 @@ SCOPE_LEFT, SCOPE_TOP, SCOPE_HEIGHT = 44, 154, 416
 CAPTION_TOP = 440
 CONTROL_WIDTH, CONTROL_HEIGHT = mpc_source_grid.WIDTH, mpc_source_grid.HEIGHT
 NATIVE_DETAIL_WIDTH, NATIVE_DETAIL_STEP, NATIVE_CONTROL_WIDTH = 892, 9, 144
-OSC3_PLOT = (36, 136, 776, 224)
+OSC3_PLOT = (36, 136, 776, 212)
 OSC3_PANEL_BOTTOM = 492
 OSC3_WAVE_STEP = 8
 PAIRED_WAVE_STEP = 6
 PAIRED_CONTROL_BOTTOM = 618
+OSC_LABEL_SIZE = 22
+OSC_LABEL_HEIGHT = 24
+OSC_VALUE_SIZE = 22
+OSC_VALUE_HEIGHT = 26
+OSC_MODE_VALUE_X = 91
+OSC_TABLE_VALUE_X = 86
+OSC_PICKER_LABEL_SIZE = 20
+OSC_MODE_VALUE_SIZE = 19
+OSC_TABLE_VALUE_SIZE = 21
 OSC_TITLES = ('Oscillators 1 + 2', 'Common / FM / Mixer', 'Osc 3 / Unison / Noise / Punch')
 PAIRED_SLOT_ORDER = ((13,15,9,1,2,3,4,7), (14,15,10,6,1,2,3,4))
 COMMON_CONTROLS = (
@@ -27,12 +36,13 @@ COMMON_CONTROLS = (
     ('tiModulation.pulseWidthVelocity','PW VEL',12),
 )
 FM_DEPTHS = (('tiModulation.filterFmDepth','FM FILT ENV',14),('tiModulation.velocityFmDepth','FM VEL',15))
+FM_MODE_VALUE_X = 96
 FM_VARIANTS = (
-    ((0,0),'tiModulation.classicFmAmount','FM',0,'sourceRow'),
-    ((0,0),'tiModulation.classicFmSource','FM MODE',1,'sourceFMMode'),
-    ((1,1),'hyper1.sync','X-SYNC',0,'sourceRow'),
-    ((2,7),'ti2WaveFmAmount','FM',0,'sourceRow'),
-    ((2,7),'source1.wavetable.fmMode','FM MODE',1,'sourceFMMode'),
+    ((0,0),'tiModulation.classicFmAmount','FM',16,'sourceRow'),
+    ((0,0),'tiModulation.classicFmSource','FM MODE',7,'sourceFMMode'),
+    ((1,1),'hyper1.sync','X-SYNC',16,'sourceRow'),
+    ((2,7),'ti2WaveFmAmount','FM',16,'sourceRow'),
+    ((2,7),'source1.wavetable.fmMode','FM MODE',7,'sourceFMMode'),
 )
 OSC_COMMON = (
     *(key for key,_,_ in COMMON_CONTROLS),
@@ -135,7 +145,7 @@ def source_control_bounds(osc, controls, *, paired, combined, native):
     if paired:
         left, plot_top, width, plot_height = paired_plot(osc)
         top = plot_top + plot_height + 4
-        if len(controls)>6:
+        if len(controls)>4:
             first_row = (len(controls)+1)//2
             gap = 2
             height = (PAIRED_CONTROL_BOTTOM-top-gap)//2
@@ -148,11 +158,9 @@ def source_control_bounds(osc, controls, *, paired, combined, native):
 
 
 def oscillator_dial_geometry(width,height):
-    label_height=18
-    value_height=20
-    value_top=height-value_height
-    diameter=min(96,width-4,value_top-label_height-1)
-    return label_height,diameter,value_top,value_height
+    value_top=height-OSC_VALUE_HEIGHT
+    diameter=min(96,width-4,value_top-OSC_LABEL_HEIGHT-1)
+    return OSC_LABEL_HEIGHT,diameter,value_top,OSC_VALUE_HEIGHT
 
 
 def set_source_link(c,osc,slot,index,*,paired):
@@ -178,10 +186,10 @@ def native_q_link_routes():
             region=f'source{osc}.classic.pulseRegion' if any(
                 target and target[0]==f'source{osc}.classic.waveOrWidth' for target in targets) else None
             yield osc_link_id(osc,slot),mpc_source_grid.mode_id(osc),region,targets,None,-1
-    for column,slot in enumerate((16,7)):
+    for slot in (16,7):
         targets=[None]*8
-        for (low,high),key,caption,col,_ in FM_VARIANTS:
-            if col==column:targets[low:high+1]=[(key,caption)]*(high-low+1)
+        for (low,high),key,caption,link,_ in FM_VARIANTS:
+            if link==slot:targets[low:high+1]=[(key,caption)]*(high-low+1)
         yield common_link_id(slot),'source1.algorithm',None,targets,None,-1
     yield common_link_id(3),mpc_source_grid.OSC3_MODE_ID,None,[None,None,('oscillator3Level','OSC 3')],None,-1
     sub=('subWaveform','SUB SHAPE')
@@ -216,7 +224,7 @@ def assets(out,font):
 def selector_bounds(osc,combined,*,paired=False):
     if paired:
         left=paired_panel_left(osc)+12
-        return (left,95,280,32),(left+288,95,292,32)
+        return (left,95,376,32),(left+384,95,196,32)
     if combined:
         return (36,91,776,32),(440,91,372,32)
     return (28,92,592,36),(648,92,592,36)
@@ -237,9 +245,10 @@ def build_selectors(c,osc,combined,native_tabs,*,paired=False):
     table_actions=[ui.action('Mouse Down','Q-Link',f'Parameter {table_link}'),*menu_actions] if table_link is not None else menu_actions
     if combined or paired:
         mode_width=mode_bounds[2]
-        c.define(selector,[c.label('osc',f'OSC {osc+1}','10 0 68 32',19,'fff4f3ef'),
-            c.label('value',None,f'84 0 {mode_width-116} 32',17,'fff4f3ef','Value'),
-            c.label('arrow','v',f'{mode_width-24} 0 20 32',16,'fff4f3ef')],mode_actions)
+        c.define(selector,[c.label('osc',f'OSC {osc+1}','10 0 76 32',OSC_PICKER_LABEL_SIZE,'fff4f3ef'),
+            c.label('value',None,f'{OSC_MODE_VALUE_X} 0 {mode_width-OSC_MODE_VALUE_X-32} 32',
+                    OSC_MODE_VALUE_SIZE if paired else OSC_LABEL_SIZE,'fff4f3ef','Value'),
+            c.label('arrow','v',f'{mode_width-24} 0 20 32',OSC_PICKER_LABEL_SIZE,'fff4f3ef')],mode_actions)
     else:
         c.define(selector,[c.label('osc',f'OSC {osc+1}','12 0 100 36',20,'fff4f3ef'),
             c.label('type','TYPE','132 0 64 36',14,'ffaeb0b7'),
@@ -256,9 +265,10 @@ def build_selectors(c,osc,combined,native_tabs,*,paired=False):
     if osc3:return
 
     if combined or paired:
-        c.define(table_selector,[c.label('caption','WAVETABLE','10 0 82 32',13,'ffaeb0b7'),
-            c.label('value',None,f'98 0 {table_width-134} 32',16,'fff4f3ef','Value'),
-            c.label('arrow','v',f'{table_width-24} 0 20 32',16,'fff4f3ef')],table_actions)
+        c.define(table_selector,[c.label('caption','TABLE','10 0 72 32',OSC_PICKER_LABEL_SIZE,'ffaeb0b7'),
+            c.label('value',None,f'{OSC_TABLE_VALUE_X} 0 {table_width-OSC_TABLE_VALUE_X-32} 32',
+                    OSC_TABLE_VALUE_SIZE,'fff4f3ef','Value'),
+            c.label('arrow','v',f'{table_width-24} 0 20 32',OSC_PICKER_LABEL_SIZE,'fff4f3ef')],table_actions)
     else:
         c.define(table_selector,[c.label('caption','WAVETABLE','12 0 140 36',14,'ffaeb0b7'),
             c.label('value',None,f'160 0 {table_width-204} 36',20,'fff4f3ef','Value'),
@@ -475,10 +485,13 @@ def build_common(c):
     positions=row_bounds(36,656,144,130,2)+row_bounds(36,656,277,130,2)
     for (key,caption,link),bounds in zip(COMMON_CONTROLS,positions,strict=True):
         panel_control(c,key,caption,link,*bounds)
-    fm_upper=row_bounds(732,512,144,130,2)
-    for modes,key,caption,col,style in FM_VARIANTS:
-        link=(16,7)[col]
-        bounds=row_bounds(732,512,144,130,1)[0] if modes==(1,1) else fm_upper[col]
+    fm_amount,=row_bounds(732,512,144,130,1)
+    fm_mode=(904,98,340,42)
+    for modes,key,caption,link,style in FM_VARIANTS:
+        if style=='sourceFMMode':
+            bounds,caption=fm_mode,'Mode'
+        else:
+            bounds=fm_amount
         panel_control(c,key,caption,link,*bounds,style=style,
                       osc2_modes=modes,link_id=common_link_id(link))
     for (key,caption,link),bounds in zip(FM_DEPTHS,row_bounds(732,512,277,130,2),strict=True):
@@ -540,12 +553,15 @@ def render(c):
                     continue
                 x,y,w,h=(slot[key] for key in ('x','y','w','h'))
                 if style=='source.mode':
-                    title,offset,size=f'OSC {osc+1}',84,19
+                    title,offset=f'OSC {osc+1}',OSC_MODE_VALUE_X
+                    value_size=OSC_MODE_VALUE_SIZE if paired else OSC_LABEL_SIZE
                 else:
-                    title,offset,size=slot['caption'],98,13
-                d.text((x+10,y+h/2),title,font=c.font(size,style=='source.mode'),fill='#f4f3ef',anchor='lm')
-                d.text((x+offset,y+h/2),c.value(params[slot['index']]),font=c.font(16),fill='#f4f3ef',anchor='lm')
-                d.text((x+w-24,y+h/2),'v',font=c.font(16),fill='#f4f3ef',anchor='lm')
+                    title,offset,value_size='TABLE',OSC_TABLE_VALUE_X,OSC_TABLE_VALUE_SIZE
+                bold=style=='source.mode'
+                size=c.label_size(OSC_PICKER_LABEL_SIZE,76 if bold else 72,h,title,bold)
+                d.text((x+10,y+h/2),title,font=c.font_exact(size,bold),fill='#f4f3ef' if bold else '#aeb0b7',anchor='lm')
+                d.text((x+offset,y+h/2),c.value(params[slot['index']]),font=c.font(value_size),fill='#f4f3ef',anchor='lm')
+                d.text((x+w-24,y+h/2),'v',font=c.font(OSC_PICKER_LABEL_SIZE),fill='#f4f3ef',anchor='lm')
             if family==classic:
                 render_shape_icons(c,osc,classic)
             continue
@@ -578,6 +594,7 @@ def render_shape_icons(c,osc,classic):
 def shape_icons(x,y,width,height,*,oscillator_dial=False):
     center=x+width//2
     edge=width//2 if oscillator_dial else min(width//2,56)
-    bottom=y+(height-18 if oscillator_dial else 84)
-    return [('spectral',center-edge,bottom),('sawtooth',center-12,y+2),
+    bottom=y+(height-(OSC_VALUE_HEIGHT+16)//2 if oscillator_dial else 84)
+    top=y+((OSC_LABEL_HEIGHT-16)//2 if oscillator_dial else 2)
+    return [('spectral',center-edge,bottom),('sawtooth',center-12,top),
             ('pulse',center+edge-24,bottom)]

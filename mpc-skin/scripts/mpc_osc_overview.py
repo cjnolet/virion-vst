@@ -132,7 +132,8 @@ def build_mixer(c,*,compact=False,section_gain=False,mode_links=None):
                             family=family,oscillator_dial=section_gain))
         c.mapping[f'Q-Link {link}']=mode_links.get(link,b[key])
     x,y,w,h=mixer_bounds(4,compact,section_gain)
-    d.text((x+w//2,y+(10 if compact else 1)),'SUB Shape',font=c.font(14 if compact else 16),
+    caption_y,caption_size=(12,21) if section_gain else (10,14) if compact else (1,16)
+    d.text((x+w//2,y+caption_y),'SUB Shape',font=c.font(caption_size),
            fill='#f4f3ef',anchor='mm')
     buttons=[]
     for option,name,xx in [(1,'square',w//2-68),(2,'triangle',w//2+4)]:

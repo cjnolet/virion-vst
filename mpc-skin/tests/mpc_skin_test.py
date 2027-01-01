@@ -3453,6 +3453,15 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(self._native_screen_qlinks(registered[1]),
                          {f'Q-Link {slot}':byid[common_links[slot]] if slot in common_links else -1
                           for slot in range(1,17)})
+        sync,=[slot for slot in common['slots'] if slot['index']==byid['oscillatorSync']]
+        sync_control=self._control_definition(common,sync)
+        switch,=[node['componentData']['data'] for node in sync_control['componentsData']
+                 if node['componentData']['type']=='Button']
+        from mpc_extra_panels import FX_SWITCH_OFF, FX_SWITCH_ON
+        self.assertEqual((switch['onImage'],switch['offImage'],switch['buttonId'],switch['numButtonsInGroup'],
+                          switch['handleName']),(FX_SWITCH_ON,FX_SWITCH_OFF,1,1,'Data'))
+        self.assertEqual([(action['onAction'],action['handler'],action['handleName']) for action in sync_control['actions']],
+                         [('Mouse Down','Q-Link','Data'),('Enter Pressed','Toggle Switch','Data')])
         self.assertFalse(any('scope' in node['componentData']['name']
                              for node in registered[1]['componentDefinition']['componentsData']))
 
@@ -3485,8 +3494,29 @@ class MpcSkinTests(unittest.TestCase):
         mode=bounds('tiModulation.classicFmSource',classic)
         self.assertEqual(bounds('ti2WaveFmAmount',table),amount)
         self.assertEqual(bounds('source1.wavetable.fmMode',table),mode)
-        sync=bounds('hyper1.sync',hypersaw)
-        self.assertEqual(2*sync[0]+sync[2],amount[0]+mode[0]+mode[2])
+        self.assertEqual(bounds('hyper1.sync',hypersaw),amount)
+        x,y,w,h=mode
+        self.assertGreaterEqual(x,800)
+        self.assertLessEqual(x+w,1256)
+        self.assertGreaterEqual(y,90)
+        self.assertLessEqual(y+h,amount[1])
+
+        link=f"Parameter {byid['ui.oscCommon.link7']}"
+        for identity in ('tiModulation.classicFmSource','source1.wavetable.fmMode'):
+            slot,=[slot for slot in page['slots'] if slot['index']==byid[identity]]
+            definition=self._control_definition(page,slot)
+            self._assert_source_control_children_fit(definition['componentsData'],w,h)
+            labels={node['componentData']['name']:node['componentData']['data']
+                    for node in definition['componentsData'] if node['componentData']['type']=='Label'}
+            self.assertEqual(labels['name']['text'],'Mode')
+            self.assertEqual(labels['value']['type'],'Value')
+            self.assertEqual(labels['value']['handleName'],'Data')
+            opened=f"Parameter {byid[f'ui.choice.{identity}.open']}"
+            self.assertEqual([(action['onAction'],action['handler'],action['handleName'],action['additionalData'])
+                              for action in definition['actions']],
+                             [('Mouse Down','Q-Link',link,''),
+                              ('Mouse Down','Toggle Switch',opened,''),
+                              ('Enter Pressed','Toggle Switch',opened,'')])
 
     def _assert_source_control_children_fit(self,children,width,height):
         for child in children:
@@ -3910,6 +3940,14 @@ class MpcSkinTests(unittest.TestCase):
                 _,_,dial_width,dial_height=map(int,dial['bounds']['bounds'].split())
                 self.assertEqual(dial_width,dial_height)
                 self.assertGreaterEqual(dial_width,91 if osc==2 else 83)
+                labels=[node['componentData']['data'] for node in self._native_leaves(children)
+                        if node['componentData']['type']=='Label']
+                value,=[label for label in labels if label['type']=='Value']
+                self.assertGreaterEqual(int(value['textStyle']['font']['height']),22)
+                captions=[label for label in labels if label['type']=='Text']
+                if style!='classicShape':
+                    self.assertTrue(captions)
+                self.assertTrue(all(int(label['textStyle']['font']['height'])>=19 for label in captions))
                 if style=='classicDual':
                     region=byid[f'source{osc}.classic.pulseRegion']
                     captions={child['componentData']['data']['text']:child['bounds']['additionalInvalidatingHandles']
@@ -4279,9 +4317,9 @@ class MpcSkinTests(unittest.TestCase):
                         backdrop,=[node for node in children if node['componentData']['name']==f'Source {osc+1} waveform backdrop']
                         plot_x,plot_y,plot_width,plot_height=map(int,backdrop['bounds']['bounds'].split())
                         if osc==2:
-                            self.assertEqual((plot_x,plot_y,plot_width,plot_height),(36,136,776,224))
+                            self.assertEqual((plot_x,plot_y,plot_width,plot_height),(36,136,776,212))
                         else:
-                            self.assertEqual(plot_height,228)
+                            self.assertEqual(plot_height,204)
                         step=8 if osc==2 else 6
                         left=plot_x+(plot_width-96*step)//2-1
                         source=[node for node in curves if node['componentData']['name'].startswith(f'Source {osc+1} scope ')]
