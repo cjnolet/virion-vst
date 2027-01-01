@@ -1,0 +1,73 @@
+{
+  "scope": "Native global/ordinary shared control scheduler full CPU body, independent physical RAM and complete canonical State with actual native CB4 store/Saturation/Hold receivers and coherent snapshot/replay histories; no ordinary streaming or CPU timing claim",
+  "base_commit": "91b8892b",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "source_sha256": {
+    "include/virion/ti2_canonical_control_service.hpp": "59f9a447789222e5dabcc8e2af03f79f03c1ba2f9e1144df6322d402c729f112",
+    "comparison/reference/canonical_control_service_check.cpp": "0395701098ad0ca99ded66588b05f3a9a340530fc4c631270d16bdab9819beab",
+    "tests/ti2_canonical_control_service_test.cpp": "a05caa1f5c1e542f92a2571d933a494c587e6d2bf5e1252ddcd491b2f6881d30",
+    "research/check_canonical_control_service.py": "61489a3232b9c7357df58044a9c97584ad8eba1886f868322aed72653adf83dd"
+  },
+  "reference": [
+    {
+      "private_receipt": "control-service-07-provenance-o2.json",
+      "private_receipt_sha256": "66fa89f2d404a454311ce596ff562c885810f5e13ab5bea20290e4d7f6b9c31f",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 736,
+        "realReceiverScenes": 224,
+        "snapshotReplayScenes": 96,
+        "retainedVisits": 2944,
+        "callbacks": 15180,
+        "completed": 3971,
+        "checks": 3087087232,
+        "maximumWrites": 546,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_headers_and_archives_verified_before_and_after": true,
+      "original_source_files": 5127,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "control-service-08-provenance-ubsan.json",
+      "private_receipt_sha256": "6ba84a318087706e8d30283577632a4b72e39dd4a2157e5f6d0c823159ca6d30",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 736,
+        "realReceiverScenes": 224,
+        "snapshotReplayScenes": 96,
+        "retainedVisits": 2944,
+        "callbacks": 15180,
+        "completed": 3971,
+        "checks": 3087087232,
+        "maximumWrites": 546,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_source_stable": true,
+      "original_headers_and_archives_verified_before_and_after": true,
+      "original_source_files": 5127,
+      "scratch_removed": true
+    }
+  ],
+  "processing_allocations": 0,
+  "ordinary_streaming_active": false,
+  "complete_fallback_removal": false,
+  "limits": [
+    "Ordinary arithmetic mode and actual caller-owned physical inputs required",
+    "Complete SR/SSH/LA outputs and arbitrary interrupt interleavings not qualified",
+    "No complete-preset audio, hardware or CPU-performance claim",
+    "Actual store/Saturation/Hold callbacks and declared replay histories; not every receiver/rebuild branch"
+  ],
+  "cleanup": {
+    "disposable_workspaces_and_binaries_removed": true,
+    "superseded_prototypes_removed": true,
+    "private_originals_preserved": true,
+    "dependency_environment": "Retained while main-loop recovery continues"
+  }
+}

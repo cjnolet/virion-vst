@@ -1,0 +1,53 @@
+{
+  "scope": "Combined native owner recovery qualification. Canonical APIs and wrapper compatibility; engine-wide fallback removal remains incomplete.",
+  "base_commit": "91b8892b",
+  "native_suite": {
+    "compiler_invocations": 293,
+    "all_tests_passed": true,
+    "private_receipt_sha256": "554c33d54efaca225d166c9ce14344e67f37b76698aaca8779ae52032d38f391",
+    "scope": "Full existing 293-target all/test gate; then two additive standalone target sources independently compiled/tested under O2 and ASan/UBSan. Existing compiled headers/tests are byte-unchanged; Makefile only appends those targets.",
+    "source_coverage_receipt_sha256": "216ef46eaa6b4938eeac1d734e637e6cb391031e13bef58c123869bc0f64a681",
+    "additive_targets": [
+      "ti2_canonical_control_service_test.cpp",
+      "ti2_canonical_global_input_test.cpp"
+    ]
+  },
+  "supervisor_boundary": {
+    "private_receipt_sha256": "b84c3c1a85ef3aaba89e5078fa27d83687a049314e6848a5860478354ad2eefd",
+    "scenarios": 4864,
+    "checks": 5100419584,
+    "maximum_error": 0,
+    "public_atomic_pre_cache_visits": 768,
+    "retained_failure_sha256": "e6a43de55a070004740a810202415814f121945f49b8b4f785481e7289302a60",
+    "fixture_correction_sha256": "bf57b09610185e068bd28c375f9b844794d1213401ecd4884b7ec5aa19266433"
+  },
+  "actual_sdk": {
+    "private_receipt_sha256": "db4b13efb38d0672fe475d21ebd830f32965ddff96fc689e89a3e6f5713f133b",
+    "passed": 19,
+    "warnings": 0,
+    "failures": 0,
+    "profile_header": "VIRION_MPC_PARAMETERS_3 6522 2090",
+    "restored_parameters": 2090,
+    "saved_state_byte_identical": true,
+    "binary_sha256": "a94330cb30cf3a4bcdc20d2ade030f9fccb535d29d9fce21dff696836f904fe3",
+    "source_stable": true,
+    "resource_manifest_unchanged": true,
+    "pillow_version": "13.0.0",
+    "hardware_qualified": false,
+    "cpu_claim": false
+  },
+  "cleanup": {
+    "disposable_binaries_workspaces_audio_objects_and_snapshots_removed": true,
+    "build_link_removed": true,
+    "superseded_prototype_sources_removed": 12,
+    "private_originals_preserved": true,
+    "active_environment_retained": true
+  },
+  "complete_fallback_removal": false,
+  "known_remaining": [
+    "Hard4 physical-template runtime ownership",
+    "Tape Delay shared heap/RNG/clock ownership",
+    "Complete global producer and ordinary canonical startup/MIDI/source/voice/FX scheduling",
+    "End-to-end preset, wrapper/rate and hardware qualification"
+  ]
+}

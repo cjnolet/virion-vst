@@ -219,6 +219,17 @@ stopped selecting fallbacks. Deleting those branches, making an unqualified
 research profile the default, or returning silence would not complete the
 requested replacement.
 
+The next shared runtime owners are now maintained and independently qualified:
+the [load governor](ti2-native-load-governor.md), the
+[control queue/snapshot/replay service](ti2-native-control-service.md), and the
+[global input filter/attenuation/scratch service](ti2-native-global-input.md).
+The [supervisor pre-cache boundary](ti2-native-supervisor-cache-boundary.md)
+also publishes a real successful native continuation before staged cache work.
+The [combined receipt](../validation/ti2-native-runtime-owner-recovery.json)
+records exact original comparisons, sanitizer contracts and native/SDK checks.
+These owners do not activate ordinary canonical streaming; the remaining
+global-producer calls, Hard4, Tape Delay and end-to-end qualification stay open.
+
 ## Subsequent native MIDI-router work
 
 The [canonical queued MIDI router](ti2-canonical-midi-router.md) now has a

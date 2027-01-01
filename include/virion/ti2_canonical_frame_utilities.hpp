@@ -1,5 +1,6 @@
 #pragma once
 #include "ti2_canonical_voice_initialization.hpp"
+#include "ti2_canonical_load_governor.hpp"
 namespace virion::ti2::canonical_frame_utilities {
 using namespace canonical_voice_initialization;
 enum class Status {applied,invalidInput,missingWord,invalidAddress,unsupportedAddressing,capacity,unsupportedEntry,unsupportedCall,excludedExternalInput};
@@ -39,7 +40,7 @@ public:
   r.a=I(get(0x55248))*q;if(r.a>I(0x380000)*q||!good())return;r.r[1]=bits(y(0x55251));r.n[5]=bits(y(0x55252));r.n[1]=5;if(r.n[5]>1024){issue={Status::invalidInput,0x552f3};return;}const auto count=r.n[5];for(unsigned i=0;i<count&&good();++i){r.a=I(y(at(1,3)))*q;r.x0=y(at(1,4));r.r[5]=bits(y(r.r[1]));r.a=wrap(r.a+I(r.x0)*q);if(!r.a){if(r.r[5]==0x530f5)execute(0x530f5);else if(!external(r.r[5]))return;r.r[6]=bits(transfer(r.a));r.b=0;const auto words=bits(r.y0);if(words>65536){issue={Status::invalidInput,0x552f3};return;}for(unsigned n=0;n<words&&good();++n){sy(r.r[6],transfer(r.b));step(6,stored(r.n[6]));}}step(1,stored(r.n[1]));}
  }
  void execute(unsigned entry)noexcept{
-  switch(entry){case 0x530c4:geometry530C4();break;case 0x530e1:r.a=0;r.m[6]=bits(y(0x4856d));sy(0x48571,transfer(r.a));break;case 0x530e7:r.n[6]=bits(y(0x4856c));r.r[2]=bits(y(0x48571));r.n[2]=r.n[6];step(6,stored(r.n[6]));r.n[6]=2;step(2,stored(r.n[2]));sy(0x48571,stored(r.r[2]));r.m[6]=bits(y(0x4856d));break;case 0x530f5:r.b=I(y(0x29))*q;r.a=I(y(0x28))*q;r.y0=y(0x16);finishGeometry();break;case 0x549e7:snapshot549E7();break;case 0x5ce77:counter5CE77();break;case 0x6f827:telemetry6F827();break;case 0x54b70:telemetry54B70();break;case 0x5f236:inputPrefix5F236();break;case 0x552f3:clear552F3();break;default:issue={Status::unsupportedEntry,entry};}
+  switch(entry){case 0x548ea:{canonical_load_governor::Frontier frontier;const auto status=canonical_load_governor::process(canonical_load_governor::Entry::service548EA,r,this->original,this->writes,frontier);using S=canonical_load_governor::Status;if(status!=S::applied)issue={status==S::missingWord?Status::missingWord:status==S::capacity?Status::capacity:status==S::invalidAddress?Status::invalidAddress:status==S::unsupportedAddressing?Status::unsupportedAddressing:status==S::unsupportedCall?Status::unsupportedCall:Status::invalidInput,entry};break;}case 0x530c4:geometry530C4();break;case 0x530e1:r.a=0;r.m[6]=bits(y(0x4856d));sy(0x48571,transfer(r.a));break;case 0x530e7:r.n[6]=bits(y(0x4856c));r.r[2]=bits(y(0x48571));r.n[2]=r.n[6];step(6,stored(r.n[6]));r.n[6]=2;step(2,stored(r.n[2]));sy(0x48571,stored(r.r[2]));r.m[6]=bits(y(0x4856d));break;case 0x530f5:r.b=I(y(0x29))*q;r.a=I(y(0x28))*q;r.y0=y(0x16);finishGeometry();break;case 0x549e7:snapshot549E7();break;case 0x5ce77:counter5CE77();break;case 0x6f827:telemetry6F827();break;case 0x54b70:telemetry54B70();break;case 0x5f236:inputPrefix5F236();break;case 0x552f3:clear552F3();break;default:issue={Status::unsupportedEntry,entry};}
  }
 };
 template<class Read,class Calls,class Writes=Journal>Result process(unsigned entry,Registers&r,const Read&read,Writes&w,Calls&calls)noexcept{

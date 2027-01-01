@@ -50,6 +50,7 @@
 #include "ti2_canonical_compiled_fx.hpp"
 #include "ti2_canonical_program_fx.hpp"
 #include "ti2_canonical_program_builder.hpp"
+#include "ti2_canonical_load_governor.hpp"
 #include "ti2_canonical_wait_epoch.hpp"
 #include "ti2_canonical_esai_irq.hpp"
 #include "ti2_canonical_audio_peripherals.hpp"
@@ -1512,6 +1513,15 @@ public:
             ti2::canonical_program_builder::Output& output)const noexcept {
         return ti2::canonical_program_builder::step(cursor,manager,sources,actualGraph,programs,
             read,writable,programWritable,scratch,output);
+    }
+    // Native original load/quality/work governor. The caller owns the physical
+    // bank and actual R7, and serializes events between prefix and resume.
+    template<class Read,class Writes>
+    ti2::canonical_load_governor::Status processTI2CanonicalLoadGovernor(
+            ti2::canonical_load_governor::Entry entry,
+            ti2::canonical_registers::State& context,const Read& read,Writes& writes,
+            ti2::canonical_load_governor::Frontier& frontier,unsigned maximumSteals=1024)const noexcept {
+        return ti2::canonical_load_governor::process(entry,context,read,writes,frontier,maximumSteals);
     }
     template<class Read,class Writes>
     ti2::canonical_program_supervisor::Result processTI2CanonicalOutputFrame(
