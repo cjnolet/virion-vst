@@ -3654,7 +3654,7 @@ class MpcSkinTests(unittest.TestCase):
         command=f'Parameter {byid["ui.tiMatrix.clearCommand"]}'
         pending=f'Parameter {byid["ui.tiMatrix.clearPending"]}'
         idle=f'IndexedEnabling/0/7/{pending}'
-        confirming=f'NonZero/{pending}'
+        confirming=f'RangedEnabling/1/6/7/{pending}'
 
         def command_button(node, token, gate):
             self.assertEqual(node['componentData']['type'],'Button')
@@ -3686,6 +3686,9 @@ class MpcSkinTests(unittest.TestCase):
         self.assertFalse(modal['ignoreMousePresses'])
         self.assertFalse(modal['actions'])
         content,=modal['componentsData']
+        self.assertEqual(content['bounds']['showWhenDataModelInvalid'],'Hide')
+        self.assertEqual(content['bounds']['additionalInvalidatingHandles'],[confirming])
+        self.assertEqual(content['handle remapping']['map'],[{'key':'Data','value':confirming}])
         card={node['componentData']['name']:node for node in self.defs[content['componentData']['type']]['componentsData']}
         command_button(card['Cancel matrix confirmation'],7,confirming)
         command_button(card['Clear row matrix confirmation'],8,confirming)
@@ -4558,6 +4561,23 @@ class MpcSkinTests(unittest.TestCase):
                              [f'ui.arp.velocity.{step}' for step in range(16*bank,16*(bank+1))])
         fx4,=[row for row in screen if (row['Tab'],row['SubTab'])==(6,4)]
         self.assertEqual(self.params[mapping[fx4['Q-Links']['Q-Link 14']]]['id'],'effects.filterBankType')
+        by_id={parameter['id']:index for index,parameter in enumerate(self.params)}
+        pending=mapping.index(by_id['ui.tiMatrix.clearPending'])
+        command=mapping.index(by_id['ui.tiMatrix.clearCommand'])
+        confirming=f'RangedEnabling/1/6/7/Parameter {pending}'
+        matrix=next(tab['componentDefinition'] for tab in page['tabs'] if tab['tabName']=='MATRIX')
+        dialog,=[node for node in matrix['componentsData']
+                 if node['componentData']['name']=='Confirm clearing a matrix row']
+        card,=definitions[dialog['componentData']['type']]['componentsData']
+        for node in (dialog,card):
+            self.assertEqual(node['bounds']['additionalInvalidatingHandles'],[confirming])
+            self.assertEqual(node['handle remapping']['map'],[{'key':'Data','value':confirming}])
+            self.assertEqual(node['bounds']['showWhenDataModelInvalid'],'Hide')
+        buttons=[node for node in definitions[card['componentData']['type']]['componentsData']
+                 if node['componentData']['type']=='Button']
+        self.assertEqual([node['componentData']['data']['buttonId'] for node in buttons],[7,8])
+        for node in buttons:
+            self.assertEqual(node['handle remapping']['map'],[{'key':'Data','value':f'Parameter {command}'}])
         for _,value in self.sdk_validation.walk(page):
             if isinstance(value,dict) and value.get('handler')=='Show Overlay':
                 self.assertIn(value['additionalData'],definitions)

@@ -564,8 +564,12 @@ void testMatrixMenuRestore() {
     std::cout<<"PASS: TI-only matrix playback, hidden old controls, shared owner and staged cursor/page round trips\n";
 }
 void testMatrixRowClear() {
+    CachedHost host;
     auto* effect=createVirionEffect(nullptr);check(effect,"matrix row clear uses the real host facade");
     auto& plugin=*static_cast<Virion*>(effect->object);
+    effect->user=&host;
+    plugin.host_=&CachedHost::callback;
+    plugin.prepare(48000,128);
     const int command=indexOf(plugin,"ui.tiMatrix.clearCommand");
     const int pending=indexOf(plugin,"ui.tiMatrix.clearPending");
     const int commandHost=plugin.hostParameter(command);
@@ -579,6 +583,14 @@ void testMatrixRowClear() {
     };
     const auto pendingRow=[&] {
         return int(plugin.param(pending).toPlain(effect->getParameter(effect,pendingHost)));
+    };
+    const auto waitForDisplayedRow=[&](int row) {
+        const float expected=plugin.param(pending).toNormalised(float(row));
+        for(int attempt=0;attempt<1000;++attempt) {
+            if(host.values[size_t(pending)].load()==expected)return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return false;
     };
     using Row=std::array<int,7>;
     using Matrix=std::array<Row,kTIRawMatrixSlots.size()>;
@@ -613,8 +625,15 @@ void testMatrixRowClear() {
     check(pendingRow()==0 && matrix()==populated,"confirmation without a selected row does nothing");
     send(3);
     check(pendingRow()==3 && matrix()==populated,"selecting a row stages the confirmation without editing it");
+    check(waitForDisplayedRow(3),"the host receives the selected confirmation row");
     send(7);send(8);
     check(pendingRow()==0 && matrix()==populated,"cancel closes the confirmation and a late confirm does nothing");
+    check(waitForDisplayedRow(0),"the host hides a cancelled confirmation");
+    const float stale=plugin.param(pending).toNormalised(3.f);
+    host.values[size_t(pending)].store(stale);
+    effect->setParameter(effect,pendingHost,stale);
+    check(pendingRow()==0,"a stale host write cannot re-arm the dialog");
+    check(waitForDisplayedRow(0),"Virion repairs the host display after a rejected pending-row write");
 
     for(size_t row=0;row<populated.size();++row) {
         seed();

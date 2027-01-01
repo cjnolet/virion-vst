@@ -3468,8 +3468,10 @@ private:
     }
     bool changeTIMatrixClear(int index,float plain) {
         if(index==kTIMatrixClearPending) {
-            values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),
-                                          std::memory_order_relaxed);
+            const auto pending=visualObserved_[size_t(index)].load(std::memory_order_acquire);
+            // The host may cache its attempted write to this readback.
+            if(values_[size_t(index)]->exchange(pending,std::memory_order_relaxed)!=pending)
+                queueHostUpdate(index);
             return true;
         }
         if(index!=kTIMatrixClearCommand)return false;

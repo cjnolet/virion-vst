@@ -78936,12 +78936,15 @@
                   "map": []
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "No",
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "24 88 552 42"
+                  "bounds": "24 88 552 42",
+                  "additionalInvalidatingHandles": [
+                    "RangedEnabling/1/6/7/Parameter 2654"
+                  ]
                 }
               },
               {
@@ -79015,7 +79018,7 @@
                   "boundsType": "Absolute",
                   "bounds": "92 156 194 48",
                   "additionalInvalidatingHandles": [
-                    "NonZero/Parameter 2654"
+                    "RangedEnabling/1/6/7/Parameter 2654"
                   ]
                 }
               },
@@ -79090,7 +79093,7 @@
                   "boundsType": "Absolute",
                   "bounds": "314 156 194 48",
                   "additionalInvalidatingHandles": [
-                    "NonZero/Parameter 2654"
+                    "RangedEnabling/1/6/7/Parameter 2654"
                   ]
                 }
               }
@@ -79134,17 +79137,20 @@
                   "map": [
                     {
                       "key": "Data",
-                      "value": "Parameter 2654"
+                      "value": "RangedEnabling/1/6/7/Parameter 2654"
                     }
                   ]
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "Children",
-                  "showWhenDataModelInvalid": "Show",
+                  "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "316 150 600 238"
+                  "bounds": "316 150 600 238",
+                  "additionalInvalidatingHandles": [
+                    "RangedEnabling/1/6/7/Parameter 2654"
+                  ]
                 }
               }
             ]
@@ -395980,7 +395986,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "NonZero/Parameter 2654"
+                    "value": "RangedEnabling/1/6/7/Parameter 2654"
                   }
                 ]
               },
@@ -395992,7 +395998,7 @@
                 "boundsType": "Absolute",
                 "bounds": "24 88 1232 540",
                 "additionalInvalidatingHandles": [
-                  "NonZero/Parameter 2654"
+                  "RangedEnabling/1/6/7/Parameter 2654"
                 ]
               }
             },
