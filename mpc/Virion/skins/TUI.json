@@ -19587,7 +19587,7 @@
           }
         },
         {
-          "key": "SharedADSREnvelope_1",
+          "key": "SharedADSREnvelope_1_Slope",
           "value": {
             "version": 2,
             "actions": [],
@@ -19611,7 +19611,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Shared ADSR envelope",
+                  "name": "Shared envelope hold",
                   "type": "Envelope",
                   "data": {
                     "version": 1,
@@ -19654,12 +19654,135 @@
                   "map": []
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "No",
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Relative",
-                  "relativeBounds": "0, 0, parent.width, parent.height"
+                  "relativeBounds": "0, 0, parent.width, parent.height",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/64/128/EnvelopeSlope"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Shared envelope fall",
+                  "type": "Envelope",
+                  "data": {
+                    "version": 1,
+                    "envelopeType": "Pitch",
+                    "envelopeStyle": "WithoutHeader",
+                    "envelopeName": "",
+                    "backgroundColour": "ff111213",
+                    "scaleColour": "00000000",
+                    "lineColour": "ffed2443",
+                    "fillColour": "35ed2443",
+                    "highlightColour": "ffffffff",
+                    "lineWidth": 2,
+                    "handleWidth": 1,
+                    "handleHeight": 1,
+                    "handleShape": "Circle",
+                    "handleLineWidth": 0,
+                    "handleLineColour": "ffffffff",
+                    "handleFillColour": "00000000",
+                    "handleTextColour": "00000000",
+                    "handleLineWidthOnPressed": 2,
+                    "handleLineColourOnPressed": "ffffffff",
+                    "handleFillColourOnPressed": "ffed2443",
+                    "handleTextColourOnPressed": "ffffffff",
+                    "handleArrowLineColourOnPressed": "ffffffff",
+                    "handleArrowFillColourOnPressed": "ffed2443",
+                    "pitchEnvelopeLevel1Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
+                    "pitchEnvelopeDelayHandle": "EnvelopeAttack",
+                    "pitchEnvelopeLevel2Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1",
+                    "pitchEnvelopeAttackHandle": "EnvelopeDecay",
+                    "pitchEnvelopeLevel3Handle": "EnvelopeSustain",
+                    "pitchEnvelopeDecayHandle": "EnvelopeSlope",
+                    "pitchEnvelopeSustainHandle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
+                    "pitchEnvelopeReleaseHandle": "EnvelopeRelease",
+                    "pitchEnvelopeLevel5Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
+                    "forceHideShapeHandles": true,
+                    "forceCurveShape": 0.5,
+                    "curveType": "Quadratic"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Relative",
+                  "relativeBounds": "0, 0, parent.width, parent.height",
+                  "additionalInvalidatingHandles": [
+                    "RangedEnabling/0/63/128/EnvelopeSlope"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Shared envelope rise",
+                  "type": "Envelope",
+                  "data": {
+                    "version": 1,
+                    "envelopeType": "Pitch",
+                    "envelopeStyle": "WithoutHeader",
+                    "envelopeName": "",
+                    "backgroundColour": "ff111213",
+                    "scaleColour": "00000000",
+                    "lineColour": "ffed2443",
+                    "fillColour": "35ed2443",
+                    "highlightColour": "ffffffff",
+                    "lineWidth": 2,
+                    "handleWidth": 1,
+                    "handleHeight": 1,
+                    "handleShape": "Circle",
+                    "handleLineWidth": 0,
+                    "handleLineColour": "ffffffff",
+                    "handleFillColour": "00000000",
+                    "handleTextColour": "00000000",
+                    "handleLineWidthOnPressed": 2,
+                    "handleLineColourOnPressed": "ffffffff",
+                    "handleFillColourOnPressed": "ffed2443",
+                    "handleTextColourOnPressed": "ffffffff",
+                    "handleArrowLineColourOnPressed": "ffffffff",
+                    "handleArrowFillColourOnPressed": "ffed2443",
+                    "pitchEnvelopeLevel1Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
+                    "pitchEnvelopeDelayHandle": "EnvelopeAttack",
+                    "pitchEnvelopeLevel2Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1",
+                    "pitchEnvelopeAttackHandle": "EnvelopeDecay",
+                    "pitchEnvelopeLevel3Handle": "EnvelopeSustain",
+                    "pitchEnvelopeDecayHandle": "Invert/EnvelopeSlope",
+                    "pitchEnvelopeSustainHandle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1",
+                    "pitchEnvelopeReleaseHandle": "EnvelopeRelease",
+                    "pitchEnvelopeLevel5Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
+                    "forceHideShapeHandles": true,
+                    "forceCurveShape": 0.5,
+                    "curveType": "Quadratic"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Relative",
+                  "relativeBounds": "0, 0, parent.width, parent.height",
+                  "additionalInvalidatingHandles": [
+                    "RangedEnabling/65/127/128/EnvelopeSlope"
+                  ]
                 }
               }
             ]
@@ -70374,7 +70497,7 @@
           }
         },
         {
-          "key": "SharedADSREnvelope_0",
+          "key": "SharedADSREnvelope_0_Slope",
           "value": {
             "version": 2,
             "actions": [],
@@ -70398,7 +70521,7 @@
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "Shared ADSR envelope",
+                  "name": "Shared envelope hold",
                   "type": "Envelope",
                   "data": {
                     "version": 1,
@@ -70441,12 +70564,135 @@
                   "map": []
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "No",
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Relative",
-                  "relativeBounds": "0, 0, parent.width, parent.height"
+                  "relativeBounds": "0, 0, parent.width, parent.height",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/64/128/EnvelopeSlope"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Shared envelope fall",
+                  "type": "Envelope",
+                  "data": {
+                    "version": 1,
+                    "envelopeType": "Pitch",
+                    "envelopeStyle": "WithoutHeader",
+                    "envelopeName": "",
+                    "backgroundColour": "ff111213",
+                    "scaleColour": "00000000",
+                    "lineColour": "ffed2443",
+                    "fillColour": "35ed2443",
+                    "highlightColour": "ffffffff",
+                    "lineWidth": 5,
+                    "handleWidth": 24,
+                    "handleHeight": 24,
+                    "handleShape": "Circle",
+                    "handleLineWidth": 2,
+                    "handleLineColour": "ffffffff",
+                    "handleFillColour": "ff212225",
+                    "handleTextColour": "ffffffff",
+                    "handleLineWidthOnPressed": 2,
+                    "handleLineColourOnPressed": "ffffffff",
+                    "handleFillColourOnPressed": "ffed2443",
+                    "handleTextColourOnPressed": "ffffffff",
+                    "handleArrowLineColourOnPressed": "ffffffff",
+                    "handleArrowFillColourOnPressed": "ffed2443",
+                    "pitchEnvelopeLevel1Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
+                    "pitchEnvelopeDelayHandle": "EnvelopeAttack",
+                    "pitchEnvelopeLevel2Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1",
+                    "pitchEnvelopeAttackHandle": "EnvelopeDecay",
+                    "pitchEnvelopeLevel3Handle": "EnvelopeSustain",
+                    "pitchEnvelopeDecayHandle": "EnvelopeSlope",
+                    "pitchEnvelopeSustainHandle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
+                    "pitchEnvelopeReleaseHandle": "EnvelopeRelease",
+                    "pitchEnvelopeLevel5Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
+                    "forceHideShapeHandles": true,
+                    "forceCurveShape": 0.5,
+                    "curveType": "Quadratic"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Relative",
+                  "relativeBounds": "0, 0, parent.width, parent.height",
+                  "additionalInvalidatingHandles": [
+                    "RangedEnabling/0/63/128/EnvelopeSlope"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Shared envelope rise",
+                  "type": "Envelope",
+                  "data": {
+                    "version": 1,
+                    "envelopeType": "Pitch",
+                    "envelopeStyle": "WithoutHeader",
+                    "envelopeName": "",
+                    "backgroundColour": "ff111213",
+                    "scaleColour": "00000000",
+                    "lineColour": "ffed2443",
+                    "fillColour": "35ed2443",
+                    "highlightColour": "ffffffff",
+                    "lineWidth": 5,
+                    "handleWidth": 24,
+                    "handleHeight": 24,
+                    "handleShape": "Circle",
+                    "handleLineWidth": 2,
+                    "handleLineColour": "ffffffff",
+                    "handleFillColour": "ff212225",
+                    "handleTextColour": "ffffffff",
+                    "handleLineWidthOnPressed": 2,
+                    "handleLineColourOnPressed": "ffffffff",
+                    "handleFillColourOnPressed": "ffed2443",
+                    "handleTextColourOnPressed": "ffffffff",
+                    "handleArrowLineColourOnPressed": "ffffffff",
+                    "handleArrowFillColourOnPressed": "ffed2443",
+                    "pitchEnvelopeLevel1Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
+                    "pitchEnvelopeDelayHandle": "EnvelopeAttack",
+                    "pitchEnvelopeLevel2Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1",
+                    "pitchEnvelopeAttackHandle": "EnvelopeDecay",
+                    "pitchEnvelopeLevel3Handle": "EnvelopeSustain",
+                    "pitchEnvelopeDecayHandle": "Invert/EnvelopeSlope",
+                    "pitchEnvelopeSustainHandle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1",
+                    "pitchEnvelopeReleaseHandle": "EnvelopeRelease",
+                    "pitchEnvelopeLevel5Handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Const' value 0",
+                    "forceHideShapeHandles": true,
+                    "forceCurveShape": 0.5,
+                    "curveType": "Quadratic"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Relative",
+                  "relativeBounds": "0, 0, parent.width, parent.height",
+                  "additionalInvalidatingHandles": [
+                    "RangedEnabling/65/127/128/EnvelopeSlope"
+                  ]
                 }
               }
             ]
@@ -110617,6 +110863,85 @@
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
                   "bounds": "120 57 260 50"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "SharedADSREnvelope_0",
+          "value": {
+            "version": 2,
+            "actions": [],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "00000000",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": false,
+            "disableCoarseDataWheel": false,
+            "componentsData": [
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "Shared envelope hold",
+                  "type": "Envelope",
+                  "data": {
+                    "version": 1,
+                    "envelopeType": "ADSR",
+                    "envelopeStyle": "WithoutHeader",
+                    "envelopeName": "",
+                    "backgroundColour": "ff111213",
+                    "scaleColour": "00000000",
+                    "lineColour": "ffed2443",
+                    "fillColour": "35ed2443",
+                    "highlightColour": "ffffffff",
+                    "lineWidth": 5,
+                    "handleWidth": 24,
+                    "handleHeight": 24,
+                    "handleShape": "Circle",
+                    "handleLineWidth": 2,
+                    "handleLineColour": "ffffffff",
+                    "handleFillColour": "ff212225",
+                    "handleTextColour": "ffffffff",
+                    "handleLineWidthOnPressed": 2,
+                    "handleLineColourOnPressed": "ffffffff",
+                    "handleFillColourOnPressed": "ffed2443",
+                    "handleTextColourOnPressed": "ffffffff",
+                    "handleArrowLineColourOnPressed": "ffffffff",
+                    "handleArrowFillColourOnPressed": "ffed2443",
+                    "attackHandle": "EnvelopeAttack",
+                    "decayHandle": "EnvelopeDecay",
+                    "sustainHandle": "EnvelopeSustain",
+                    "releaseHandle": "EnvelopeRelease",
+                    "attackShapeHandle": "Invalid",
+                    "decayShapeHandle": "Invalid",
+                    "releaseShapeHandle": "Invalid",
+                    "forceHideShapeHandles": true,
+                    "forceCurveShape": 0.5,
+                    "curveType": "Quadratic"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 1,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Show",
+                  "whenVisible": "Always",
+                  "boundsType": "Relative",
+                  "relativeBounds": "0, 0, parent.width, parent.height"
                 }
               }
             ]
@@ -381601,7 +381926,7 @@
               "componentData": {
                 "version": 1,
                 "name": "AMP ENVELOPE",
-                "type": "SharedADSREnvelope_1",
+                "type": "SharedADSREnvelope_1_Slope",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -381629,6 +381954,10 @@
                   {
                     "key": "EnvelopeRelease",
                     "value": "Parameter 189"
+                  },
+                  {
+                    "key": "EnvelopeSlope",
+                    "value": "Parameter 13"
                   }
                 ]
               },
@@ -381683,7 +382012,7 @@
               "componentData": {
                 "version": 1,
                 "name": "FILTER ENVELOPE",
-                "type": "SharedADSREnvelope_1",
+                "type": "SharedADSREnvelope_1_Slope",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -381711,6 +382040,10 @@
                   {
                     "key": "EnvelopeRelease",
                     "value": "Parameter 193"
+                  },
+                  {
+                    "key": "EnvelopeSlope",
+                    "value": "Parameter 1987"
                   }
                 ]
               },
@@ -394302,7 +394635,7 @@
               "componentData": {
                 "version": 1,
                 "name": "AMP envelope",
-                "type": "SharedADSREnvelope_0",
+                "type": "SharedADSREnvelope_0_Slope",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -394330,6 +394663,10 @@
                   {
                     "key": "EnvelopeRelease",
                     "value": "Parameter 189"
+                  },
+                  {
+                    "key": "EnvelopeSlope",
+                    "value": "Parameter 13"
                   }
                 ]
               },
@@ -394521,7 +394858,7 @@
               "componentData": {
                 "version": 1,
                 "name": "FILTER envelope",
-                "type": "SharedADSREnvelope_0",
+                "type": "SharedADSREnvelope_0_Slope",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -394549,6 +394886,10 @@
                   {
                     "key": "EnvelopeRelease",
                     "value": "Parameter 193"
+                  },
+                  {
+                    "key": "EnvelopeSlope",
+                    "value": "Parameter 1987"
                   }
                 ]
               },

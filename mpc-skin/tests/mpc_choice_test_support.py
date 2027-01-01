@@ -8,6 +8,13 @@ def visual_instance_children(node,definitions):
     children=definitions[kind]['componentsData']
     if not kind.startswith(('NativeCurveCell','SharedADSREnvelope')):return children
     bindings={entry['key']:entry['value'] for entry in node['handle remapping']['map']}
+    def resolve(value):
+        if isinstance(value,str):
+            prefix,separator,handle=value.rpartition('/')
+            return prefix+separator+bindings.get(handle,handle)
+        if isinstance(value,list):return [resolve(item) for item in value]
+        if isinstance(value,dict):return {key:resolve(item) for key,item in value.items()}
+        return value
     result=copy.deepcopy(children)
     for child in result:
         area=child['bounds']
@@ -20,9 +27,10 @@ def visual_instance_children(node,definitions):
             native_width=(width-1)/3*5+1 if curve else width
             area.pop('relativeBounds');area['boundsType']='Absolute'
             area['bounds']=f'0 0 {native_width:g} {height:g}'
+        child['bounds']=resolve(area)
         data=child['componentData']['data']
         for key,value in data.items():
-            if key.endswith('Handle') and isinstance(value,str):data[key]=bindings.get(value,value)
+            if key.endswith('Handle') and isinstance(value,str):data[key]=resolve(value)
         child['componentData']['name']=node['componentData']['name']+(' native envelope' if kind.startswith('NativeCurveCell') else '')
     return result
 

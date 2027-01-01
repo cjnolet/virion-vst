@@ -21,6 +21,7 @@ NATIVE_TABS=False
 NATIVE_OSC_PAGES=('Oscillators 1 + 2','Common / FM / Mixer','Osc 3 / Unison / Noise / Punch')
 sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
 import mpc_native_curves
+import mpc_main_panel
 import mpc_filter_panels
 import mpc_graphics
 import mpc_dense_table_paths
@@ -2369,11 +2370,62 @@ class MpcSkinTests(unittest.TestCase):
         adsrs=[value for _,value in self.sdk_validation.walk(self.tui)
                if isinstance(value,dict) and value.get('componentData',{}).get('type','').startswith('SharedADSREnvelope')]
         self.assertEqual(len(adsrs),6)
-        self.assertEqual(len({node['componentData']['type'] for node in adsrs}),2)
+        self.assertEqual(len({node['componentData']['type'] for node in adsrs}),3)
         self.assertEqual(len({tuple(pair['value'] for pair in node['handle remapping']['map'][1:]) for node in adsrs}),4)
         for node in adsrs:
-            envelope,=visual_instance_children(node,self.defs)
-            self.assertEqual(envelope['componentData']['data']['scaleColour'],'00000000')
+            for envelope in visual_instance_children(node,self.defs):
+                self.assertEqual(envelope['componentData']['data']['scaleColour'],'00000000')
+
+    def test_native_tab_ti2_envelope_slope_views_bind_both_pages_and_partition_raw_domain(self):
+        byid={p['id']:i for i,p in enumerate(self.params)}
+        placements=[value for _,value in self.sdk_validation.walk(self.tui)
+                    if isinstance(value,dict) and value.get('componentData',{}).get('type','').startswith('SharedADSREnvelope')]
+        slopes={byid['ti2Amplitude3']:0,byid['filterEnvelopeSlope']:0}
+        for placement in placements:
+            if not placement['componentData']['type'].endswith('_Slope'):
+                self.assertEqual(len(visual_instance_children(placement,self.defs)),1)
+                continue
+            children=visual_instance_children(placement,self.defs)
+            self.assertEqual(len(children),3)
+            bindings={row['key']:row['value'] for row in placement['handle remapping']['map']}
+            slope=bindings['EnvelopeSlope'];slopes[int(slope.split()[-1])]+=1
+            hold,fall,rise=children
+            gates=[child['bounds']['additionalInvalidatingHandles'][-1] for child in children]
+            self.assertEqual(gates,[f'IndexedEnabling/64/128/{slope}',
+                                    f'RangedEnabling/0/63/128/{slope}',f'RangedEnabling/65/127/128/{slope}'])
+            for raw in range(128):
+                active=[raw==64,raw<=63,raw>=65]
+                self.assertEqual(sum(active),1)
+                data=children[active.index(True)]['componentData']['data']
+                self.assertEqual(data['envelopeType'],'ADSR' if raw==64 else 'Pitch')
+            for child,end in ((fall,0),(rise,1)):
+                data=child['componentData']['data']
+                self.assertEqual(data['pitchEnvelopeLevel3Handle'],bindings['EnvelopeSustain'])
+                self.assertEqual(data['pitchEnvelopeDelayHandle'],bindings['EnvelopeAttack'])
+                self.assertEqual(data['pitchEnvelopeAttackHandle'],bindings['EnvelopeDecay'])
+                self.assertEqual(data['pitchEnvelopeReleaseHandle'],bindings['EnvelopeRelease'])
+                self.assertEqual(data['pitchEnvelopeSustainHandle'],mpc_native_curves.fixed(end))
+                self.assertEqual(data['pitchEnvelopeLevel5Handle'],mpc_native_curves.fixed(0))
+            self.assertEqual(fall['componentData']['data']['pitchEnvelopeDecayHandle'],slope)
+            self.assertEqual(rise['componentData']['data']['pitchEnvelopeDecayHandle'],'Invert/'+slope)
+        self.assertEqual(list(slopes.values()),[2,2])
+
+    def test_native_tab_envelope_preview_sustain_direction_and_speed(self):
+        bounds=(0,0,360,100)
+        for sustain in (0,.3,1):
+            stages=(.2,.3,sustain,.4)
+            curves={raw:mpc_main_panel.envelope_preview_points(bounds,stages,raw)
+                    for raw in (0,32,63,64,65,96,127)}
+            self.assertEqual(curves[64][2][1],curves[64][3][1])
+            for raw in (0,32,63):
+                self.assertGreaterEqual(curves[raw][3][1],curves[raw][2][1])
+                self.assertEqual(curves[raw][3][1],curves[raw][4][1])
+            for raw in (65,96,127):
+                self.assertLessEqual(curves[raw][3][1],curves[raw][2][1])
+                self.assertEqual(curves[raw][3][1],curves[raw][1][1])
+            interval=lambda raw:curves[raw][3][0]-curves[raw][2][0]
+            self.assertLess(interval(0),interval(63))
+            self.assertLess(interval(127),interval(65))
 
     def test_overlay_duplicate_version_keys_survive_generation(self):
         text=(PROJECT/'skins/TUI.json').read_text()
@@ -3715,6 +3767,7 @@ class MpcSkinTests(unittest.TestCase):
                                      for node in children))
                 curves=[node for node in self._native_leaves(children)
                         if node['componentData']['type']=='Envelope' and node['componentData']['data']['envelopeType']=='Pitch'
+                        and '_native_curve_cell' in node
                         and not node['componentData']['name'].startswith('Wavetable ')]
                 self.assertEqual(len(curves),count)
                 if title=='PERFORMANCE':

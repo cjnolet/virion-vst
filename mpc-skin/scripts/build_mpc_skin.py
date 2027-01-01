@@ -1379,18 +1379,19 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
         if page['kind']=='filtergraph':
             for f in range(2):
                 for point in range(192):paste(im,'filter-red.png' if f==0 else 'filter-grey.png',64+point*6,144,params[byid[f'visual.filter.{f}.{point}']]['default'],156,128)
-        # Native Envelope widget preview uses its four bound defaults.
+        # Envelope schematics include the bound TI2 sustain slope.
         if page['kind']=='envelopepanels':
             for row,envelope in enumerate(page['envelope_ids']):
                 panel_x,panel_y,panel_width,_,height=envelope_panel_geometry(row,native_tabs)
                 plot_width=panel_width-28
                 x,y=panel_x+14,panel_y+36
                 stages=[params[byid[key]] for key in envelope_stage_keys(envelope)]
-                sustain_y=y+height-7-round(norm(stages[2])*(height-13))
                 floor=y+height-6
-                anchors=((8,floor),(60+int(norm(stages[0])*70),y+4),
-                         (250,sustain_y),(440,sustain_y),(568,floor))
-                points=[(x+round(plot_width*offset/576),yy) for offset,yy in anchors]
+                prefix=ENVELOPES[envelope][1]
+                slope_key={'amplitude':'ti2Amplitude3','filterEnvelope':'filterEnvelopeSlope'}.get(prefix)
+                slope=round(params[byid[slope_key]]['default']) if slope_key else 64
+                points=mpc_main_panel.envelope_preview_points((x,y,plot_width,height),
+                    tuple(norm(stage) for stage in stages),slope)
                 d.polygon(points+[(points[-1][0],floor+2),(points[0][0],floor+2)],fill='#45202b')
                 d.line(points,fill=RED,width=3,joint="curve")
                 for xx,yy in points[1:-1]:d.ellipse((xx-5,yy-5,xx+5,yy+5),fill=RED,outline=WHITE)

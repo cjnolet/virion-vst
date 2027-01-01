@@ -1,0 +1,28 @@
+{
+  "baseline": "4890a806",
+  "scope": "Amp and Filter envelope skin schematics on Main and ENV",
+  "behavior": {
+    "raw_0_to_63": "Falling sustain toward zero",
+    "raw_64": "Constant sustain",
+    "raw_65_to_127": "Rising sustain toward maximum",
+    "magnitude": "Stronger slopes shorten the schematic sustain interval",
+    "mod_envelopes": "Ordinary ADSR retained"
+  },
+  "validation": {
+    "native_skin_generation": "passed",
+    "native_skin_suite": {"passed": 44, "failed": 0},
+    "focused_shared_definition_and_slope_checks": {"passed": 3, "failed": 0},
+    "commands": [
+      "python mpc-skin/scripts/build_mpc_skin.py --sdk <sdk> --native-tabs",
+      "python mpc-skin/tests/mpc_skin_test.py --sdk <sdk> --native-tabs"
+    ],
+    "legacy_skin_generation": "Blocked by pre-existing 'OSC More must fit one scene' assertion; reproduced using the unchanged baseline build_pages function and schema",
+    "git_diff_check": "passed"
+  },
+  "limits": [
+    "Normalized stage geometry is schematic, not a calibrated TI2 time axis",
+    "Release is shown after the illustrated sustain interval, not at a live note-off position",
+    "No DSP changes, installation, hardware rendering, or listening qualification"
+  ],
+  "artifacts": "Generated native skins/TUI.json retained; disposable build outputs and temporary logs removed"
+}
