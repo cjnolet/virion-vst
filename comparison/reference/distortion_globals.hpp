@@ -34,10 +34,12 @@ struct DistortionGlobals {
         std::array<unsigned,0x140> partX{},partY{};
         unsigned partXBase=0,partYBase=0;
         std::array<unsigned,2560> code{};
+        std::array<unsigned,258> wave{};
+        std::array<unsigned,0xa08> primary{};
         std::atomic<bool> ready{false};
     };
     std::string path;
-    bool dumpCode=false;
+    bool dumpCode=false,curveNeighborhoods=false;
     std::array<Row,2> rows;
 };
 
@@ -48,6 +50,8 @@ inline std::shared_ptr<DistortionGlobals> queueDistortionGlobals(virusLib::Devic
     state->path=path;
     const auto* dump=std::getenv("VIRION_DISTORTION_DUMP_CODE");
     state->dumpCode=dump && std::string(dump)=="1";
+    const auto* curves=std::getenv("VIRION_DISTORTION_CURVE_NEIGHBORHOODS");
+    state->curveNeighborhoods=curves && std::string(curves)=="1";
     for(unsigned index=0;index<2;++index) {
         auto* dsp=device.virionDiagnosticDsp(index);
         if(!dsp)throw std::runtime_error("TI2 global snapshot requires both DSPs");
@@ -56,6 +60,10 @@ inline std::shared_ptr<DistortionGlobals> queueDistortionGlobals(virusLib::Devic
             auto& memory=dsp->getMemory();
             if(state->dumpCode)for(unsigned i=0;i<row.code.size();++i)
                 row.code[i]=memory.get(dsp56k::MemArea_P,0x1200+i);
+            if(state->curveNeighborhoods) {
+                for(unsigned i=0;i<row.wave.size();++i)row.wave[i]=memory.get(dsp56k::MemArea_X,0x40042+i);
+                for(unsigned i=0;i<row.primary.size();++i)row.primary[i]=memory.get(dsp56k::MemArea_X,0x4535b+i);
+            }
             for(unsigned i=0;i<row.x.size();++i)
                 row.x[i]=memory.get(dsp56k::MemArea_X,DistortionGlobals::xAddresses[i]);
             for(unsigned i=0;i<row.y.size();++i)
@@ -132,6 +140,12 @@ inline void finishDistortionGlobals(const std::shared_ptr<DistortionGlobals>& st
         if(row.partXBase)for(unsigned i=0;i<row.partX.size();++i) {
             output<<index<<" T "<<std::hex<<row.partXBase+i<<' '<<row.partX[i]<<std::dec<<'\n';
             output<<index<<" U "<<std::hex<<row.partYBase+i<<' '<<row.partY[i]<<std::dec<<'\n';
+        }
+        if(state->curveNeighborhoods) {
+            for(unsigned i=0;i<row.wave.size();++i)
+                output<<index<<" W "<<std::hex<<0x40042+i<<' '<<row.wave[i]<<std::dec<<'\n';
+            for(unsigned i=0;i<row.primary.size();++i)
+                output<<index<<" D "<<std::hex<<0x4535b+i<<' '<<row.primary[i]<<std::dec<<'\n';
         }
         if(state->dumpCode)for(unsigned i=0;i<row.code.size();++i)
             output<<index<<" P "<<std::hex<<0x1200+i<<' '<<row.code[i]<<std::dec<<'\n';

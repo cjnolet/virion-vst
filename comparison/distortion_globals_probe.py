@@ -19,6 +19,7 @@ import preset_control_semantics as controls
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--curve-neighborhoods',action='store_true',help='Read primary/wave neighborhoods across matched golden ordinary1/4/6 controls')
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--patch-volume',type=int,choices=range(128),default=None,help='Explicit original Patch Volume for the part output-coefficient observation')
     parser.add_argument('--calibration-only',action='store_true',help='Capture only golden-qualified calibration globals')
@@ -60,6 +61,17 @@ def main():
             helper=scratch/'reference'
             report.update(compile_argv=compile_args,link_argv=link,binary_sha256=sha256(helper),
                 original_header_sha256=sha256(header),overlay_header_sha256=sha256(overlay/'device.h'))
+            unobserved=helper
+            if args.curve_neighborhoods:
+                default_compile=[v for v in compile_args if v!='-DVIRION_DISTORTION_GLOBALS=1']
+                default_compile[default_compile.index('-o')+1]=str(scratch/'reference-default.o')
+                default_link=[str(scratch/'reference-default.o') if v==str(scratch/'reference.o') else v for v in link]
+                unobserved=scratch/'reference-default';default_link[default_link.index('-o')+1]=str(unobserved)
+                for command in (default_compile,default_link):
+                    r=subprocess.run(command,cwd=original/'build/reference',capture_output=True,text=True,timeout=120,check=False)
+                    report.setdefault('unobserved_build',[]).append(dict(command=command,exit=r.returncode,stdout=r.stdout,stderr=r.stderr))
+                    r.check_returncode()
+                report['unobserved_binary_sha256']=sha256(unobserved)
             cal=calibrate(helper,firmware,scratch/'calibration',require_mmu=True)
             write_json(out/'calibration.json',cal)
             common=['render',str(firmware),str(scratch/'calibration/sine.syx'),
@@ -72,8 +84,13 @@ def main():
             _,expected=read_wav(scratch/'golden.wav')
             _,fresh=read_wav(scratch/'calibration/sine-48000.wav')
             assert np.array_equal(expected,fresh)
+            if args.curve_neighborhoods:
+                report['unobserved_diagnostics']=execute([unobserved,*common,scratch/'default.wav'],scratch/'default.log',os.environ.copy())
+                _,default_audio=read_wav(scratch/'default.wav');assert np.array_equal(expected,default_audio)
+                report['unobserved_golden_pcm_exact']=True
             env=os.environ.copy();env['VIRION_DISTORTION_GLOBALS_FILE']=str(scratch/'globals.tsv')
             env['VIRION_DISTORTION_DUMP_CODE']='1'
+            if args.curve_neighborhoods:env['VIRION_DISTORTION_CURVE_NEIGHBORHOODS']='1'
             report['observer_diagnostics']=execute([helper,*common,scratch/'observed.wav',scratch/'initial.syx',scratch/'final.syx'],scratch/'observed.log',env)
             _,observed=read_wav(scratch/'observed.wav');assert np.array_equal(expected,observed)
             assert 50<=len((scratch/'globals.tsv').read_text().splitlines())<=30000
@@ -85,12 +102,32 @@ def main():
             report['private_original_code_sha256']=sha256(out/'original-dsp-code.tsv')
             report['calibration_globals']=[line for line in captured if line.split()[1]!='P']
             os.environ['VIRION_DISTORTION_GLOBALS_FILE']=str(scratch/'globals.tsv')
+            if args.curve_neighborhoods:os.environ['VIRION_DISTORTION_CURVE_NEIGHBORHOODS']='1'
             capture_args=SimpleNamespace(reference=helper,firmware=firmware,output=out,mode='distortion-modern-static' if args.modern else 'distortion-spice-static')
-            for identity,edits,velocity in ([] if args.calibration_only else controls.conditions(capture_args.mode)):
+            cases=[] if args.calibration_only else controls.conditions(capture_args.mode)
+            if args.curve_neighborhoods and not args.calibration_only:
+                base=controls.conditions('distortion-modern-static')[0][1]
+                cases=[(f'curve-k{kind}-d{drive}-w{wave}',base|{228:kind,229:drive,17:wave},100)
+                       for kind in (1,4,6) for drive in (0,64,127) for wave in (0,127)]
+                capture_args.require_final_readback=True
+                (out/'golden').mkdir()
+            for identity,edits,velocity in cases:
                 if args.patch_volume is not None:edits=edits|{91:args.patch_volume};identity+=f'-v{args.patch_volume}'
                 (scratch/'globals.tsv').unlink(missing_ok=True)
+                baseline=None
+                if args.curve_neighborhoods:
+                    os.environ.pop('VIRION_DISTORTION_GLOBALS_FILE',None)
+                    baseline_args=SimpleNamespace(**vars(capture_args))
+                    baseline_args.reference=unobserved;baseline_args.output=out/'golden'
+                    baseline,_=controls.capture(baseline_args,identity,edits,velocity)
+                    write_json(out/'golden'/(identity+'.json'),baseline)
+                    os.environ['VIRION_DISTORTION_GLOBALS_FILE']=str(scratch/'globals.tsv')
                 receipt,_=controls.capture(capture_args,identity,edits,velocity)
-                values=(scratch/'globals.tsv').read_text().splitlines();assert 50<=len(values)<=13300
+                if baseline is not None:
+                    assert baseline['audio_sha256']==receipt['audio_sha256'],'Curve observer changed golden PCM'
+                    receipt['golden_pcm_exact']=True
+                    receipt['golden_audio_sha256']=baseline['audio_sha256']
+                values=(scratch/'globals.tsv').read_text().splitlines();assert 50<=len(values)<=(30000 if args.curve_neighborhoods else 13300)
                 receipt['read_only_globals']=values;write_json(out/(identity+'.json'),receipt)
                 report['rows'].append(dict(id=identity,status=receipt['status'],globals=values))
                 print(identity,receipt['steady']['rms_dbfs'],values[:3],flush=True)
@@ -99,6 +136,11 @@ def main():
         report.update(status='failed',error=repr(error));raise
     finally:
         os.environ.pop('VIRION_DISTORTION_GLOBALS_FILE',None)
+        os.environ.pop('VIRION_DISTORTION_CURVE_NEIGHBORHOODS',None)
+        generated=out/'original-dsp-code.tsv'
+        if generated.exists():
+            report['removed_original_code_sha256']=sha256(generated);generated.unlink()
+        report['generated_original_code_removed']=not generated.exists()
         report['scratch_removed']=scratch is not None and not scratch.exists()
         write_json(out/'protocol.json',report)
 
