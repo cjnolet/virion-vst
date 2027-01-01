@@ -54,6 +54,7 @@
 #include "ti2_canonical_load_governor.hpp"
 #include "ti2_canonical_global_frame.hpp"
 #include "ti2_canonical_program_messages.hpp"
+#include "ti2_canonical_midi_router.hpp"
 #include "ti2_canonical_wait_epoch.hpp"
 #include "ti2_canonical_esai_irq.hpp"
 #include "ti2_canonical_audio_peripherals.hpp"
@@ -1597,6 +1598,20 @@ public:
             unsigned maximumVisits=4096)const noexcept {
         return ti2::canonical_program_messages::process(entry,context,read,program,
             writes,calls,result,actualEntryStack,actualLoopAddress,maximumVisits);
+    }
+    // Native part-note routing uses the actual incoming registers, canonical
+    // RAM, transmit-control word and caller context. Other indirect handlers
+    // remain explicit native policies in the same transaction. This callable
+    // endpoint does not create a serial/IRQ epoch or activate ordinary playback.
+    template<class Read,class Calls>
+    ti2::midi_router::Status processTI2CanonicalMidi(
+            ti2::midi_router::Entry entry,ti2::midi_router::State& context,
+            const Read& read,ti2::midi_router::Journal& writes,Calls& calls,
+            const ti2::canonical_registers::ReturnStack* actualEntryStack=nullptr,
+            std::optional<unsigned> actualLoopAddress=std::nullopt,
+            unsigned maximumVisits=4096,unsigned maximumNoteVisits=4096)const noexcept {
+        return ti2::midi_router::process(entry,context,read,writes,calls,
+            maximumVisits,actualEntryStack,actualLoopAddress,maximumNoteVisits);
     }
     // Prepare the actual global services through PC5633F. The caller owns
     // retained memory, downstream policies and the subsequent serial epoch.

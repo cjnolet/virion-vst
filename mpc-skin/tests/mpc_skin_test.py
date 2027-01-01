@@ -1682,9 +1682,16 @@ class MpcSkinTests(unittest.TestCase):
             step=f'Parameter {byid[identity]}'
             self.assertTrue(self.params[byid[identity]]['readonly'])
             self.assertEqual(button['handle remapping']['map'],data_binding(identity))
-            self.assertEqual([child['componentData']['type'] for child in definition['componentsData']],['Focus'])
-            self.assertEqual([definition['backgroundData'][state]['image'] for state in ('focussed','unfocussed')],
-                             [f'preset-step-{command}.png']*2)
+            self.assertEqual(definition['componentsData'],[])
+            backgrounds=definition['backgroundData']
+            self.assertEqual(backgrounds['focussed']['image'],f'preset-step-{command}-focus.png')
+            self.assertEqual(backgrounds['unfocussed']['image'],f'preset-step-{command}.png')
+            focused,normal=(Image.open(PROJECT/'skins'/backgrounds[state]['image'])
+                            for state in ('focussed','unfocussed'))
+            with focused,normal:
+                arrow=(16,16,40,40)
+                self.assertEqual(focused.crop(arrow).tobytes(),normal.crop(arrow).tobytes())
+                self.assertNotEqual(focused.tobytes(),normal.tobytes())
             self.assertEqual([(action['onAction'],action['handler'],action['handleName']) for action in definition['actions']],
                              [('Mouse Down','Toggle Switch',step),('Enter Pressed','Toggle Switch',step)])
             self.assertNotIn(command,key_codes.values())

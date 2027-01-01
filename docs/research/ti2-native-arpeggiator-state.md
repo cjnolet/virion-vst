@@ -68,3 +68,11 @@ full native/SDK gates cover unchanged earlier runtime inputs. This additive
 owner has its own fresh optimized/sanitizer builds, not a claimed full302-target
 native rerun. Private firmware/resources and useful failed diagnostics remain
 local; disposable builds and superseded prototypes were removed.
+
+
+The subsequent [incoming-note integration](ti2-native-note-input.md) supplies
+native 516A4/516AE key input, 51772 release, 5179C hold, 517A6 latched release
+and 517BC held cleanup. It composes actual special-keyboard and physical note
+owners through the incoming part-note frontend and canonical MIDI router.
+These CPU-body comparisons retain ordered DMA commands where present; they
+do not qualify real DMA completion or its parent instruction/IRQ schedule.

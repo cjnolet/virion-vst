@@ -1,15 +1,20 @@
 #pragma once
-#include "ti2_canonical_held_note.hpp"
-#include "ti2_canonical_midi_output.hpp"
+#include <virion/ti2_canonical_held_note.hpp>
+#include <virion/ti2_canonical_note_input.hpp>
+#include <virion/ti2_canonical_midi_output.hpp>
 #include <utility>
 
 namespace virion::ti2::midi_router {
 using Word=wave_cache::Word;using I=wave_cache::I;using Space=wave_cache::Space;
 using Registers=canonical_registers::State;using Journal=program_context::Journal;
 constexpr I unit=I{1}<<24;
-enum class Status {applied,invalidInput,missingWord,invalidAddress,capacity,unsupportedAddressing,downstreamRejected,budgetExceeded};
+enum class Status {applied,invalidInput,missingWord,invalidAddress,capacity,unsupportedAddressing,downstreamRejected,budgetExceeded,missingContext};
 enum class Entry:unsigned {queued52CAD=0x52cad,mirror5231D=0x5231d};
-struct State {Registers registers{};std::optional<Word> transmitControl{};};
+// The transmit-control word is actual caller-owned C2 state. It is the same
+// explicit formatter result used by send(); absence is never replaced by zero.
+// The remaining added fields describe the latest native note entry and totals.
+struct State {Registers registers{};std::optional<Word> transmitControl{};canonical_note_input::Result noteInput{};unsigned noteCalls=0;canonical_registers::ReturnStack noteEntryStack{};std::optional<unsigned>noteEntryLoopAddress{};unsigned noteEntry=0;bool noteEntryStackKnown=false;};
+using ReturnStack=canonical_registers::ReturnStack;
 namespace detail {
 inline bool valid(const Registers& r)noexcept {
  for(unsigned i=0;i<8;++i)if(r.r[i]>0xffffffu||r.n[i]>0xffffffu||r.m[i]>0xffffffu)return false;
@@ -18,7 +23,7 @@ inline bool valid(const Registers& r)noexcept {
 }
 template<class Read,class Calls>class Router final {
 public:
- Router(const Read& read,Calls& calls,Journal& writes,State& state)noexcept:read_(read),calls_(calls),writes_(writes),state_(state),q(state.registers){}
+ Router(const Read& read,Calls& calls,Journal& writes,State& state,const ReturnStack*stack,std::optional<unsigned>la,unsigned noteBudget)noexcept:read_(read),calls_(calls),writes_(writes),state_(state),q(state.registers),loopAddress_(la),noteBudget_(noteBudget){if(stack){reached_=*stack;stackKnown_=true;}}
  Status status=Status::applied;
  Word get(Space area,unsigned at)noexcept {
   if(status!=Status::applied)return 0;if(at>0xbffffu){status=Status::invalidAddress;return 0;}
@@ -35,11 +40,21 @@ public:
   const auto next=dsp_lab::runtime::advanceDsp56300Address24(q.r[r],count,q.m[r],dsp_lab::runtime::AddressDirection::add);
   if(!next){status=Status::unsupportedAddressing;return 0;}return *next;
  }
- bool call(unsigned entry)noexcept {
+ template<class Function>bool within(unsigned returned,Function&&function)noexcept {
+  if(status!=Status::applied)return false;if(!stackKnown_)return function();if(reached_.size==63){status=Status::invalidInput;return false;}for(unsigned i=reached_.size;i>0;--i)reached_.top[i]=reached_.top[i-1];reached_.top[0]=returned;++reached_.size;const bool applied=function();--reached_.size;for(unsigned i=0;i<reached_.size;++i)reached_.top[i]=reached_.top[i+1];return applied;
+ }
+ bool call(unsigned entry,unsigned returned)noexcept{return within(returned,[&](){return invoke(entry);});}
+ bool invoke(unsigned entry)noexcept {
   if(status!=Status::applied)return false;
   const auto read=[&](Space area,unsigned at)->std::optional<Word>{const auto v=get(area,at);return status==Status::applied?std::optional<Word>{v}:std::nullopt;};
   if(entry>0xbffffu){status=Status::invalidAddress;return false;}
-  if(!calls_(entry,state_,read,writes_)){if(status==Status::applied)status=Status::downstreamRejected;return false;}
+  if(entry==0x53337||entry==0x53548){
+   const auto nativeRead=[&](Space s,unsigned at)->std::optional<Word>{if(s==Space::x&&at==0xffffc2)return state_.transmitControl;return read_(s,at);};
+   canonical_note_input::Result out;const auto applied=canonical_note_input::process(canonical_note_input::Entry(entry),q,nativeRead,writes_,out,noteBudget_,stackKnown_?&reached_:nullptr,loopAddress_);using S=canonical_note_input::Status;
+   if(applied!=S::applied){status=applied==S::missingWord?Status::missingWord:applied==S::capacity?Status::capacity:applied==S::invalidAddress?Status::invalidAddress:applied==S::unsupportedAddressing?Status::unsupportedAddressing:applied==S::missingContext?Status::missingContext:applied==S::budgetExceeded?Status::budgetExceeded:applied==S::invalidInput?Status::invalidInput:Status::downstreamRejected;return false;}
+   state_.noteEntryStack=reached_;state_.noteEntryStackKnown=stackKnown_;state_.noteEntryLoopAddress=loopAddress_;state_.noteEntry=entry;++state_.noteCalls;auto& total=state_.noteInput;total.rangeRejected+=out.rangeRejected;total.specialCalls+=out.specialCalls;auto& notes=total.notes;const auto& n=out.notes;notes.pulses+=n.pulses;notes.noteOns+=n.noteOns;notes.noteOffs+=n.noteOffs;notes.programs+=n.programs;notes.echoes+=n.echoes;notes.released.releases+=n.released.releases;notes.released.transients+=n.released.transients;notes.released.queued=notes.released.queued||n.released.queued;notes.released.physical=notes.released.physical||n.released.physical;
+   if(n.noteOns){notes.onset.entry=n.onset.entry;notes.onset.entryStack=n.onset.entryStack;notes.onset.entryStackKnown=n.onset.entryStackKnown;notes.onset.entryLoopAddress=n.onset.entryLoopAddress;}notes.onset.allocations+=n.onset.allocations;notes.onset.initialized+=n.onset.initialized;notes.onset.queued+=n.onset.queued;notes.onset.skippedAllocations+=n.onset.skippedAllocations;if(const auto control=writes_.latest(0xffffc2))state_.transmitControl=*control;
+  }else  if(!calls_(entry,state_,read,writes_)){if(status==Status::applied)status=Status::downstreamRejected;return false;}
   if(!valid(q)||(state_.transmitControl&&!wave_cache::word(*state_.transmitControl))){status=Status::invalidInput;return false;}
   for(unsigned r:{0u,1u,4u})if((q.m[r]&0xffffu)!=0xffffu){status=Status::unsupportedAddressing;return false;}return status==Status::applied;
  }
@@ -77,7 +92,7 @@ public:
   const bool noteOnZero=zero&&q.a==I(q.x0)*unit;q.x0=y(0x16);if(noteOnZero)q.a-=I(q.x0)*unit;
   q.r[2]=arpeggiator::bits(wave_cache::transfer(q.a));q.b=I(arpeggiator::bits(x(0x482c4))&0xf0000u)*unit;
   q.b=dsp_lab::runtime::detail::floorShiftI64<16>(q.b);put(0x54ec5,q.y1);put(0x54ec6,q.y0);
-  q.r[5]=arpeggiator::bits(x(q.r[2]));if(!messagePrograms())return false;
+  q.r[5]=arpeggiator::bits(x(q.r[2]));if(!within(0x54fc4,[&](){return messagePrograms();}))return false;
   q.b=I(x(0x482c4))*unit;q.y1=x(0x482bb);q.y0=x(0x482bc);return status==Status::applied;
  }
  bool spend()noexcept {if(!remaining_){status=Status::budgetExceeded;return false;}--remaining_;return true;}
@@ -95,7 +110,7 @@ public:
   while(status==Status::applied){
    if(!spend()||!nextProgram())return false;q.x1=x(0x54136);if(!q.a)return status==Status::applied;
    q.b=I(x(q.r[1]+2))*unit;if(q.b!=I(q.x1)*unit)continue;
-   if(!call(q.r[5]))return false;q.a=I(x(0x54137))*unit;q.r[1]=arpeggiator::bits(x(0x54132));if(q.a)return status==Status::applied;
+   if(!call(q.r[5],0x54f4c))return false;q.a=I(x(0x54137))*unit;q.r[1]=arpeggiator::bits(x(0x54132));if(q.a)return status==Status::applied;
    q.y1=x(0x54ec5);q.y0=x(0x54ec6);q.r[5]=arpeggiator::bits(x(0x54eca));
   }
   return false;
@@ -114,7 +129,7 @@ public:
  // P5605B's real per-descriptor continuation and restored-part publication.
  // resume requests its original tail back to52342, without recursive calls.
  bool dispatchPart(bool& resume)noexcept {
-  q.x0=0;put(0x54137,0);put(0x482e6,arpeggiator::store(q.r[1]));if(!call(q.r[2]))return false;
+  q.x0=0;put(0x54137,0);put(0x482e6,arpeggiator::store(q.r[1]));if(!call(q.r[2],0x56061))return false;
   q.b=I(x(0x54137))*unit;q.r[1]=arpeggiator::bits(x(0x482e6));
   if(!q.b){
    if(!selectPartProgram())return false;
@@ -124,7 +139,7 @@ public:
     q.b=I(x(q.r[1]+2))*unit;if(q.b!=I(q.x1)*unit)continue;
     if(!restorePart())return false;q.r[2]=arpeggiator::bits(x(0x482c3));q.y0=x(0x482bc);q.a=I(q.y0)*unit;q.y1=x(0x482bb);
     put(1,arpeggiator::store(q.r[1]));if(!writes_.stage(wave_cache::key(Space::y,1),arpeggiator::store(q.r[4]))){status=Status::capacity;return false;}
-    if(!call(q.r[2]))return false;q.r[1]=arpeggiator::bits(x(0x54132));
+    if(!call(q.r[2],0x56078))return false;q.r[1]=arpeggiator::bits(x(0x54132));
    }
   }
   q.b=I(y(0x48467))*unit;if(q.b){resume=false;return status==Status::applied;}
@@ -148,7 +163,7 @@ public:
   if(q.m[0]!=0xffffffu){status=Status::unsupportedAddressing;return false;}
   const auto key=wave_cache::key(Space::y,0xe);
   if(!writes_.stage(key,arpeggiator::store(q.m[6]))){status=Status::capacity;return false;}
-  q.m[6]=q.m[0];q.a=I(arpeggiator::store(q.m[6]))*unit;if(!receive())return false;
+  q.m[6]=q.m[0];q.a=I(arpeggiator::store(q.m[6]))*unit;if(!within(0x52325,[&](){return receive();}))return false;
   q.m[6]=arpeggiator::bits(y(0xe));q.n[6]=2;put(0x482bb,q.y1);put(0x482bc,q.y0);
   q.b=I(arpeggiator::bits(wave_cache::transfer(q.b))>>1)*unit;q.x1=wave_cache::transfer(q.b);
   q.b=I((arpeggiator::bits(wave_cache::transfer(q.b))&0x78000u)<<1)*unit;q.x0=0;put(0x482c4,wave_cache::transfer(q.b));
@@ -194,29 +209,32 @@ public:
    }
    q.a=I(x(0x48353))*unit;q.r[2]=arpeggiator::bits(x(0x482c3));
    if(!q.a)continue;q.a=I(y(q.r[4]+0x113))*unit;q.y0=x(0x482bc);if(!q.a)continue;
-   q.a=I(q.y0)*unit;q.y1=x(0x482bb);if(!call(q.r[2]))return false;
+   q.a=I(q.y0)*unit;q.y1=x(0x482bb);if(!call(q.r[2],0x52d38))return false;
   }
   return false;
  }
 private:
- const Read& read_;Calls& calls_;Journal& writes_;State& state_;Registers& q;unsigned remaining_=0;
+ const Read& read_;Calls& calls_;Journal& writes_;State& state_;Registers& q;unsigned remaining_=0;ReturnStack reached_{};bool stackKnown_=false;std::optional<unsigned>loopAddress_;unsigned noteBudget_=4096;
 };
 } // namespace detail
-// Native P52CAD,5231D,54FA5,54F3C and5605B routing composition. Calls supplies
-// the actual indirect R5 message or R2 part handler; it must be an allocation-free value policy and stage into this
-// same journal. Missing downstream processing rejects; it is never a no-op.
-// Entry B is the actual signed24 protocol status with zero fractional word.
-// Flags/stack and unqualified downstream register effects remain caller-owned.
+// Native P52CAD,5231D,54FA5,54F3C and5605B routing composition. The actual
+// 53337/53548 part-note targets always use the built-in native owner, including
+// failures; Calls cannot replace them. Other R5/R2 handlers remain explicit
+// allocation-free native value policies in this same journal. Missing work
+// rejects atomically. Entry B is signed24 protocol status with zero fraction.
+// Optional actual SSH/LA propagate through the real fixed call boundaries;
+// copied status and serial/timer/IRQ scheduling remain caller-owned. Descriptor
+// and native-note loop budgets are separate and are not elapsed CPU time.
 template<class Read,class Calls>Status process(Entry entry,State& state,const Read& read,Journal& writes,
-                                               Calls& calls,unsigned retainedVisitBudget)noexcept {
- if(entry!=Entry::queued52CAD&&entry!=Entry::mirror5231D)return Status::invalidInput;
+                                               Calls& calls,unsigned retainedVisitBudget,const ReturnStack*actualEntryStack=nullptr,std::optional<unsigned>actualLoopAddress=std::nullopt,unsigned noteVisitBudget=4096)noexcept {
+ if((entry!=Entry::queued52CAD&&entry!=Entry::mirror5231D)||(actualEntryStack&&!actualEntryStack->valid())||(actualLoopAddress&&*actualLoopAddress>0xffffffu))return Status::invalidInput;
  if(!detail::valid(state.registers)||state.registers.b%unit||(state.transmitControl&&!wave_cache::word(*state.transmitControl)))return Status::invalidInput;
  for(unsigned r:{0u,1u,4u})if((state.registers.m[r]&0xffffu)!=0xffffu)return Status::unsupportedAddressing;
- auto next=state;auto pending=writes;auto downstream=calls;detail::Router<Read,Calls> router(read,downstream,pending,next);
+ auto next=state;auto pending=writes;auto downstream=calls;detail::Router<Read,Calls> router(read,downstream,pending,next,actualEntryStack,actualLoopAddress,noteVisitBudget);
  if(!(entry==Entry::queued52CAD?router.run(retainedVisitBudget):router.runMirror(retainedVisitBudget)))return router.status;
  state=next;writes=pending;calls=std::move(downstream);return Status::applied;
 }
-template<class Read,class Calls>Status process(State& state,const Read& read,Journal& writes,Calls& calls,unsigned retainedVisitBudget)noexcept {
- return process(Entry::queued52CAD,state,read,writes,calls,retainedVisitBudget);
+template<class Read,class Calls>Status process(State& state,const Read& read,Journal& writes,Calls& calls,unsigned retainedVisitBudget,const ReturnStack*actualEntryStack=nullptr,std::optional<unsigned>actualLoopAddress=std::nullopt,unsigned noteVisitBudget=4096)noexcept {
+ return process(Entry::queued52CAD,state,read,writes,calls,retainedVisitBudget,actualEntryStack,actualLoopAddress,noteVisitBudget);
 }
 } // namespace virion::ti2::midi_router

@@ -46,3 +46,18 @@ owners often promise only selected returned registers; treating the remaining
 returns as unchanged or inventing their values would create another fallback.
 The remaining boundaries are tracked in the
 [fallback-removal checkpoint](ti2-no-fallback-removal.md#remaining-work-for-the-requested-target).
+
+
+## Built-in part-note targets
+
+The [native incoming-note integration](ti2-native-note-input.md) supersedes the
+external-policy requirement for the two part-note targets 53337/53548. The
+router now invokes their maintained native bodies internally, including actual
+special-keyboard, arpeggiator, physical onset and retained release processing.
+A native failure rolls back; the external policy cannot replace these bodies.
+The original 4,096-scene observation-cut cohort remains a routing compatibility
+check. A separate unmodified-handler cohort checks the built-in native notes,
+actual caller SSH/LA, multiple parts, loaded-program swaps and echo results.
+Program-note 547DA/5483D and other indirect handlers still require explicit
+policies. The caller owns actual C2 and publishes its returned value alongside
+the journal. This does not activate the complete ordinary streaming engine.

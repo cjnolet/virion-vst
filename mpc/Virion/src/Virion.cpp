@@ -1329,6 +1329,24 @@ public:
                 }
             }
             const auto patch=makePatch(snapshot_);
+            if(patch.oscillator3Routing==virion::Oscillator3Routing::legacy) {
+                const int mode=oscillator3ModeForPatch(patch);
+                if(getInt(kOscillator3ModeIndex)!=mode) {
+                    // A legacy level or modulation edit can activate OSC3.
+                    // Update its readout without making a new routing gesture.
+                    writeChoiceUI(kOscillator3ModeIndex,float(mode));
+                    snapshot_[kOscillator3ModeIndex]=float(mode);
+                    normalized_[kOscillator3ModeIndex]=getNormalised(kOscillator3ModeIndex);
+                    const auto generation=uiBindingGeneration_.load(std::memory_order_acquire);
+                    const auto& visible=kUIPageQLinkTargets[size_t(uiPage())];
+                    for(size_t slot=0;slot<kSharedKnobs.size();++slot) {
+                        const auto& binding=kSharedKnobs[slot];
+                        if(binding.selector!=kOscillator3ModeIndex)continue;
+                        const bool notify=!nativeTabs_ || std::find(visible.begin(),visible.end(),binding.knob)!=visible.end();
+                        syncSharedKnob(slot,generation,notify);
+                    }
+                }
+            }
             for(const int index:{kTI2AmplitudeIndex,kTI2FilterEnvelopeIndex,kTI2AmplitudeVelocityIndex,kTI2PitchControlsIndex,kTI2UnisonMixIndex,kTI2DistortionRawValidIndex,kTI2DistortionQualityValidIndex})if(snapshot_[size_t(index)]<.5f) {
                 publishParameter(index,1.f);
                 snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
@@ -1888,7 +1906,20 @@ public:
         if(index==kTIMainFilter2QLinkIndex)return param(route.target).name.c_str();
         return mode%2?"PULSE WIDTH":route.name;
     }
-    void setProgram(int program) {applyFactoryProgram(program,false);}
+    void setProgram(int program) {applyFactoryProgram(program,ProgramLoad::host);}
+    bool setBrowserProgramFromHost(int index,float normal) {
+        if(!nativeTabs_ || index!=kBrowserCurrentIndex)return false;
+        if(!std::isfinite(normal) || normal<0 || normal>1 || hostProxyEcho(index) || choiceRestoreInProgress())return true;
+        const auto& parameter=param(index);
+        const int program=int(std::lround(parameter.toPlain(normal)));
+        if(program>=0 && program<presetCount() && program!=currentProgram() &&
+           normal==parameter.toNormalised(float(program))) {
+            pendingBrowserRequest_.store(-1,std::memory_order_release);
+            pendingBrowserSteps_.store(0,std::memory_order_release);
+            pendingBrowserReplay_.store(program,std::memory_order_release);
+        }
+        return true;
+    }
     int currentProgram()const {return committedProgram_.load(std::memory_order_acquire);}
     bool usesFactoryPresetFiles()const {return factoryPresetFiles_;}
     bool engineThreadRequested()const {return getBool(kEngineThreadIndex);}
@@ -1969,7 +2000,7 @@ public:
                std::memcmp(data+16,"VRFP",4)!=0 || stateWord(data+20)!=1)return false;
             const uint32_t program=stateWord(data+24);
             if(program>=VirionPresetLibrary::edmCount)return false;
-            return applyFactoryProgram(int(program),false);
+            return applyFactoryProgram(int(program),ProgramLoad::host);
         }
         const auto settings=projectStateRecords(data,size);
         if(!settings)return false;
@@ -2117,6 +2148,7 @@ public:
         stateRestoreThread_.store(std::thread::id{},std::memory_order_release);
         if(restored) {
             committedProgram_.store(std::clamp(getInt(kBrowserCurrentIndex),0,presetCount()-1),std::memory_order_release);
+            if(nativeTabs_)publishParameter(kUIBrowserOpenIndex,0);
             resetBrowserNavigation();
             if(getBool(kUIBrowserOpenIndex))requestBrowserView();
         }
@@ -2731,7 +2763,10 @@ private:
             // The complete derived display namespace includes obsolete table
             // banks no longer bound by today's skin. Drop those records too,
             // without matching musical wavetable*/shape/width controls.
-            if(id.rfind("visual.",0)==0 || id=="browser.cursor" || id=="browser.drag" ||
+            // Preset Undo replays the patch without reopening the list that
+            // happened to be visible when the host took its snapshot.
+            const bool nativeBrowserOverlay=nativeTabs_ && id=="ui.presets.open";
+            if(nativeBrowserOverlay || id.rfind("visual.",0)==0 || id=="browser.cursor" || id=="browser.drag" ||
                id=="browser.confirm" || id.rfind("browser.select.",0)==0 ||
                id.rfind("browser.row.",0)==0 || id==param(kBrowserCountIndex).id ||
                id==param(kBrowserSearchTextIndex).id ||
@@ -2800,6 +2835,7 @@ private:
             // Cancel commands at the restore boundary. The first audio block
             // can reset later, after the user has already tapped Next.
             pendingBrowserRequest_.store(-1,std::memory_order_release);
+            pendingBrowserReplay_.store(-1,std::memory_order_release);
             pendingBrowserSteps_.store(0,std::memory_order_release);
         }
         discardPendingOscillatorEdits();
@@ -2835,11 +2871,25 @@ private:
     bool usesCompactBuiltInPrograms() const noexcept {
         return nativeTabs_ && !projectedHostParameters_.empty() && !factoryPresetFiles_;
     }
-    bool applyFactoryProgram(int program,bool fromAudio) {
+    bool acquirePickerCommitGate(bool mayWait) {
+        if(choiceRestoreInProgress())return false;
+        while(choiceCommandGate_.test_and_set(std::memory_order_acquire)) {
+            if(!mayWait || choiceRestoreInProgress())return false;
+            std::this_thread::yield();
+        }
+        if(!choiceRestoreInProgress())return true;
+        choiceCommandGate_.clear(std::memory_order_release);
+        return false;
+    }
+    enum class ProgramLoad { host, audioPicker, editorPicker, editorReplay };
+    bool applyFactoryProgram(int program,ProgramLoad origin) {
         if(program<0 || program>=int(compactPrograms_.size()))return false;
-        if(fromAudio) {
-            if(choiceRestoreInProgress() || choiceCommandGate_.test_and_set(std::memory_order_acquire))return false;
-            if(choiceRestoreInProgress() || pendingBrowserRequest_.load(std::memory_order_acquire)!=program) {
+        const bool fromAudio=origin==ProgramLoad::audioPicker;
+        const bool fromBrowser=origin!=ProgramLoad::host;
+        if(fromBrowser) {
+            if(!acquirePickerCommitGate(!fromAudio))return false;
+            const auto& request=origin==ProgramLoad::editorReplay?pendingBrowserReplay_:pendingBrowserRequest_;
+            if(choiceRestoreInProgress() || request.load(std::memory_order_acquire)!=program) {
                 choiceCommandGate_.clear(std::memory_order_release);
                 return false;
             }
@@ -2860,6 +2910,8 @@ private:
         const bool localRefresh=nativeTabs_ || (fromAudio && uiPage()==0);
         const auto& values=compactPrograms_[size_t(program)];
         size_t overrideIndex=values.firstOverride;
+        tiMatrixEditSequence_.fetch_add(1,std::memory_order_acq_rel);
+        std::atomic_thread_fence(std::memory_order_release);
         for(size_t slot=0;slot<kFactoryProgramParameters.size();++slot) {
             const int index=kFactoryProgramParameters[slot];
             const bool overridden=(values.mask[slot/64]>>(slot%64))&1u;
@@ -2871,8 +2923,9 @@ private:
                     queueHostUpdate(index);
             }
         }
+        tiMatrixEditSequence_.fetch_add(1,std::memory_order_release);
+        if(fromBrowser)clearSoftControllerGestures();
         if(fromAudio) {
-            clearSoftControllerGestures();
             stateLoadPending_.store(false,std::memory_order_release);
             reset();
             // Preserve the display update for programmatic browser requests
@@ -2892,7 +2945,31 @@ private:
         // An in-skin preset recall starts on MAIN. Keep the other editors'
         // mirrors current for host reads without advertising their banks
         // while restoring the MAIN controls.
-        endChoiceRestore(!(fromAudio && nativeTabs_));return true;
+        endChoiceRestore(!(fromBrowser && nativeTabs_));return true;
+    }
+    bool hostedPickerEdits() const {
+        return nativeTabs_ && host_ && effect_ && hostReady_.load(std::memory_order_acquire);
+    }
+    template<class Apply> bool applyHostEdit(int index,Apply&& apply) {
+        const int physical=hostParameter(index);
+        if(physical<0)return apply();
+        // Only the committed sound parameter is an edit. Cursor, menu and
+        // readout callbacks continue to be display notifications.
+        host_(effect_,audioMasterBeginEdit,physical,0,nullptr,0);
+        const bool applied=apply();
+        if(applied) {
+            // The setter also queues a display notification for this value.
+            // Deliver it here so the host receives only one write to the
+            // edited parameter. Other controls still use the normal queue.
+            pendingHostUpdates_[size_t(index)].exchange(false,std::memory_order_acq_rel);
+            publishingProxyIndex_.store(index,std::memory_order_relaxed);
+            publishingProxyThread_.store(std::this_thread::get_id(),std::memory_order_release);
+            host_(effect_,audioMasterAutomate,physical,0,nullptr,hostParameterValue(index));
+            publishingProxyThread_.store(std::thread::id{},std::memory_order_release);
+            if(index==kBrowserCurrentIndex)queueHostUpdate(kBrowserCurrentCategoriesIndex);
+        }
+        host_(effect_,audioMasterEndEdit,physical,0,nullptr,0);
+        return applied;
     }
     inline static constexpr auto kMatrixQLinkForTarget=[] {
         std::array<int,kParamCount> result{};
@@ -4101,26 +4178,60 @@ private:
         }
         refreshTIMatrixOptionRows();
     }
+    void applyChoiceCommand(const ChoicePanelBinding& binding,uint32_t command) {
+        if(command==1) {
+            seedChoiceCursor(binding,{binding.cursor,binding.page});
+            writeChoiceUI(binding.open,1);
+        } else if(command>=2) {
+            const int selected=std::clamp(int(command-2),0,binding.count-1);
+            // A concurrent host touch can still cancel newer queued intent.
+            applyingChoiceTarget_.store(binding.target,std::memory_order_relaxed);
+            applyingChoiceThread_.store(std::this_thread::get_id(),std::memory_order_release);
+            setNormalised(binding.target,choiceNormal(binding,selected));
+            applyingChoiceThread_.store(std::thread::id{},std::memory_order_release);
+            queueHostUpdate(binding.target);
+        }
+    }
     void processChoiceCommands() {
         if(!pendingChoiceCommandsAny_.load(std::memory_order_acquire) || choiceRestoreInProgress() || choiceCommandGate_.test_and_set(std::memory_order_acquire))return;
+        const bool hosted=hostedPickerEdits();
         if(!choiceRestoreInProgress() && pendingChoiceCommandsAny_.exchange(false,std::memory_order_acq_rel))for(size_t panel=0;panel<kChoicePanelBindings.size();++panel) {
-            const uint32_t command=pendingChoiceCommands_[panel].exchange(0,std::memory_order_acq_rel);
-            const auto& binding=kChoicePanelBindings[panel];
-            if(command==1) {seedChoiceCursor(binding,{binding.cursor,binding.page});writeChoiceUI(binding.open,1);}
-            else if(command>=2) {
-                const int selected=std::clamp(int(command-2),0,binding.count-1);
-                // Use the normal external setter so every existing alias map
-                // and same-value close runs before this block's patch snapshot.
-                // Only this synchronous audio-thread setter skips cancelling
-                // newer queued intent. A concurrent UI touch still cancels it.
-                applyingChoiceTarget_.store(binding.target,std::memory_order_relaxed);
-                applyingChoiceThread_.store(std::this_thread::get_id(),std::memory_order_release);
-                setNormalised(binding.target,choiceNormal(binding,selected));
-                applyingChoiceThread_.store(std::thread::id{},std::memory_order_release);
-                queueHostUpdate(binding.target);
+            auto& pending=pendingChoiceCommands_[panel];
+            if(hosted && kMatrixChoiceGroup[panel]>=0 && pending.load(std::memory_order_acquire)>=2) {
+                pendingChoiceCommandsAny_.store(true,std::memory_order_release);
+                continue;
             }
+            applyChoiceCommand(kChoicePanelBindings[panel],pending.exchange(0,std::memory_order_acq_rel));
         }
         choiceCommandGate_.clear(std::memory_order_release);
+    }
+    void processHostedMatrixChoice() {
+        if(!pendingChoiceCommandsAny_.load(std::memory_order_acquire) || choiceRestoreInProgress())return;
+        for(size_t panel=0;panel<kChoicePanelBindings.size();++panel) {
+            auto& pending=pendingChoiceCommands_[panel];
+            if(kMatrixChoiceGroup[panel]<0 || pending.load(std::memory_order_acquire)<2)continue;
+            if(choiceCommandGate_.test_and_set(std::memory_order_acquire))return;
+            const auto generation=uiBindingGeneration_.load(std::memory_order_acquire);
+            uint32_t command=pending.load(std::memory_order_acquire);
+            const bool taken=command>=2 && pending.compare_exchange_strong(command,0,std::memory_order_acq_rel);
+            choiceCommandGate_.clear(std::memory_order_release);
+            if(!taken)return;
+            // Remove the pending intent before the host takes its old chunk.
+            // Otherwise saveExtraState would project the edit into Undo.
+            const auto& binding=kChoicePanelBindings[panel];
+            const auto apply=[&] {
+                if(!acquirePickerCommitGate(true))return false;
+                const bool valid=!choiceRestoreInProgress() &&
+                    generation==uiBindingGeneration_.load(std::memory_order_acquire) && !pending.load(std::memory_order_acquire);
+                if(valid)applyChoiceCommand(binding,command);
+                choiceCommandGate_.clear(std::memory_order_release);
+                return valid;
+            };
+            const int option=std::clamp(int(command-2),0,binding.count-1);
+            if(getNormalised(binding.target)==choiceNormal(binding,option))apply();
+            else applyHostEdit(binding.target,apply);
+            return;
+        }
     }
     void publishSourceCache(size_t osc) {
         // A coherent read-only mirror for UI/state projection; the original
@@ -4451,7 +4562,7 @@ private:
                 const bool proxy=picker || matrixQLinkSlot(index)>=0 ||
                     shared>=0 || arpVelocityKnobStep(index)>=0 || matrixChoiceHostMirror(index) || isLfoWaveParameter(index) ||
                     filterEnvelopeKnobSlot(index)>=0 || filterEnvelopeAmountSource(index)>=0 ||
-                    index==kBrowserCursorIndex || index==kBrowserScrollIndex || softDestinationPickerParameter(index) ||
+                    index==kBrowserCurrentIndex || index==kBrowserCursorIndex || index==kBrowserScrollIndex || softDestinationPickerParameter(index) ||
                     index==kBrowserCategoryCursorIndex || index==kBrowserCategoryScrollIndex ||
                     index==kBrowserCategoryConfirmIndex || index==kBrowserCategorySelectIndex || index==kBrowserCategoriesOpenIndex ||
                     categoryEditorParameter(index) ||
@@ -5067,14 +5178,29 @@ private:
                 refreshBrowser();
             }
         }
-        int request=pendingBrowserRequest_.load(std::memory_order_acquire);
-        if(request>=0 && applyFactoryProgram(request,true)) {
+        if(!hostedPickerEdits())commitBrowserRequest(pendingBrowserRequest_,ProgramLoad::audioPicker);
+    }
+    bool commitBrowserRequest(std::atomic<int>& pending,ProgramLoad origin) {
+        int request=pending.load(std::memory_order_acquire);
+        if(request>=0 && applyFactoryProgram(request,origin)) {
             // Publish the new current preset before releasing the request.
             // A newer direct row selection still wins over this completion.
-            pendingBrowserRequest_.compare_exchange_strong(request,-1,std::memory_order_acq_rel);
+            pending.compare_exchange_strong(request,-1,std::memory_order_acq_rel);
             closeBrowserSubpanels();
             publishParameter(kUIBrowserOpenIndex,0);
+            return true;
         }
+        return false;
+    }
+    void processHostedPickerEdits() {
+        if(!hostedPickerEdits() || choiceRestoreInProgress())return;
+        processHostedMatrixChoice();
+        if(pendingBrowserReplay_.load(std::memory_order_acquire)>=0)
+            commitBrowserRequest(pendingBrowserReplay_,ProgramLoad::editorReplay);
+        else if(pendingBrowserRequest_.load(std::memory_order_acquire)>=0)
+            applyHostEdit(kBrowserCurrentIndex,[this] {
+                return commitBrowserRequest(pendingBrowserRequest_,ProgramLoad::editorPicker);
+            });
     }
     void updatePresetBrowser() {
         if(choiceRestoreInProgress())return;
@@ -5673,6 +5799,7 @@ private:
             }
             updateBrowserCategoryPicker();
             updatePresetBrowser();
+            processHostedPickerEdits();
 #ifdef VIRION_ADAPTER_TEST
             visualWorkerTicks_.fetch_add(1,std::memory_order_release);
 #endif
@@ -7060,7 +7187,7 @@ private:
     }();
     std::atomic<bool> syncingClassic_{false};
     std::atomic<int> publishingParameter_{-1};
-    std::atomic<int> pendingBrowserRequest_{-1},pendingBrowserDelta_{0},pendingBrowserSteps_{0};
+    std::atomic<int> pendingBrowserRequest_{-1},pendingBrowserReplay_{-1},pendingBrowserDelta_{0},pendingBrowserSteps_{0};
     std::atomic<int> committedProgram_{0};
     std::atomic<bool> loadingBrowser_{false},browserDisplayDirty_{false};
     int browserCategory_=0,browserPage_=0;
@@ -7678,7 +7805,8 @@ static void virionSetParameter(AEffect* effect,VstInt32 index,float value) {
     if(index<0 || plugin->ignoreTIControlEcho(index) || plugin->ignoreFilterEnvelopeEcho(index))return;
     if(index==kBrowserScrollIndex || index==kBrowserCategoryScrollIndex || index==kPresetCategoryEditorScroll)
         value=1.f-value;
-    if(!plugin->handleNativeGraphParameter(index,value) && !plugin->setArpVelocityKnob(index,value) &&
+    if(!plugin->setBrowserProgramFromHost(index,value) &&
+       !plugin->handleNativeGraphParameter(index,value) && !plugin->setArpVelocityKnob(index,value) &&
        !plugin->setMatrixQLink(index,value) && !plugin->setFilterModeQLink(index,value) &&
        !plugin->setFilterEnvelopeAmount(index,value) && !plugin->setEnvelopeSlopeFromHost(index,value) &&
        !plugin->setSoftKnob(index,value) && !plugin->setSharedKnob(index,value))

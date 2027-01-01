@@ -467,8 +467,12 @@ def build(sdk, *, native_tabs=False):
             for pos,(key,val) in enumerate(native_font):
                 if key=='style':native_font[pos]=(key,'Bold')
         return ui.entry(name,'Label',data,bounds,'No','Show','Always')
-    def define(name,children,actions,*,background='00000000',ignore_mouse=False,background_image='',fine_wheel=False):
+    def define(name,children,actions,*,background='00000000',ignore_mouse=False,background_image='',
+               focused_image='',fine_wheel=False):
         definition=ui.component_definition(actions,children,background,ignore_mouse=ignore_mouse,bg_image=background_image)
+        if focused_image:
+            mpc_navigation.put(mpc_navigation.get(mpc_navigation.get(definition,'backgroundData'),'focussed'),
+                               'image',focused_image)
         if fine_wheel:picker.use_fine_wheel(definition)
         definitions.append(ui.obj(('key',name),('value',definition)))
     for name,data in [('knob overlay',ui.knob_overlay_data()),('knob bipolar',ui.knob_overlay_data(True)),('menu overlay',ui.menu_overlay_data())]:

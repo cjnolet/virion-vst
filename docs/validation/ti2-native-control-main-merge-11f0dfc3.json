@@ -1,0 +1,399 @@
+{
+  "format": 1,
+  "scope": "Merge compatibility for native TI2 control coordinates and retained native components, including concurrent Init, picker Undo and incoming-note changes. Complete native control mapping and ordinary TI2 playback reconstruction remain incomplete.",
+  "dsp_lab_commit": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "merge": {
+    "original_branch_head": "3e7007fc524890fec75c3a22af82d5532091d6ee",
+    "initial_main": "3815817ce8c6b8227d566cef9629469a804b70f9",
+    "initial_unsigned_merge": "5c409efe08cf1f66d2f15d71c648e63229b92779",
+    "final_merge_parents": [
+      "5c409efe08cf1f66d2f15d71c648e63229b92779",
+      "11f0dfc3c62a20153b62fb5ae82080d321ae3fb7"
+    ],
+    "conflict_resolution": "Retain incoming legacy OSC3 snapshot/readout synchronization and all seven native amplitude/filter/pitch/unison/distortion provenance flags."
+  },
+  "osc3_fix": {
+    "cause": "Legacy OSC3 activity follows level and potential Soft Knob/LFO/matrix receivers, but live mode and shared handles could remain stale until project recall.",
+    "change": "Generate a 32-input activity reader using the existing Patch activity predicate; synchronize live derived mode before shared-handle/state snapshots and preserve legacy routing during internal publication. Recall uses the same activity reader.",
+    "explicit_modes_preserved": true,
+    "parameter_ids_order_aliases_and_slot_counts_unchanged": true,
+    "new_regression_scope": [
+      "live level",
+      "all three Soft Knob destinations",
+      "both assignable LFO destinations",
+      "all eighteen matrix destinations",
+      "idle and running recall",
+      "shared Q-Link values",
+      "explicit Off ownership"
+    ],
+    "initial_merge_frozen_negative_control": {
+      "unfixed_tree": "6bcfb3355ab3e8cf149d1ee301e51ecaf75f7ef7",
+      "exit": 1,
+      "expected_exit": 1,
+      "meaning": "The new regression rejects the frozen unfixed combined tree."
+    }
+  },
+  "checks": {
+    "schema": {
+      "canonical_parameters": 6532,
+      "native_fields": 1070,
+      "binding_inverses": 13141,
+      "published_ids_order_and_aliases_unchanged": true,
+      "receipt": "pitch-merge-main-osc3-schema-r1-gate.json"
+    },
+    "host_permutations": {
+      "grouped": {
+        "baseline_slots": 2094,
+        "candidate_slots": 2094,
+        "equal": true,
+        "baseline_sha256": "3e73ad964fe65e50fc157f02057e0a3ff6837e18beb6a8cc7d082cc96fe9c0c6",
+        "candidate_sha256": "3e73ad964fe65e50fc157f02057e0a3ff6837e18beb6a8cc7d082cc96fe9c0c6",
+        "first_differences": []
+      },
+      "legacy": {
+        "baseline_slots": 4009,
+        "candidate_slots": 4009,
+        "equal": true,
+        "baseline_sha256": "cea702c7cf6ab4e8fc4bfdc7b568787159d0320145616122b0a6d8118229aa47",
+        "candidate_sha256": "cea702c7cf6ab4e8fc4bfdc7b568787159d0320145616122b0a6d8118229aa47",
+        "first_differences": []
+      }
+    },
+    "final_adapter": {
+      "optimization": "-O0",
+      "source_files_frozen_and_unchanged": 910,
+      "full_profile_passed_checks": [
+        "--native-eq-response-test",
+        "--patch-complexity-test",
+        "--native-distortion-coordinate-test",
+        "--fx-switch-modes-test",
+        "--native-pitch-coordinate-test",
+        "--filter-pitch-state-test",
+        "--native-soft-knob-test",
+        "--shared-knob-test",
+        "--canonical-ui-state-test",
+        "--patch-volume-state-test",
+        "--factory-preset-test",
+        "--preset-menu-order-test",
+        "--native-preset-header-test",
+        "--soft-knob-browser-recall-test",
+        "--legacy-osc3-state-test",
+        "--oscillator-type-state-test",
+        "--init-legacy-osc3-state-test"
+      ],
+      "compact_profile_passed_checks": [
+        "compact--native-eq-response-test",
+        "compact--native-distortion-coordinate-test",
+        "compact--native-pitch-coordinate-test",
+        "compact--patch-complexity-test",
+        "compact--preset-menu-order-test",
+        "compact--cold-soft-knob-preset-stepper-test",
+        "compact--soft-knob-browser-recall-test",
+        "compact--legacy-osc3-state-test",
+        "compact--oscillator-type-state-test",
+        "compact--init-legacy-osc3-state-test",
+        "compact--matrix-destination-search-test",
+        "compact--picker-undo-test"
+      ],
+      "factory_programs": 257,
+      "factory_equivalence_scope": "Current-engine full-setter persistent state, native Patch and note-on audio; not TI2 reference fidelity."
+    },
+    "initial_merge_optimized_adapter_prefix": {
+      "optimization": "-O2",
+      "receipt": "pitch-wrappers-merge-main-3815817c-r3.json",
+      "passed_through": "OSC3 regression and oscillator-type metadata checks",
+      "scope": "Before incoming11f0dfc3 UI/MIDI integration; final adapter controls used -O0 and final actual SDK plugin used -O2."
+    },
+    "final_MPC_SDK": {
+      "optimization": "-O2",
+      "native_binary_sha256": "6d25cd565618f4d7a2794c0b61e1c2dcd16220e4573b5718b2c72376c0902387",
+      "sdk_host_sim_sha256": "9851bad012f4fd61651470023d8800972092ff37df5325d4805b8c1278a075f1",
+      "passed": 19,
+      "failures": 0,
+      "expected_reserved_slot_warnings": [
+        "WARN  parameter 412 has an empty name",
+        "WARN  parameter 451 has an empty name",
+        "WARN  parameter 473 has an empty name",
+        "WARN  parameter 2072 has an empty name",
+        "WARN  parameter 2073 has an empty name",
+        "WARN  parameter 2074 has an empty name"
+      ],
+      "all_2094_parameters_restored": true,
+      "resaved_state_byte_identical": true,
+      "sample_rate": 44100,
+      "block_sizes": [
+        32,
+        128,
+        512
+      ],
+      "random_parameter_writes": 200,
+      "scope": "SDK load, state, MIDI and finite-output smoke with the authenticated release source/filter and current native effect resources; not TI2 wet-audio or hardware qualification"
+    },
+    "reserved_profile_contracts": [
+      {
+        "name": "valid-profile",
+        "exit": 0
+      },
+      {
+        "name": "duplicate-effects.eqEnabled",
+        "exit": 1
+      },
+      {
+        "name": "duplicate-effects.eqLowEnabled",
+        "exit": 1
+      },
+      {
+        "name": "duplicate-effects.eqMidEnabled",
+        "exit": 1
+      },
+      {
+        "name": "duplicate-effects.eqHighEnabled",
+        "exit": 1
+      },
+      {
+        "name": "duplicate-effects.phaserEnabled",
+        "exit": 1
+      },
+      {
+        "name": "duplicate-effects.characterEnabled",
+        "exit": 1
+      },
+      {
+        "name": "unrelated-hidden-metadata",
+        "exit": 1
+      },
+      {
+        "name": "duplicate-live-control",
+        "exit": 1
+      },
+      {
+        "name": "restored-profile",
+        "exit": 0
+      }
+    ],
+    "native_contracts": {
+      "optimization": "-O2",
+      "sanitizer": "undefined; no recovery",
+      "passed": true,
+      "contracts": [
+        "ti2_canonical_work_voice_graph",
+        "ti2_compiled_source",
+        "ti2_canonical_note_preparation",
+        "ti2_canonical_note_on",
+        "ti2_canonical_arpeggiator",
+        "ti2_canonical_global_frame",
+        "ti2_canonical_special_keyboard",
+        "ti2_canonical_arpeggiator_input",
+        "ti2_canonical_note_input",
+        "ti2_canonical_midi_note_input",
+        "ti2_canonical_midi_router",
+        "ti2_canonical_program_messages"
+      ],
+      "scope": "Final combined native work/source, onset, incoming MIDI note and affected router/program-message UBSan contracts. No new firmware or complete ordinary playback claim."
+    },
+    "skin": {
+      "native": 49,
+      "static_panels": 9,
+      "catalog": 10,
+      "aliases": 5,
+      "resource_build": 7
+    },
+    "final_standalone_presets": {
+      "library_order": true,
+      "user_patches": true,
+      "browser": true
+    },
+    "final_desktop": {
+      "compiler_checks": [
+        "arm64",
+        "x86_64"
+      ],
+      "mode": "-O2 -fsyntax-only",
+      "passed": true,
+      "fresh_universal_bundle_or_hosted_test": false
+    },
+    "strict_control_audit": {
+      "mapping_complete": false,
+      "expected_exit": 1,
+      "scope": "Retained schema-gate result, not a claim of complete native mappings.",
+      "summary": {
+        "mpc_parameter_count": 529,
+        "mpc_status_counts": {
+          "legacy_or_virion_control": 15,
+          "native_coordinate_and_processor_guard": 28,
+          "unverified": 462,
+          "exact_coordinate_only_backend_not_qualified": 24
+        },
+        "desktop_count": 82,
+        "desktop_status_counts": {
+          "legacy_or_virion_control": 6,
+          "exact_coordinate_only_backend_not_qualified": 8,
+          "unverified": 56,
+          "native_coordinate_and_processor_guard": 12
+        }
+      }
+    }
+  },
+  "known_issue": {
+    "description": "Intermittent standalone browser search can retain an empty query after the keyboard opens.",
+    "reproduced_on_incoming_main": "3815817ce8c6b8227d566cef9629469a804b70f9",
+    "diagnostic": "count=257, first row Init, empty search text; browser and search open, category picker closed, category mask0.",
+    "combined_tree_unmodified_repeats": {
+      "passed": 5,
+      "failed": 1
+    },
+    "final_combined_standalone_browser_run": "passed",
+    "fixed": false,
+    "receipt": "pitch-wrappers-merge-main-browser-diagnostic-r2.json"
+  },
+  "remaining_blockers": [
+    "Hard distortion4 still uses LegacyDistortion. Its reachable mutable voice-template cells need the original live owner; no frozen replacement is qualified.",
+    "Ordinary Envelope3/4 still use portable envelopes; actual retained-part identities, descriptors, visit timing and admitted release decisions are not connected.",
+    "Patch Volume still uses calibrated gain and insert normalization rather than the complete original post-effects consumer.",
+    "Ordinary source, event/cache/voice/FX streaming and several filter/LFO/chorus/delay/reverb consumers remain unfinished.",
+    "Virion-only controls and other software bypasses remain; callbacks, dynamic Soft Knobs and interactive-type audit coverage are incomplete."
+  ],
+  "limitations": [
+    "No new firmware differential comparison, full-preset TI2 fidelity or complete ordinary streaming qualification.",
+    "Desktop compiler checks cover both architectures; the older universal bundle and hosted checks in ti2-native-insert-bypass-retirement.json were not rebuilt after this merge.",
+    "No complete Makefile suite, ARM MPC binaries, MPC hardware or physical CPU-performance qualification.",
+    "No plugin installation, deployment or changes to other active recovery checkouts."
+  ],
+  "retained_attempts": [
+    {
+      "receipt": "pitch-wrappers-merge-main-3815817c-r1.json",
+      "sha256": "13374a1f2011515455bd3aa93d8aa802ef32fa002c8b635e75c9725af1e5e060",
+      "meaning": "An invalid compact fixture invoked full-profile row-load gestures with the browser closed; replaced by actual compact stepper and browser-recall probes.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "pitch-wrappers-merge-main-3815817c-r2.json",
+      "sha256": "e914e20bb4c3d9f3e42574f519469095a412f91ba35c3e42891f3953b591aae6",
+      "meaning": "Optimized SDK state recall exposed the real legacy OSC3 mode/shared-handle regression; fixed and retested.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "pitch-wrappers-merge-main-osc3-fixture-r1.json",
+      "sha256": "8a1f0cac7e3c9e68d461b0612417e18c6821dd67fb276a72299452db3edef29d",
+      "meaning": "The historical oscillator metadata fingerprint did not account for the authorized native pitch/distortion migrations; explicit migration checks preserve its historical fingerprint.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "pitch-wrappers-merge-main-3815817c-r3.json",
+      "sha256": "a6f475259c6d982fee4ec481274368fb5b62e5ff7667f747ce699c1c306916af",
+      "meaning": "Optimized full adapter prefix passed; the frozen negative-control build omitted a maintained test header. Its source archive recipe was corrected.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "pitch-wrappers-merge-main-3815817c-r4.json",
+      "sha256": "d1a5ac8eef694e98b96a7244f9a6380f30caf684e2a0b18eab65264110d64b8c",
+      "meaning": "Full/compact controls, optimized SDK and six native contracts passed; standalone browser search failed intermittently. Baseline diagnosis reproduced the same failure on incoming main.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "pitch-wrappers-merge-main-browser-diagnostic-r1.json",
+      "sha256": "fc9ad72dada35d83c59a8087afe5ec5716969cb7298c83997d196050cca33d84",
+      "meaning": "Both isolated versions passed; a diagnostic expectation requiring both to fail made the runner exit nonzero. These passing cases do not erase the intermittent failure.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "pitch-wrappers-merge-main-browser-diagnostic-r2.json",
+      "sha256": "ffdd8589622b62ea6bc1e32835f8e36bad630f785909d0dc4a4059499d5c3d57",
+      "meaning": "Incoming main reproduced the empty-query search failure. Five of six unmodified combined-tree repeats passed; one failed. This remains an existing unresolved issue.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "pitch-wrappers-merge-main-11f0dfc3-r1.json",
+      "sha256": "2fe0ea3752bb739e29ab67e71c2f9ec4476ea8cc332256c986bde981763c7db2",
+      "meaning": "All named full-profile controls passed. An additional Matrix picker probe was incorrectly run without its required compact host projection; the same probe passed under the compact profile.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "pitch-wrappers-merge-main-11f0dfc3-r2.json",
+      "sha256": "cc153c5753ef846bb9931ed5dbee4ab38e65fe86777026854cedf2d9774dccfe",
+      "meaning": "All compact control, OSC3, Matrix search and Undo/Redo checks passed. A private-runner variable-name collision interrupted subsequent resource provenance processing before SDK compilation. Corrected without production changes; continued from frozen sources.",
+      "scratch_removed": true
+    }
+  ],
+  "evidence_receipts": [
+    {
+      "path": "private/native-control-completion/merge-main-3815817c-inputs.json",
+      "sha256": "9b08c9a9a6c17bdb23c7b65185f7af3b0e0f7843dbdc88617170daa2df41359c"
+    },
+    {
+      "path": "private/native-control-completion/merge-main-3815817c-fixed-inputs.json",
+      "sha256": "9105fbc9a466046800bbe194543087ecf23ddd17605ad436c6c711bfa1ff2f9d"
+    },
+    {
+      "path": "private/native-control-completion/merge-main-11f0dfc3-inputs.json",
+      "sha256": "cf2d7512ebad9104cd8547b1b53e9c6e4588564ea45aece116c8c17886499bb9"
+    },
+    {
+      "path": "private/native-control-completion/pitch-merge-main-osc3-schema-r1-gate.json",
+      "sha256": "467787ac0a67920587957f8fa4b3b2fd7c3297a1289b91cd701b0764d76ce144"
+    },
+    {
+      "path": "private/native-control-completion/pitch-wrappers-merge-main-3815817c-r3.json",
+      "sha256": "a6f475259c6d982fee4ec481274368fb5b62e5ff7667f747ce699c1c306916af"
+    },
+    {
+      "path": "private/native-control-completion/pitch-wrappers-merge-main-3815817c-r4.json",
+      "sha256": "d1a5ac8eef694e98b96a7244f9a6380f30caf684e2a0b18eab65264110d64b8c"
+    },
+    {
+      "path": "private/native-control-completion/pitch-wrappers-merge-main-11f0dfc3-r1.json",
+      "sha256": "2fe0ea3752bb739e29ab67e71c2f9ec4476ea8cc332256c986bde981763c7db2"
+    },
+    {
+      "path": "private/native-control-completion/pitch-wrappers-merge-main-11f0dfc3-r2.json",
+      "sha256": "cc153c5753ef846bb9931ed5dbee4ab38e65fe86777026854cedf2d9774dccfe"
+    },
+    {
+      "path": "private/native-control-completion/pitch-wrappers-merge-main-11f0dfc3-r3.json",
+      "sha256": "97c476b8e75de29b627b5d7e0e064f1cf992221fedd5d5b9bcdd041ea3b0f0ce"
+    },
+    {
+      "path": "private/native-control-completion/distortion-profile-merge-main-11f0dfc3-r1.json",
+      "sha256": "a244b79e8c25ee9e6629532bc25595f468908350c897a04d38be3a39a3e1da85"
+    },
+    {
+      "path": "private/native-control-completion/eq-reserved-profile-merge-main-11f0dfc3-r3.json",
+      "sha256": "4bb17e144f1b8856526db7965c3e3bf67fd1851f5c0c7f271e48043eb58b13e4"
+    },
+    {
+      "path": "private/native-control-completion/graph-contracts-merge-main-11f0dfc3-r3.json",
+      "sha256": "280a1bd3d5cf679309ce01a11fd8cf8d8112a6f6e367b34b805d2156a5f47a7a"
+    },
+    {
+      "path": "private/native-control-completion/pitch-wrappers-merge-main-browser-diagnostic-r2.json",
+      "sha256": "ffdd8589622b62ea6bc1e32835f8e36bad630f785909d0dc4a4059499d5c3d57"
+    },
+    {
+      "path": "private/native-control-completion/merge-main-11f0dfc3-sdk-binary.json",
+      "sha256": "6321c46dfd66313f74b869781ad8568b7b1165c7b672bbfa3898b8517c8f3799"
+    },
+    {
+      "path": "private/native-control-completion/merge-main-11f0dfc3-final-verification.json",
+      "sha256": "86bfa3de6fc16a8cb58ac09432c67c3ed14f9fda8b2ed34c3a57447946e9a4ae"
+    }
+  ],
+  "source_sha256": {
+    "mpc/Virion/src/Parameters.hpp": "ed14bca4d3aa7b4bc880982e2fc19ab4ebdcd6062e99a02a4e37306b13d198ec",
+    "mpc/Virion/src/Virion.cpp": "b0c0d3a747e252a24743fc678abc75075a66668b960c2e6fb18160cde21f67a5",
+    "scripts/configure_mpc.py": "f6a2ea0a507cc6c3b68316a952115ffef338c2e13506e26eca3d50fe5e50818a",
+    "tests/mpc_adapter_test.cpp": "bfd6182eadd6e6029db5d8fc32d0a45e7c64186bba8751693c6e997e8e37e69b",
+    "include/virion/engine.hpp": "81e3b21ec5e87719931e30dc315914fc2d85a4aa0d4c0b16cd697b5e1e93787b",
+    "include/virion/ti2_canonical_midi_router.hpp": "80ca83a9f8cf9f06627b8d24ee2fe9befd4dcc0cd393fa4fb7ac1c29e4d6e996",
+    "include/virion/ti2_canonical_note_input.hpp": "4e057200f9c7273cce57a8de4339883b87e1f5dafd9a1a48bb208e9b2ad9cc39",
+    "include/virion/ti2_canonical_arpeggiator_input.hpp": "59d09c4fbc738c374f39c02f93ca3e8d38c441723363e429fd2a100a25c49516",
+    "include/virion/ti2_canonical_special_keyboard.hpp": "b8021ef2c3e32091653e66b6c80619d25934ea6ce79dd69011e362796a7f4b57"
+  },
+  "cleanup": {
+    "verified_source_files": 910,
+    "source_mismatches": 0,
+    "completed_owned_workspaces_verified_removed": 18,
+    "temporary_binaries_audio_build_caches_and_environments_removed": true,
+    "root_and_MPC_build_links_absent": true,
+    "private_original_resources_and_other_active_checkouts_preserved": true
+  }
+}
