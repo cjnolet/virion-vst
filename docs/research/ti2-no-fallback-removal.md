@@ -286,3 +286,17 @@ entry with initialized visit budgets. Native dependencies and stock receiver PC
 positives pass independent original comparisons. Ordinary streaming, matching
 program message handlers, full heap lifetimes and the remaining source/effect
 approximations still require completion.
+
+The [selected LFO/input/load/pulse timing service](ti2-native-selected-lfo-timing.md)
+now implements25D and all current4693E..46948 target bodies with actual live
+vector/buffer code words and Timer0 post-write state. Its21-entry independent
+original comparison passes, including input clipping, pulse overflow and load
+fallthrough. Complete timer/interrupt epochs, program iteration/arpeggiation,
+ordinary retained streaming and normal source/effect replacements remain open.
+
+The [combined reset/MIDI/input-mixer validation](../validation/ti2-native-runtime-owner-reset-midi-mixer.json)
+records the full300-target native gate and19 passing packaged MPC SDK checks,
+including2,090 restored parameters and byte-identical re-saved state. Existing
+compiled inputs remain unchanged; the subsequently added selected-timing owner
+has separate optimized/sanitizer original and contract checks. No desktop,
+ARM/device, complete TI2 parity or coordinated CPU claim follows from these gates.

@@ -1,0 +1,108 @@
+{
+  "scope": "Native21-entry selected LFO/input/load/pulse timing with all eleven actual routing-table targets, live program vector/buffer operands and Timer0 physical post-write status; not full timer or ordinary playback",
+  "base_commit": "06162ef",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "source_sha256": {
+    "include/virion/ti2_canonical_selected_lfo_timing.hpp": "039ce67e11c0d8b808c3f783491ca992e9a7129ba5ab1bddbda08b55553ef403",
+    "comparison/reference/canonical_selected_lfo_timing_check.cpp": "b0b30bda8006b0a19ca6a75d6c74c76271c7e25bfdc8fc55676079591b633d76",
+    "tests/ti2_canonical_selected_lfo_timing_test.cpp": "e3007290243fe2f63acdc4966a5284b6f0528e60307eb75692b6f7af3b6350cc",
+    "research/check_canonical_selected_lfo_timing.py": "cdd46817d99269439cbb526d0d313c08505f3065f35ecc6916cc3e5722e87688"
+  },
+  "reference": [
+    {
+      "private_receipt": "selected-lfo-timing-09-promoted-o2.json",
+      "sha256": "f19a7073c95092a06c76554b36cb245f0c1049572cd512c7f3cf8f09c1201606",
+      "ubsan": false,
+      "native_asan": false,
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "counts": {
+        "scenes": 1008,
+        "retainedVisits": 3024,
+        "vectorWrites": 4599,
+        "controlWrites": 2254,
+        "unchanged": 264,
+        "transportVisits": 1690,
+        "checks": 3170978496,
+        "maximumWrites": 17,
+        "maxError": 0
+      }
+    },
+    {
+      "private_receipt": "selected-lfo-timing-10-promoted-ubsan.json",
+      "sha256": "0d91b269d9bd68ea38091a6e1d2f633b5ebbd9d654f501fb57436161f0e4d878",
+      "ubsan": true,
+      "native_asan": true,
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true,
+      "counts": {
+        "scenes": 1008,
+        "retainedVisits": 3024,
+        "vectorWrites": 4599,
+        "controlWrites": 2254,
+        "unchanged": 264,
+        "transportVisits": 1690,
+        "checks": 3170978496,
+        "maximumWrites": 17,
+        "maxError": 0
+      }
+    }
+  ],
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "processing_allocations": 0,
+  "ordinary_canonical_streaming_active": false,
+  "complete_fallback_removal": false,
+  "retained_failures": [
+    {
+      "private_receipt": "selected-lfo-timing-01-ubsan.json",
+      "sha256": "b5b6f80f91fc0f115aa430086ffe372ed84f92f556f91dd10719a831fdf8ed8a",
+      "meaning": "Initial plain-RAM peripheral hypothesis fails readback"
+    },
+    {
+      "private_receipt": "selected-lfo-timing-02-peripheral-diagnostic-ubsan.json",
+      "sha256": "6b5875bab09161b57d105f576f6d6e394a5fb2fc2b21e969c63d2966734e10b4",
+      "meaning": "Unchanged diagnostic isolates scene6 Timer0 TOF/TCF latched flags"
+    },
+    {
+      "private_receipt": "selected-lfo-timing-03-timer-status-ubsan.json",
+      "sha256": "492a050574a8616e7fdcdd4d92a60535455f3029b1d93748c5a24cb7fabf675a",
+      "meaning": "Original base cohort passes; synthetic contract uses incorrect on-chip Y key"
+    },
+    {
+      "private_receipt": "selected-lfo-timing-05-expanded-ubsan.json",
+      "sha256": "6616d42a1379678cf522d085120e7ea02237d7a93b0f33c246cf400cf011250b",
+      "meaning": "Expanded load path exposes actual fallthrough to selector"
+    },
+    {
+      "private_receipt": "selected-lfo-timing-06-load-fallthrough-ubsan.json",
+      "sha256": "75babfeb28005e85749daaf6acb5d632d3e6bbad3803005641e68db45e915784",
+      "meaning": "Expanded pulse path exposes ASL24 N xor V signed condition"
+    }
+  ],
+  "limits": [
+    "Caller-owned actual registers, ordinary arithmetic and live program/I-O memory required",
+    "Published Timer0 word is physical post-write state, not a raw command to reapply to hardware",
+    "No complete SR/SSH/LA output, elapsed timer phase/counter or interrupt scheduling, arbitrary indirect code, preset/hardware or CPU-performance claim"
+  ],
+  "corrections": {
+    "selected-lfo-timing-peripheral-diagnostic-delta.json": "9010baf9e0232309f9d4aec3deec983371ecee929216f4a1ce810655b39d4247",
+    "selected-lfo-timing-timer-status-intervention.json": "5bab5f7f56a739fb2ffd528e3d32683bed837d55603315fbc600e8b30991dd2d",
+    "selected-lfo-timing-contract-address-correction.json": "1aec4e9b4888d3baff8056a902134d3834e9ef7ea4b878814989dbe537291eef",
+    "selected-lfo-timing-alternate-expansion.json": "6026c501f1efc3bb86a6a057f758a9c2278474be194f477830d912a13fe64953",
+    "selected-lfo-timing-expanded-cohort-delta.json": "337fa36ce5c9a638723ceaedc869ba411a41b2010688abc8a70979636429a8af",
+    "selected-lfo-timing-load-fallthrough-correction.json": "155067a585d2efe909c2ce260855da3b4dc19f2d732045f748ae67e402ea1030",
+    "selected-lfo-timing-pulse-condition-correction.json": "379eef6dfdde59a456845e5418d46f0e67dbd30efd2d48faa7dc5e515fc6306a"
+  },
+  "original_cohort_or_threshold_relaxed": false,
+  "cleanup": {
+    "disposable_workspaces_binaries_removed": true,
+    "superseded_sources_removed": 4,
+    "promotion_delta_sha256": "9aad24819777b64c96f1365200ee90334ce48a680427211574d50a99ebfb82f8",
+    "private_originals_preserved": true,
+    "active_environment_retained": true
+  }
+}

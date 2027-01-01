@@ -1,0 +1,49 @@
+{
+  "scope": "Combined native300-target and packaged MPC SDK validation of reset/mirror/MIDI/input-mixer changes, plus separately compiled selected timing owner; no ordinary canonical streaming or TI2 parity claim",
+  "base_commit": "06162ef",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "native": {
+    "private_receipt": "combined-full-native-03-reset-midi-mixer.json",
+    "sha256": "5faf8eb371b9915905574b1f2a428a981a65560b4423a45c8265a2430bec2e22",
+    "command": [
+      "make",
+      "-j4",
+      "all",
+      "test",
+      "PYTHON=/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-voice-control-runtime/private/voice-controls/full-runtime-owner-recovery-01/environment/bin/python"
+    ],
+    "compiler_invocations": 300,
+    "all_tests_passed": true,
+    "sources_stable": true,
+    "cleanup_complete": true
+  },
+  "sdk": {
+    "private_receipt": "sdk-host-03-reset-midi-mixer.json",
+    "sha256": "87d916d64b3a29d04a6500edca0979875a26bf97e764aa0f3503e7d555bb49d3",
+    "native_packaged_build_passed": true,
+    "host_checks_passed": 19,
+    "warnings": 0,
+    "failures": 0,
+    "profile_header": "VIRION_MPC_PARAMETERS_3 6522 2090",
+    "parameters_restored": 2090,
+    "state_resave_byte_identical": true,
+    "private_resource_cohort_authenticated": true,
+    "sources_and_resources_stable": true,
+    "cleanup_complete": true
+  },
+  "coverage": {
+    "all_preexisting_build_inputs_and_wrapper_sources_unchanged": true,
+    "makefile_changed_only_by_additional_timing_test": true,
+    "additional_timing_header_and_contract": "include/virion/ti2_canonical_selected_lfo_timing.hpp; tests/ti2_canonical_selected_lfo_timing_test.cpp",
+    "additional_owner_separately_compiled_o2_asan_ubsan": true,
+    "additional_owner_public_receipt_sha256": "f4726b33be119da369d29df4628ca60c8164672fb6b10dc511b53df2d9f653cd"
+  },
+  "ordinary_canonical_streaming_active": false,
+  "complete_fallback_removal": false,
+  "limits": [
+    "Full native gate ran300 compiler targets before the additive timing test was registered; do not report a301-target full gate",
+    "Native SDK host build only, not desktop VST3/ARM/hardware",
+    "Host timing was not a coordinated CPU benchmark and supplies no performance claim",
+    "Normal source/filter/effect approximations and whole-preset fidelity remain open"
+  ]
+}
