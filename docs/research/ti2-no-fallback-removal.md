@@ -270,3 +270,11 @@ This adds an executing canonical Engine endpoint; it does not switch ordinary
 streaming to the canonical renderer. Startup/note/oscillator/cache/quality
 scheduling, retained graphs, audio-chain sequencing and MAIN effects remain
 necessary. Complete removal of production fallbacks is still unfulfilled.
+
+The [descriptor input mixer](ti2-native-global-input-mixer.md) now supplies
+actual50565/50580 and native55440/55452 reads, including external parallel-move
+alias ordering. The [MIDI control frontends](ti2-native-midi-controls.md) also
+supply native controller/alternate/pressure/bend entry laws and actual51A10/CB4
+continuations. Both have independent original-memory and sanitizer qualification.
+Global reset/iteration, retained streaming ownership and the remaining normal
+synthesis/effect approximations still prevent complete fallback removal.

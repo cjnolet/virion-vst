@@ -1,0 +1,87 @@
+{
+  "scope": "Native global50565 input mixer and50580 copy with actual55440/55452 source providers, two channels and parallel X/Y external aliases; independent RAM and full State; no ordinary playback or timing claim",
+  "base_commit": "ffa103b4",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "source_sha256": {
+    "include/virion/ti2_canonical_global_input_mixer.hpp": "60bdf30018933f4445ba33b01ca04e4db369adee87a291258d30d32553313b2c",
+    "comparison/reference/canonical_global_input_mixer_check.cpp": "71cc81c80285e89df34b2f744fadc77e732ac940a23e3dbfeaf2c33bb6212814",
+    "tests/ti2_canonical_global_input_mixer_test.cpp": "7ab2f83f7e22bdec545d3dcc699873abc6a1833a4d75d1ecb5c4a4ff4b92c087",
+    "research/check_canonical_global_input_mixer.py": "bf64806a8a7e2dc5fc790b1425cd875d7ecd56bfa84c741412b43c91db0ae425"
+  },
+  "reference": [
+    {
+      "private_receipt": "global-input-mixer-04-promoted-o2.json",
+      "sha256": "6515d1e393a780d01f949677e2bd5d14fde991e4c20d420d7d83cb6a25ba0999",
+      "ubsan": false,
+      "native_asan": false,
+      "counts": {
+        "scenes": 288,
+        "retainedVisits": 864,
+        "copied": 732,
+        "bypassed": 132,
+        "aliasScenes": 32,
+        "checks": 905992992,
+        "maximumWrites": 130,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "global-input-mixer-05-promoted-ubsan.json",
+      "sha256": "f8a7860f584be91574c03dc9466f66b21c523f3626f7bedb3452064c8ab17007",
+      "ubsan": true,
+      "native_asan": true,
+      "counts": {
+        "scenes": 288,
+        "retainedVisits": 864,
+        "copied": 732,
+        "bypassed": 132,
+        "aliasScenes": 32,
+        "checks": 905992992,
+        "maximumWrites": 130,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "native_and_reference_sources_stable": true,
+      "original_header_archive_provenance_verified": true,
+      "scratch_removed": true
+    }
+  ],
+  "processing_allocations": 0,
+  "retained_failures": [
+    {
+      "receipt": "global-input-mixer-01-ubsan.json",
+      "sha256": "c77b8523f3dc81fd56365efac603ea8645e776d61581a9142f8423cdf2834bca",
+      "meaning": "Rejected read-before-X-store hypothesis, first valid alias RAM mismatch at scene12 physical4C252"
+    },
+    {
+      "receipt": "global-input-mixer-02-store-read-ubsan.json",
+      "sha256": "43d56cf1bd5edbaabf4b819a8b5581937bed9d556b26a6f64db4d379750f012e",
+      "meaning": "Original full cohort matches; native contract first failed due a hexadecimal seed-offset expectation"
+    }
+  ],
+  "corrections": {
+    "order_intervention_sha256": "da28544ae371d5d1a6f795fa54472a346dc3b3a58c40f1e249ab756916a2194c",
+    "contract_correction_sha256": "57a09e2fb57499684e22b3ad20e560d43b97d3530f20867bbccda214f59241a5",
+    "original_fixture_changed": false,
+    "threshold_changed": false
+  },
+  "cleanup": {
+    "disposable_workspaces_binaries_removed": true,
+    "superseded_sources_removed": 4,
+    "promotion_delta_sha256": "d80804bbdd4c1ee6073cb89d888dda87be67c36b3135ce7d23520e7d6c0d1737",
+    "private_originals_preserved": true,
+    "active_environment_retained": true
+  },
+  "ordinary_canonical_streaming_active": false,
+  "complete_fallback_removal": false,
+  "limits": [
+    "Actual caller-owned PCM/ring/descriptor context and ordinary arithmetic mode required",
+    "Actual55440/55452 providers qualified; another provider requires a concrete native policy",
+    "No complete SR/SSH/LA output, arbitrary interrupts, end-to-end preset, hardware or CPU-performance claim"
+  ]
+}
