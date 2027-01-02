@@ -71,7 +71,8 @@ public:
         return ti2::waveResourceStatus(patch, resources_.oscillators.get(), resources_.nativeWaves.get()) ==
                    ti2::WaveResourceStatus::ready &&
                Engine::supportsTI2HyperSawResources(patch, resources_.oscillators.get()) &&
-               Engine::supportsTI2ClassicAtlas(patch, resources_.oscillators.get());
+               Engine::supportsTI2ClassicAtlas(patch, resources_.oscillators.get()) &&
+               Engine::supportsTI2OscillatorOutputResources(patch, resources_.oscillators.get());
     }
 
     const std::vector<Program>& programs() const noexcept { return programs_; }
@@ -107,7 +108,7 @@ private:
             return arpeggiator && nativeWaves &&
                    filters && filters->hasAnalog && filters->hasFullVoiceSaturation &&
                    envelopes && envelopes->hasSustainSlope && envelopes->hasLfoKeyfollow &&
-                   oscillators && oscillators->hasRawPitch && oscillators->hasOutputHighpass &&
+                   oscillators && oscillators->hasRawPitch && oscillators->hasMix && oscillators->hasOutputHighpass &&
                    effects && effects->hasRoomRuntime && effects->hasRoomClock && character && commonDistortion && primaryDistortion && primaryDistortion->supports(1) && legacyCommonDistortion && legacyReducers && modernReducers && spiceDistortion;
         }
 

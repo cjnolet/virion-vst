@@ -15,6 +15,7 @@ endif()
 
 set(VST3_SDK_DIR "" CACHE PATH "Steinberg VST3 SDK 3.8.1 source checkout")
 set(VIRION_CONTENT_DIR "" CACHE PATH "Optional Virion runtime content to copy into the VST3 bundle")
+set(VIRION_TI2_WAVE_SPECTRA "" CACHE FILEPATH "Optional private TI2 packed spectra to decode into the VST3 bundle")
 if(NOT EXISTS "${VST3_SDK_DIR}/public.sdk/source/vst/vstaudioeffect.cpp"
    OR NOT EXISTS "${VST3_SDK_DIR}/pluginterfaces/vst/ivstaudioprocessor.h"
    OR NOT EXISTS "${VST3_SDK_DIR}/cmake/modules/SMTG_AddVST3Library.cmake")
@@ -84,6 +85,42 @@ if(APPLE)
     )
 endif()
 
+if(VIRION_TI2_WAVE_SPECTRA)
+    # The decoder runs on the build host. Avoid executing target tools on
+    # cross-compilation hosts that cannot run the requested target ISA.
+    if(CMAKE_CROSSCOMPILING)
+        message(FATAL_ERROR "Generate ti2-waves.t2w with a native build before cross-compiling Virion")
+    endif()
+    if(NOT EXISTS "${VIRION_TI2_WAVE_SPECTRA}" OR IS_DIRECTORY "${VIRION_TI2_WAVE_SPECTRA}")
+        message(FATAL_ERROR "VIRION_TI2_WAVE_SPECTRA must be a packed spectra file")
+    endif()
+    set(_virion_wave_oscillators "${VIRION_CONTENT_DIR}/ti2-oscillators.tables")
+    if(NOT VIRION_CONTENT_DIR OR NOT EXISTS "${_virion_wave_oscillators}"
+       OR IS_DIRECTORY "${_virion_wave_oscillators}")
+        message(FATAL_ERROR "TI2 packed spectra require ti2-oscillators.tables in VIRION_CONTENT_DIR")
+    endif()
+    add_executable(virion_decode_ti2_wave_bank EXCLUDE_FROM_ALL ../research/decode_ti2_wave_bank.cpp)
+    target_compile_features(virion_decode_ti2_wave_bank PRIVATE cxx_std_17)
+    target_include_directories(virion_decode_ti2_wave_bank PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../include")
+    target_link_libraries(virion_decode_ti2_wave_bank PRIVATE DSPLab::runtime)
+    set(_virion_generated_waves "${CMAKE_CURRENT_BINARY_DIR}/generated/ti2-waves.t2w")
+    set(_virion_wave_input_manifest "${CMAKE_CURRENT_BINARY_DIR}/virion-wave-input.txt")
+    file(CONFIGURE OUTPUT "${_virion_wave_input_manifest}"
+        CONTENT "${VIRION_TI2_WAVE_SPECTRA}\n${_virion_wave_oscillators}\n")
+    add_custom_command(OUTPUT "${_virion_generated_waves}"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/generated"
+        COMMAND "${CMAKE_COMMAND}" -E rm -f "${_virion_generated_waves}.tmp"
+        COMMAND virion_decode_ti2_wave_bank "${VIRION_TI2_WAVE_SPECTRA}" "${_virion_generated_waves}.tmp"
+            --oscillator-tables "${_virion_wave_oscillators}"
+        COMMAND "${CMAKE_COMMAND}" -E rename "${_virion_generated_waves}.tmp" "${_virion_generated_waves}"
+        DEPENDS virion_decode_ti2_wave_bank "${VIRION_TI2_WAVE_SPECTRA}" "${_virion_wave_oscillators}"
+            "${_virion_wave_input_manifest}"
+        VERBATIM
+    )
+    add_custom_target(virion_ti2_wave_content DEPENDS "${_virion_generated_waves}")
+    add_dependencies(Virion virion_ti2_wave_content)
+endif()
+
 get_target_property(_virion_bundle Virion SMTG_PLUGIN_PACKAGE_PATH)
 get_target_property(_virion_resources_dir Virion SMTG_PLUGIN_PACKAGE_RESOURCES)
 set(_virion_resources "${_virion_bundle}/${_virion_resources_dir}")
@@ -131,22 +168,26 @@ if(VIRION_CONTENT_DIR)
     )
     foreach(_virion_resource IN LISTS _virion_content_allowlist)
         set(_virion_source "${VIRION_CONTENT_DIR}/${_virion_resource}")
-        if(EXISTS "${_virion_source}" AND NOT IS_DIRECTORY "${_virion_source}")
+        if(_virion_resource STREQUAL "ti2-waves.t2w" AND VIRION_TI2_WAVE_SPECTRA)
+            set(_virion_source "${_virion_generated_waves}")
+        elseif(EXISTS "${_virion_source}" AND NOT IS_DIRECTORY "${_virion_source}")
             file(REAL_PATH "${_virion_source}" _virion_source_real)
             cmake_path(IS_PREFIX _virion_output_dir "${_virion_source_real}" NORMALIZE _virion_source_is_output)
             if(_virion_source_is_output)
                 message(FATAL_ERROR "Supply Virion content outside this build's VST3 output folder")
             endif()
-            get_filename_component(_virion_subdirectory "${_virion_resource}" DIRECTORY)
-            list(APPEND _virion_content_copy_commands
-                COMMAND "${CMAKE_COMMAND}" -E make_directory
-                    "${_virion_resources}/Content/${_virion_subdirectory}"
-                COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-                    "${_virion_source}" "${_virion_resources}/Content/${_virion_resource}"
-            )
-            string(APPEND _virion_content_manifest "${_virion_source}\n")
-            set_property(TARGET Virion APPEND PROPERTY LINK_DEPENDS "${_virion_source}")
+        else()
+            continue()
         endif()
+        get_filename_component(_virion_subdirectory "${_virion_resource}" DIRECTORY)
+        list(APPEND _virion_content_copy_commands
+            COMMAND "${CMAKE_COMMAND}" -E make_directory
+                "${_virion_resources}/Content/${_virion_subdirectory}"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${_virion_source}" "${_virion_resources}/Content/${_virion_resource}"
+        )
+        string(APPEND _virion_content_manifest "${_virion_source}\n")
+        set_property(TARGET Virion APPEND PROPERTY LINK_DEPENDS "${_virion_source}")
     endforeach()
 endif()
 

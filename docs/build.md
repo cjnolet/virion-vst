@@ -40,6 +40,34 @@ Add `--edm` to check a bundle built with the complete EDM content set.
 
 [Install and play Virion VST3](../desktop/README.md#install-and-play)
 
+## Generate the TI2 wavetable bank
+
+Use your local firmware to extract the packed spectral data and sharpness
+curve. The native converter runs the recovered TI2 packed-spectrum decoder
+and fixed-point inverse FFT for every frame and pitch band, then writes the
+`ti2-waves.t2w` resource used by both plugins.
+
+```sh
+.venv/bin/python research/extract_wave_cache_producer.py --with-index \
+  --firmware "/path/to/Access Virus TI.bin" \
+  --output /path/to/packed-waves.bin --report /path/to/packed-waves.json
+make PYTHON=.venv/bin/python build/decode-ti2-wave-bank
+build/decode-ti2-wave-bank /path/to/packed-waves.bin /path/to/Content/ti2-waves.t2w
+```
+
+Use a fresh output path and keep the generated resource local.
+
+- Desktop VST3 can package the finished bank from `VIRION_CONTENT_DIR`.
+  To generate the bank during a native desktop build, also configure with
+  `-DVIRION_TI2_WAVE_SPECTRA=/path/to/packed-waves.bin`. Both paths use
+  `ti2-oscillators.tables` from the selected content directory.
+- For MPC, pass `--ti2-waves /path/to/Content/ti2-waves.t2w` with
+  `--ti2-oscillators`. To generate the bank during the build, pass
+  `--ti2-wave-spectra /path/to/packed-waves.bin` and keep the packed file
+  outside `mpc/Virion/Content`. The build validates explicitly supplied
+  `--ti2-oscillators` tables or reuses valid `ti2-oscillators.tables` already
+  in `mpc/Virion/Content`. The plugin package receives the decoded bank.
+
 ## MPC Standalone
 
 Install the MPC Plugin Builder SDK, a C++17 compiler, and the pinned DSP Lab
