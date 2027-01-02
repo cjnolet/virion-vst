@@ -8625,10 +8625,12 @@ void testCompactHostParameters() {
         const int canonical=plugin.canonicalHostParameter(physical);
         const auto canAutomate=effect->dispatcher(effect,effCanBeAutomated,physical,0,nullptr,0);
         if(canonical<0) {
-            if(reordered)
-                check(std::find(kRetainedInsertBypassParameters.begin(),kRetainedInsertBypassParameters.end(),listed)
-                          !=kRetainedInsertBypassParameters.end(),
-                      "only retired insert bypass slots are holes in a reordered profile");
+            if(reordered) {
+                const bool retiredInsert=std::find(kRetainedInsertBypassParameters.begin(),
+                    kRetainedInsertBypassParameters.end(),listed)!=kRetainedInsertBypassParameters.end();
+                check(retiredInsert || (version=="VIRION_MPC_PARAMETERS_4" && listed==-1),
+                      "reordered holes belong to retained insert slots or a sparse grouped profile");
+            }
             ++holes;
             effect->setParameter(effect,physical,.43f);
             char name[64]={'?'};
@@ -9568,6 +9570,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--picker-undo-test"){testHostedPickerUndo();return 0;}
     if(argc==2 && std::string(argv[1])=="--matrix-row-clear-test"){testMatrixRowClear();return 0;}
     if(argc==2 && std::string(argv[1])=="--cold-oscillator-plots-test"){testColdOscillatorPlotEdits();return 0;}
+    if(argc==2 && std::string(argv[1])=="--compact-host-surface-test"){testCompactHostParameters();return 0;}
     if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testLegacyOscillator3StateRecall();testColdSoftKnobPresetSteppers();testCompactHostParameters();testCompactPresetCategories();testSoftKnobBrowserRecall();testArpVelocityKnobEcho();testFilterEnvelopeAmountKnobs();testModEnvelopeSlopeState();testMatrixMenuRestore();testEngineProjectSettings();testMatrixDestinationSearchDelivery();testSoftKnobControllerProjectRecall();testSettingsView();testFilterResponseSlope();return 0;}
     if(argc==2 && std::string(argv[1])=="--filter-envelope-amount-test"){testFilterEnvelopeAmountKnobs();return 0;}
     if(argc==2 && std::string(argv[1])=="--mod-envelope-slope-test"){testModEnvelopeSlopeState();return 0;}

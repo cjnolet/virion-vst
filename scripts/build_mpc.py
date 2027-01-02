@@ -63,6 +63,8 @@ def main():
     parser.add_argument('--scope-paths',action='store_true',help='opt-in OSC-only Path renderer experiment; requires --dense-wavetable-paths')
     parser.add_argument('--compact-editor-paths',action='store_true',
                         help='opt-in compact OSC and FILTER Path renderer; requires --dense-wavetable-paths')
+    parser.add_argument('--adaptive-plot-paths',action='store_true',
+                        help='opt-in compact filter and wavetable Paths and precomputed LFO outlines')
     parser.add_argument('--full-host-parameters',action='store_true',help='retain the legacy VST parameter list in the standalone MPC package')
     parser.add_argument('--legacy-host-order',action='store_true',
                         help='retain the previous numeric ordering in the compact MPC package')
@@ -98,6 +100,9 @@ def main():
         parser.error('use one editor Path experiment at a time')
     if args.compact_editor_paths and (args.full_host_parameters or args.legacy_host_order):
         parser.error('--compact-editor-paths requires the standard grouped host mapping')
+    if args.adaptive_plot_paths and (args.target!='all' or args.scope_paths or args.compact_editor_paths or
+                                    args.full_host_parameters or args.legacy_host_order):
+        parser.error('--adaptive-plot-paths requires a standalone grouped all-target build')
     if not (sdk/'framework/mpc_plugin.h').exists():parser.error('SDK framework not found')
     content=PROJECT/'Content'
     oscillator_tables=content/'ti2-oscillators.tables'
@@ -252,16 +257,34 @@ def main():
             scope_profile.write_text('VIRION_SCOPE_PATHS_1\n')
         editor_profile=content/'virion-editor-paths.profile'
         editor_profile.unlink(missing_ok=True)
+        adaptive_profile=content/'virion-adaptive-plot-paths.profile'
+        adaptive_profile.unlink(missing_ok=True)
         if args.compact_editor_paths:
             baseline_tui=ROOT/'build/compact-editor-baseline.json'
             shutil.copy2(runtime_skins/'TUI.json',baseline_tui)
             run([sys.executable,ROOT/'mpc-skin/scripts/mpc_editor_path_skin.py','--sdk',sdk,
                  '--tui',runtime_skins/'TUI.json','--parameters',PROJECT/'parameters.json'])
             editor_profile.write_text('VIRION_EDITOR_PATHS_1\n')
+        if args.adaptive_plot_paths:
+            if not table_paths:
+                raise ValueError('Adaptive plots require the oscillator and wavetable resources')
+            baseline_tui=ROOT/'build/adaptive-plot-baseline.json'
+            shutil.copy2(runtime_skins/'TUI.json',baseline_tui)
+            lfo_samples=ROOT/'build/lfo-plot-samples.json'
+            with lfo_samples.open('w') as file:
+                subprocess.run([str(ROOT/'build/render-mpc-preview'),'--lfo-plot-samples'],
+                               env=table_env,stdout=file,check=True)
+            run([sys.executable,ROOT/'mpc-skin/scripts/mpc_adaptive_plot_skin.py','--sdk',sdk,
+                 '--tui',runtime_skins/'TUI.json','--parameters',PROJECT/'parameters.json',
+                 '--lfo-samples',lfo_samples])
+            adaptive_profile.write_text('VIRION_ADAPTIVE_PLOT_PATHS_1\n')
         if compact_runtime:
             order_args=[] if args.legacy_host_order else ['--group-by-prefix']
-            if args.compact_editor_paths:
+            if args.compact_editor_paths or args.adaptive_plot_paths:
                 order_args.extend(('--preserve-grouped-slots-from',baseline_tui))
+            if args.adaptive_plot_paths:
+                scalar_profile=ROOT/'build/adaptive-plot-baseline.profile'
+                order_args.extend(('--retire-unused-plots','--baseline-profile-out',scalar_profile))
             run([sys.executable,ROOT/'mpc-skin/scripts/mpc_host_parameters.py','--sdk',sdk,
                  '--plugin',runtime_skins.parent,'--parameters',PROJECT/'parameters.json',*order_args])
         spec=importlib.util.spec_from_file_location('virion_sdk_validation',sdk/'tools/validate.py')
@@ -384,7 +407,7 @@ def main():
             run([ROOT/'build/mpc-adapter-test','--stored-plots-test'],environment=native_env)
         for test in ('--held-wavetable-position-test','--native-wavetable-surface-test'):
             run([ROOT/'build/mpc-adapter-test',test],environment=native_env)
-        if table_paths and not args.compact_editor_paths:
+        if table_paths and not (args.compact_editor_paths or args.adaptive_plot_paths):
             dense_env=env.copy();dense_env['MPC_PLUGIN_FOLDER']=str(runtime_skins.parent)
             run([ROOT/'build/mpc-adapter-test','--native-wavetable-path-test'],environment=dense_env)
         if args.scope_paths:
@@ -421,6 +444,18 @@ def main():
         filter_test_args=[filter_tables] if filter_tables.is_file() and not args.allow_legacy_filter_tables else []
         run([executable,*filter_test_args])
         run([sys.executable,ROOT/'mpc-skin/tests/mpc_editor_path_skin_test.py','--sdk',sdk])
+    if args.adaptive_plot_paths:
+        run([sys.executable,ROOT/'mpc-skin/tests/mpc_adaptive_plot_skin_test.py','--sdk',sdk])
+        executable=ROOT/'build/mpc-adaptive-plot-profile-test'
+        run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_adaptive_plot_profile_test.cpp','-o',executable])
+        with tempfile.TemporaryDirectory(dir=ROOT/'build',prefix='mpc-adaptive-plot-control-') as path:
+            control=Path(path)
+            shutil.copytree(runtime_skins.parent/'Content',control/'Content',
+                            ignore=shutil.ignore_patterns(adaptive_profile.name,'virion-mpc-parameters.profile'))
+            shutil.copy2(scalar_profile,control/'Content/virion-mpc-parameters.profile')
+            control_env=dict(env,MPC_PLUGIN_FOLDER=str(control))
+            run([ROOT/'build/mpc-adapter-test','--compact-host-parameter-test'],environment=control_env)
+            run([executable,adaptive_profile,runtime_skins.parent/'Content/virion-mpc-parameters.profile',control])
     native=PROJECT/'build/native'/('virion.dylib' if platform.system()=='Darwin' else 'virion.dll' if platform.system()=='Windows' else 'virion.so')
     host=sdk/'.sdk-tools'/('host_sim.exe' if platform.system()=='Windows' else 'host_sim')
     # The SDK's correctness pass renders unpaced. The engine-thread test above
@@ -443,7 +478,8 @@ def main():
             raise ValueError('The default MPC bundle must use the built-in factory catalogue')
         if compact_runtime:
             compact_env=dict(env,MPC_PLUGIN_FOLDER=str(folder))
-            run([ROOT/'build/mpc-adapter-test','--compact-host-parameter-test'],environment=compact_env)
+            compact_test='--compact-host-surface-test' if args.adaptive_plot_paths else '--compact-host-parameter-test'
+            run([ROOT/'build/mpc-adapter-test',compact_test],environment=compact_env)
             run([ROOT/'build/mpc-adapter-test','--picker-undo-test'],environment=compact_env)
             run([ROOT/'build/mpc-adapter-test','--cold-oscillator-plots-test'],environment=compact_env)
             compact_params=ROOT/'build/mpc-compact-params.json'

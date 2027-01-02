@@ -239,8 +239,11 @@ class ParameterCatalogTests(unittest.TestCase):
                 self.assertIn(current_categories,bound)
                 self.assertTrue(self.parameters[current_categories]['readonly'])
                 replacements=dict(dict(projected)['pageData'])['replacementStrings']
-                for identity in ('browser.cursor','ui.presetCategories.cursor',
-                                 'ui.choice.shared.cursor','ui.softDestinationPicker.cursor'):
+                # Patch category editing is read-only. Its old cursor retains
+                # a reserved slot, while only the current pickers need ranks.
+                category_cursor=f"Parameter {mapping.index(by_id['ui.presetCategories.cursor'])}"
+                self.assertFalse(any(dict(entry)['key']==category_cursor for entry in replacements))
+                for identity in ('browser.cursor','ui.choice.shared.cursor','ui.softDestinationPicker.cursor'):
                     cursor=by_id[identity]
                     cursor_handle=f'Parameter {mapping.index(cursor)}'
                     steps=int(self.parameters[cursor]['max'])+1
@@ -272,7 +275,7 @@ class ParameterCatalogTests(unittest.TestCase):
                             for pair in map(dict,dict(node['handle remapping'])['map'])}
 
                 wheel_cursors={handle(identity) for identity in (
-                    'browser.cursor','ui.presets.categoryCursor','ui.presetCategories.cursor',
+                    'browser.cursor','ui.presets.categoryCursor',
                     'ui.choice.shared.cursor','ui.softDestinationPicker.cursor')}
                 mounted_cursors=set()
                 roots=[dict(dict(tab)['componentDefinition']) for tab in page['tabs']]

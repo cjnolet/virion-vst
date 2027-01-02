@@ -23,6 +23,7 @@ PROFILE_NAME = 'virion-mpc-parameters.profile'
 PROFILE_VERSION = 'VIRION_MPC_PARAMETERS_1'
 # V2 stored separate picker names. V3 keeps the live host names and stores only the permutation.
 GROUPED_PROFILE_VERSION = 'VIRION_MPC_PARAMETERS_3'
+SPARSE_GROUPED_PROFILE_VERSION = 'VIRION_MPC_PARAMETERS_4'
 HANDLE = re.compile(r'\bParameter (\d+)\b')
 
 
@@ -122,7 +123,7 @@ def install_shared_picker(ui, definitions, tabs, physical):
                                                           [f"IndexedEnabling/1/4/{handle('open')}"]))
 
 
-def project(ui, tui, qlinks, parameters, *, grouped=False, prior_mapping=()):
+def project(ui, tui, qlinks, parameters, *, grouped=False, prior_mapping=(), retire_unused_plots=False):
     """Project the skin and Q-Links onto one shared host parameter ordering."""
     page = get(tui, 'pageData')
     definitions = get(get(page, 'componentDefinitions'), 'localComponentDefinitions')
@@ -167,7 +168,8 @@ def project(ui, tui, qlinks, parameters, *, grouped=False, prior_mapping=()):
     used.add(physical['visual.settings.audioIssue'])
     # The native Fade uses the sustain-slope control directly. Keep the
     # former level readbacks in their published positions.
-    used.update(physical[f'visual.envelope.{prefix}.fade'] for prefix in ENVELOPE_SLOPES)
+    if not retire_unused_plots:
+        used.update(physical[f'visual.envelope.{prefix}.fade'] for prefix in ENVELOPE_SLOPES)
     # Keep the old EQ response slots when the skin uses adaptive Paths.
     used.update(index for identity,index in physical.items() if identity.startswith('visual.eq.'))
     # Removing the Virion-only insert switches must not shift existing MPC
@@ -216,14 +218,22 @@ def project(ui, tui, qlinks, parameters, *, grouped=False, prior_mapping=()):
     # when fewer widgets bind the old visual outputs.
     prior_order = [aliases.get(index,index) for index in prior_mapping]
     prior_slots = set(prior_order)
-    published.update(prior_slots)
-    count = len(published) if grouped else max(max(sound) + 1, len(published))
+    retain=prior_slots
+    if retire_unused_plots:
+        if not prior_slots:
+            raise ValueError('Adaptive plots require a baseline host projection')
+        old_plots={physical[parameter['id']] for parameter in parameters
+                   if parameter['id'].startswith(('visual.filter.', 'visual.curve.', 'visual.lfo.',
+                                                   'visual.table.surface.', 'visual.envelope.'))}
+        retain=prior_slots-old_plots
+    published.update(retain)
+    count = len(published|prior_slots) if grouped else max(max(sound) + 1, len(published))
     if not all(0 <= index < NATIVE_MPC_PARAMETER_LIMIT for index in published) or count >= len(parameters):
         raise ValueError('The full skin cannot be compacted within the MPC parameter range')
     if grouped:
         ordered = prior_order + sorted(published-prior_slots,
                                        key=lambda old: sort_key(canonical.get(old, old), parameters))
-        remap = {old: new for new, old in enumerate(ordered)}
+        remap = {old: new for new, old in enumerate(ordered) if old in published}
     else:
         # The legacy profile keeps sound automation and former automation slots pinned.
         reserved = {aliases.get(index, index) for index, parameter in enumerate(parameters)
@@ -274,7 +284,8 @@ def four_knob_links(links):
     return variant
 
 
-def install(ui, plugin_folder, parameters_path, *, grouped=False, prior_tui=None):
+def install(ui, plugin_folder, parameters_path, *, grouped=False, prior_tui=None,
+            retire_unused_plots=False, baseline_profile=None):
     skins = plugin_folder / 'Plugin Skins'
     tui_path = skins / 'TUI.json'
     links_path = skins / 'Q-Links.json'
@@ -285,7 +296,13 @@ def install(ui, plugin_folder, parameters_path, *, grouped=False, prior_tui=None
     if prior_tui is not None:
         baseline=json.loads(prior_tui.read_text(),object_pairs_hook=ui.Obj)
         _,prior_mapping=project(ui,baseline,copy.deepcopy(links),parameters,grouped=grouped)
-    projected, mapping = project(ui, tui, links, parameters, grouped=grouped,prior_mapping=prior_mapping)
+    if baseline_profile is not None:
+        if not prior_mapping or not grouped:
+            raise ValueError('A baseline profile requires the unprojected grouped comparison skin')
+        baseline_profile.write_text(f'{GROUPED_PROFILE_VERSION} {len(parameters)} {len(prior_mapping)}\n' +
+                                    ' '.join(map(str, prior_mapping)) + '\n')
+    projected, mapping = project(ui, tui, links, parameters, grouped=grouped,
+                                 prior_mapping=prior_mapping,retire_unused_plots=retire_unused_plots)
     tui_path.write_text(dump_tui(ui, projected) + '\n')
     standard_links = ui.dump_json(links) + '\n'
     links_path.write_text(standard_links)
@@ -293,6 +310,8 @@ def install(ui, plugin_folder, parameters_path, *, grouped=False, prior_tui=None
     (skins/'Q-Links - 1by4.json').write_text(ui.dump_json(four_knob_links(links)) + '\n')
     profile = plugin_folder / 'Content' / PROFILE_NAME
     version = GROUPED_PROFILE_VERSION if grouped else PROFILE_VERSION
+    if retire_unused_plots:
+        version = SPARSE_GROUPED_PROFILE_VERSION
     profile.write_text(f'{version} {len(parameters)} {len(mapping)}\n' +
                        ' '.join(map(str, mapping)) + '\n')
     bound = sum(index >= 0 for index in mapping)
@@ -308,10 +327,16 @@ def main():
                         help='Group the physical host order by parameter prefix')
     parser.add_argument('--preserve-grouped-slots-from', type=Path,
                         help='Append new bindings after those of an unprojected comparison skin')
+    parser.add_argument('--retire-unused-plots', action='store_true',
+                        help='Leave unused legacy plot indices vacant in the preserved mapping')
+    parser.add_argument('--baseline-profile-out',type=Path,
+                        help='Export the preserved pre-change profile for comparison tests')
     args = parser.parse_args()
     sys.path.insert(0, str(args.sdk / 'tools'))
     import gen_ui as ui
-    install(ui, args.plugin, args.parameters, grouped=args.group_by_prefix,prior_tui=args.preserve_grouped_slots_from)
+    install(ui, args.plugin, args.parameters, grouped=args.group_by_prefix,
+            prior_tui=args.preserve_grouped_slots_from,retire_unused_plots=args.retire_unused_plots,
+            baseline_profile=args.baseline_profile_out)
 
 
 if __name__ == '__main__':

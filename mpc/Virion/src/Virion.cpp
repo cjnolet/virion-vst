@@ -17,6 +17,7 @@
 #include "StoredFilterPlot.hpp"
 #include "ScopePaths.hpp"
 #include "EditorPlotProjection.hpp"
+#include "AdaptivePlotPaths.hpp"
 #include "Navigation.hpp"
 #include "TIMatrixControls.hpp"
 #include "PatchComplexity.hpp"
@@ -152,7 +153,8 @@ private:
         if(!(profile>>version>>internalCount>>hostCount) || internalCount!=kParamCount ||
            hostCount<=0 || hostCount>kNativeMpcParameterLimit)return;
         const bool sorted=version=="VIRION_MPC_PARAMETERS_2";
-        const bool grouped=version=="VIRION_MPC_PARAMETERS_3";
+        const bool sparseGrouped=version=="VIRION_MPC_PARAMETERS_4";
+        const bool grouped=version=="VIRION_MPC_PARAMETERS_3" || sparseGrouped;
         const bool reordered=sorted || grouped;
         if(!reordered && version!="VIRION_MPC_PARAMETERS_1")return;
         std::vector<int> canonical(hostCount,-1),projected(kParamCount,-1);
@@ -165,7 +167,7 @@ private:
                 // while canonical preset/state decoding retains their bits.
                 bool retainedInsert=false;
                 for(const auto legacy:kRetainedInsertBypassParameters)if(index==legacy)retainedInsert=true;
-                if(reordered && !retainedInsert)return;
+                if(reordered && !retainedInsert && !(sparseGrouped && index==-1))return;
                 if(retainedInsert) {
                     if(projected[size_t(index)]>=0)return;
                     projected[size_t(index)]=hostIndex;
@@ -251,8 +253,15 @@ public:
         if(!choiceRestoreInProgress() && !stateLoadPending_.load(std::memory_order_acquire) &&
             getBool(index)!=(normal==1.f)) {
             setNormalised(index,normal);
-            nativeGraphDemand_.store(kUIGraphRequestMasks[size_t(request-kUIGraphRequestParameters.begin())],
-                                     std::memory_order_release);
+            const auto slot=size_t(request-kUIGraphRequestParameters.begin());
+            unsigned mask=kUIGraphRequestMasks[slot];
+            if(adaptivePlots_) {
+                if(slot==0)mask|=virion_native_graph::nativeFilterMask;
+                if(slot==1 || slot==2)mask=3;
+                plotFocusUntil_.store(std::chrono::steady_clock::now()+std::chrono::milliseconds(900),
+                                      std::memory_order_release);
+            }
+            nativeGraphDemand_.store(mask,std::memory_order_release);
             visualEpoch_.fetch_add(1,std::memory_order_acq_rel);
             visualDirty_.store(true,std::memory_order_release);
         }
@@ -830,7 +839,7 @@ public:
            !(tiMatrixEditSequence_.load(std::memory_order_relaxed)&1u))tiMatrixReadbacksDirty_.store(true,std::memory_order_release);
         if(changed && kArpKnobForParameter[size_t(index)]>=0 && !loadingBrowser_ && !choiceRestoreInProgress())
             queueHostUpdate(kArpKnobForParameter[size_t(index)]);
-        if(changed)for(const auto& binding:kEnvelopeFadeBindings)
+        if(changed && !adaptivePlots_)for(const auto& binding:kEnvelopeFadeBindings)
             if(index==binding.sustain || index==binding.slope) {
                 queueHostUpdate(binding.level);
                 break;
@@ -2322,6 +2331,11 @@ public:
         }
         if(isEQPath(index))return virion_visual::formatEqualizerPath(
             eqPaths_[size_t(index-kFirstEQPathParameter)].load(std::memory_order_acquire),out);
+        if(adaptivePlots_) {
+            const int address=virion_adaptive_plot::addresses[size_t(index)];
+            if(address>=0)return virion_adaptive_plot::format(
+                adaptivePlotData_[size_t(address)].load(std::memory_order_acquire),out);
+        }
         if(scopePaths_ && scopePathParameter(index))return virion_scope_paths::format(plain,out);
         if(editorPaths_) {
             const auto address=editorPathAddress(index);
@@ -5638,7 +5652,7 @@ private:
                 for(size_t i=0;i<points.size();++i)output[points[i]]=samples[i];
             } else virion_native_graph::curve(output,virion_visual::filterPoints,response,false);
         }
-        for(int lfo=0;lfo<2;++lfo)if(graphs&(1u<<(lfo+5)))
+        for(int lfo=0;lfo<2;++lfo)if(!adaptivePlots_ && (graphs&(1u<<(lfo+5))))
             virion_native_graph::lfoScope(visualBuffer_.data()+virion_native_graph::offset(lfo+5),
                 virion_native_graph::lfoWave(patch,size_t(lfo)),
                 oscillatorVisualTables_.get());
@@ -5693,6 +5707,8 @@ private:
         unsigned observedNativeDemand=0;
         bool pending=false,filterFrame=false,previewFrame=false,preferFilter=true;
         bool interactivePlotFrame=false;
+        bool visibleFilterPreview=false;
+        size_t plotUpdates=0;
         const auto parameterFor=[](size_t value) {
             if(value<pointCount)return virion_native_graph::parameters()[value];
             if(value<pointCount+3)return kScopeWindowParameters[value-pointCount];
@@ -5760,6 +5776,10 @@ private:
             if(automaticGraphs_) {
                 nativeDemand=browserOverlayOpen()?virion_native_graph::nativeFilterMask:
                     virion_native_graph::nativeAutomaticMask|manualDemand;
+                // TabScoped actions only report positive interest. Expiry
+                // resumes automatic refresh when the host sends no page event.
+                if(adaptivePlots_ && manualDemand && !browserOverlayOpen() &&
+                   now<plotFocusUntil_.load(std::memory_order_acquire))nativeDemand=manualDemand;
                 if(now<automaticPlotsDue)nativeDemand=0;
             }
             if(automaticGraphs_ && nativeDemand!=observedNativeDemand) {
@@ -5870,7 +5890,8 @@ private:
                 observedFilterRevision=revision;
                 filterDetailDue=now+std::chrono::milliseconds(120);
             }
-            const bool showDetail=filterRequested && !pending && visibleFilterLayer()!=0 && now>=filterDetailDue;
+            const bool showDetail=filterRequested && !pending &&
+                (adaptivePlots_?visibleFilterPreview:visibleFilterLayer()!=0) && now>=filterDetailDue;
             const bool changed=visualDirty_.load(std::memory_order_acquire) ||
                 (filterRequested && !automaticGraphs_?frameRevision!=revision:visualPublishedRevision_.load(std::memory_order_acquire)!=revision);
             // Finish preview snapshots even when input is continuous. Detail
@@ -5949,7 +5970,8 @@ private:
                 }
                 filterFrame=nativeTabs_ && graphs==virion_native_graph::nativeFilterMask;
                 previewFrame=filterFrame && (!showDetail || frameRevision!=observedFilterRevision);
-                filterLayer=previewFrame?(visibleFilterLayer()==1?2:1):0;
+                filterLayer=adaptivePlots_?(visibleFilterLayer()==0?1:0):
+                    previewFrame?(visibleFilterLayer()==1?2:1):0;
                 workGraphs=graphs;
                 if(frameEpoch==visualEpoch_.load(std::memory_order_acquire) && !choiceRestoreInProgress()) {
                     if(nativeTabs_ && hostParameter(kFirstEQResponseParameter)>=0) {
@@ -5996,15 +6018,21 @@ private:
                         if(host_ && effect_ && hostParameter(index)>=0 &&
                            (refreshText || (!filterFrame && changed) || notified[value]!=normal))queue[count++]=int(value);
                     };
-                    const auto stagePath=[&](size_t source,size_t slot,uint64_t chunk) {
-                        const size_t value=firstTableValue+source*tableStride+slot;
+                    const auto stageToken=[&](size_t value,std::atomic<uint64_t>& token,uint64_t chunk) {
                         const float previous=getNormalised(parameterFor(value));
-                        const auto old=editorPathData_[source][slot].exchange(chunk,std::memory_order_acq_rel);
+                        const auto old=token.exchange(chunk,std::memory_order_acq_rel);
                         // The numeric value invalidates the host's display cache.
                         // A version counter also handles coalesced hidden frames.
                         constexpr float increment=1.f/32768.f;
                         const float next=old==chunk?previous:previous>=1.f?0.f:previous+increment;
                         stage(value,next);
+                    };
+                    const auto stagePath=[&](size_t source,size_t slot,uint64_t chunk) {
+                        stageToken(firstTableValue+source*tableStride+slot,editorPathData_[source][slot],chunk);
+                    };
+                    const auto stageAdaptivePath=[&](size_t value,uint64_t chunk) {
+                        const size_t address=size_t(virion_adaptive_plot::addresses[size_t(parameterFor(value))]);
+                        stageToken(value,adaptivePlotData_[address],chunk);
                     };
                     stage(firstComplexityValue,float(complexity.relativeCost));
                     stage(firstComplexityValue+1,float(complexity.capacityPercent));
@@ -6031,7 +6059,23 @@ private:
                         const auto& detail=virion_native_graph::nativeFilterPoints;
                         const int* points=previewFrame?preview.data():detail.data();
                         const size_t sampleCount=2*(previewFrame?preview.size():detail.size());
-                        for(size_t sample=0;sample<sampleCount && frameEpoch==visualEpoch_.load(std::memory_order_acquire);++sample) {
+                        if(adaptivePlots_) {
+                            using namespace virion_adaptive_plot;
+                            for(int channel=0;channel<2;++channel) {
+                                const size_t graph=virion_native_graph::offset(3+channel);
+                                const float* motion=previewFrame?filterPreviewValues_[size_t(channel)].data():nullptr;
+                                const auto stageView=[&](auto& chunks,bool main,int offset) {
+                                    filter(visualBuffer_.data()+graph,motion,main,chunks);
+                                    for(size_t i=0;i<chunks.size();++i)
+                                        stageAdaptivePath(graph+size_t(virion_native_graph::nativeFilterPoints[
+                                            size_t(filterLayer*filterStride+offset)+i]),chunks[i]);
+                                };
+                                std::array<uint64_t,mainFilterChunks> overview{};
+                                std::array<uint64_t,detailFilterChunks> detailView{};
+                                stageView(overview,true,0);
+                                stageView(detailView,false,mainFilterChunks);
+                            }
+                        } else for(size_t sample=0;sample<sampleCount && frameEpoch==visualEpoch_.load(std::memory_order_acquire);++sample) {
                             const int graph=3+int(sample%2);
                             const size_t position=size_t(virion_native_graph::offset(graph)+points[sample/2]);
                             const size_t value=previewFrame?firstPreviewValue+size_t(filterLayer-1)*previewBankSize+sample:position;
@@ -6066,7 +6110,16 @@ private:
                             const auto& table=visualTables_[osc];
                             const size_t base=firstTableValue+osc*tableStride;
                             if(table.available) {
-                                for(size_t point=virion_native_graph::tableActiveStart;point<table.points.size();++point)
+                                if(adaptivePlots_ && osc<2) {
+                                    using namespace virion_adaptive_plot;
+                                    for(int view=0;view<2;++view) {
+                                        std::array<uint64_t,tableChunks> chunks{};
+                                        virion_adaptive_plot::table(table.points.data()+virion_native_graph::tableActiveStart,
+                                            table.points[virion_native_graph::tableFocusDepth],view==0,chunks);
+                                        for(size_t i=0;i<chunks.size();++i)
+                                            stageAdaptivePath(base+virion_native_graph::tableActiveStart+size_t(view)*tableChunks+i,chunks[i]);
+                                    }
+                                } else for(size_t point=virion_native_graph::tableActiveStart;point<table.points.size();++point)
                                     stage(base+point,table.points[point]);
                                 if(!table.single) {
                                     if(denseTablePaths_)for(size_t view=0;view<2;++view)
@@ -6091,6 +6144,12 @@ private:
                         }
                         for(int graph=0;graph<virion_native_graph::graphCount;++graph)if(graphs&(1u<<graph)) {
                             if(automaticGraphs_ && graph<3 && visualTables_[size_t(graph)].available)continue;
+                            if(adaptivePlots_ && graph>=5) {
+                                const int wave=int(virion_native_graph::lfoWave(patch,size_t(graph-5)));
+                                stage(size_t(virion_native_graph::offset(graph)),
+                                      float(wave)/float(virion_adaptive_plot::lfoChoices-1));
+                                continue;
+                            }
                             for(int point=0;point<=virion_native_graph::segments(graph) && frameEpoch==visualEpoch_.load(std::memory_order_acquire);++point) {
                                 const size_t position=size_t(virion_native_graph::offset(graph)+point);
                                 stage(position,visualBuffer_[position]);
@@ -6120,6 +6179,7 @@ private:
                         // the existing graph set before applying the edit cadence.
                         interactivePlotFrame=nativeTabs_ && frameRevision!=refreshRevision &&
                             (workGraphs&interactivePlots) && count>firstPlotUpdate;
+                        plotUpdates=count-firstPlotUpdate;
                         pending=true;visualTransferState_.store(1,std::memory_order_release);
                         nextFrame=now+std::chrono::milliseconds(filterFrame?16:40);
                     } else {
@@ -6147,6 +6207,7 @@ private:
                     if(frameSwitch)sent=param(index).toNormalised(float(filterLayer));
                     if(editorBankSwitch)sent=float(editorFilterLayer);
                     if(frameSwitch || editorBankSwitch)writeVisual(index,sent);
+                    if(frameSwitch)visibleFilterPreview=previewFrame;
                     const int published=hostParameter(index);
                     if(published>=0) {
                         if(host_ && effect_) {
@@ -6168,7 +6229,8 @@ private:
                     // A plot can use several worker ticks. Leave time for ordinary
                     // knob updates after its last callback, then sample the latest
                     // edit instead of delivering each intermediate knob position.
-                    if(interactivePlotFrame)nextFrame=Clock::now()+plotRefreshGap;
+                    if(interactivePlotFrame)nextFrame=Clock::now()+(adaptivePlots_?
+                        std::chrono::milliseconds(std::clamp<size_t>(48+2*plotUpdates,48,112)):plotRefreshGap);
                     if(frameEpoch!=visualEpoch_.load(std::memory_order_acquire) || frameRevision!=visualRevision_.load(std::memory_order_acquire))visualDirty_.store(true,std::memory_order_release);
                     visualTransferState_.store(0,std::memory_order_release);
                 }
@@ -6184,15 +6246,21 @@ private:
             denseTablePaths_=std::getline(input,profile) && profile=="VIRION_WAVETABLE_PATHS_1";
         }
         {
+            std::ifstream input(mpc::contentPath("virion-adaptive-plot-paths.profile"));
+            std::string profile;
+            adaptivePlots_=nativeTabs_ && automaticGraphs_ && denseTablePaths_ &&
+                std::getline(input,profile) && profile=="VIRION_ADAPTIVE_PLOT_PATHS_1";
+        }
+        {
             std::ifstream input(mpc::contentPath("virion-editor-paths.profile"));
             std::string profile;
-            editorPaths_=nativeTabs_ && automaticGraphs_ && denseTablePaths_ &&
+            editorPaths_=nativeTabs_ && automaticGraphs_ && denseTablePaths_ && !adaptivePlots_ &&
                 std::getline(input,profile) && profile=="VIRION_EDITOR_PATHS_1";
         }
         {
             std::ifstream input(mpc::contentPath("virion-scope-paths.profile"));
             std::string profile;
-            scopePaths_=nativeTabs_ && automaticGraphs_ && denseTablePaths_ && !editorPaths_ &&
+            scopePaths_=nativeTabs_ && automaticGraphs_ && denseTablePaths_ && !editorPaths_ && !adaptivePlots_ &&
                 std::getline(input,profile) && profile=="VIRION_SCOPE_PATHS_1";
         }
         {
@@ -7264,6 +7332,8 @@ private:
         return {-1,0};
     }
     std::array<std::array<std::atomic<uint64_t>,virion_editor_plot::filterBankSelector>,2> editorPathData_{};
+    std::array<std::atomic<uint64_t>,virion_adaptive_plot::carrierCount> adaptivePlotData_{};
+    bool adaptivePlots_=false;
     static_assert(virion_scope_paths::levels==virion_native_graph::levels);
     static_assert(virion_scope_paths::intervals<=virion_native_graph::tableFocusDepth);
     static_assert([] {
@@ -7558,6 +7628,7 @@ private:
     std::atomic<uint64_t> visualRevision_{0},visualPublishedRevision_{~uint64_t(0)};
     std::atomic<uint64_t> presetVisualRevision_{0};
     std::atomic<unsigned> nativeGraphDemand_{0};
+    std::atomic<std::chrono::steady_clock::time_point> plotFocusUntil_{};
     std::atomic<int> visualTransferState_{0};
 #ifdef VIRION_ADAPTER_TEST
     std::atomic<uint64_t> hostUpdateScanCount_{0},browserRefreshCount_{0},visualWorkerTicks_{0};
