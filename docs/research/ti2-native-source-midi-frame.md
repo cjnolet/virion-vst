@@ -35,10 +35,12 @@ auto result = engine.prepareTI2CanonicalMidiFrame(
 
 Registers, C2, both policy values, queue observations and the journal commit
 together after complete success. A late global failure discards the preceding
-phase, queue and controller work. Callbacks may stage writes and mutate their
-copied values; captured external state and immediate publication are outside
-the contract. Processing allocates no host memory. The existing ordered
-journal capacity is unchanged; exhaustion rejects the complete transaction.
+phase, queue and controller work. Supply distinct mutable policy objects and
+serialize access to the retained State and journal. Callbacks may stage writes
+and update their copied values. Mutating captured external state or publishing
+immediately violates the contract. Processing allocates no host memory. The
+existing ordered journal capacity is unchanged; exhaustion rejects the complete
+transaction.
 
 The older register-only pre-serial API remains available. The new overload
 requires explicit queue/peripheral ownership and does not reinterpret missing
@@ -89,8 +91,8 @@ The maintained global-frame contract exercises the actual Engine API with an
 active queued controller, explicit C2, actual P53846/P5384D stacks, late global
 failure rollback and zero allocations. The older register-only pre-serial
 contract also passes ASan/UBSan with the new headers. The preceding complete
-342-target native gate remains a separate baseline; adding two registered
-targets does not establish a completed 344-target gate.
+342-target native gate remains a separate baseline; adding registered targets
+does not establish a completed full gate on the merged source.
 
 The native MPC wrapper regression also passes all commands, including 49 skin
 checks and the actual bundle's 19 host checks. All 2,184 parameters restore and
@@ -102,3 +104,21 @@ verified removal of promoted private source copies with exact replay patches.
 No complete ordinary-render, desktop/ARM/device, listening or CPU-performance
 claim follows from these component checks. Hard4, Tape Delay, actual shared
 peripheral epochs and the startup/cache/compiler/voice/output joins remain open.
+
+## Main integration
+
+The source integration preserves public main 3b1fa2e9's native Room/Feedback
+repairs. The unsigned merge 7aea3946 passes all six frame comparisons again,
+the register-only pre-serial ASan/UBSan regression, and all six optimized and
+sanitized Room/Feedback/Send native runs. The reverb checks receive the actual
+private effects/filter/envelope resources; their no-resource early returns
+are not counted as qualification. Feedback 2 checks 1,536 admitted and 1,536
+declined geometries, with 12,582,912 exact samples per build.
+
+A fresh native MPC build and complete SDK run also pass on that combined
+source, retaining 2,184 restored parameters, the identical 84,321-byte chunk,
+and six empty-name warnings. The
+[post-merge validation](../validation/ti2-native-source-midi-frame-main-merge.json)
+records current source hashes and cleanup separately from the earlier component
+checkpoint. The configured native target total is now 345; no completed full
+345-target gate, ordinary-render activation or device qualification is claimed.

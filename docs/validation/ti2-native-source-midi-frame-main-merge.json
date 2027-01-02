@@ -1,0 +1,357 @@
+{
+  "scope": "Post-main native source-clock/retained-MIDI and pre-serial Engine API integration with Room/Feedback repairs; ordinary render activation and complete fallback removal remain unfinished",
+  "base_main": "3b1fa2e9efbb7fca373bda2958c7f69869646d53",
+  "source_merge": "7aea39460abd51c486c7768533bd8d704eff5dae",
+  "component_commit": "ff0bbcb550144dde614ae0c24675a96bc5f105d1",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "maintained_references": [
+    {
+      "cohort": "source-midi-frame",
+      "build": "optimized",
+      "private_receipt": "source-midi-frame-maintained-02-room-main-optimized.json",
+      "sha256": "c36124a4c5cbb9a4cb6b754c8de7f98f1bfc86604af2cd618a32002572922277",
+      "counts": {
+        "scenes": 67,
+        "retainedVisits": 201,
+        "noteCalls": 274,
+        "onsets": 45,
+        "allocations": 45,
+        "initialized": 45,
+        "echoes": 3,
+        "contextKinds": 7,
+        "programCalls": 124,
+        "programCreates": 18,
+        "programQueued": 0,
+        "checks": 210769779,
+        "maximumWrites": 1147,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "genuine_mmu": true,
+      "sources_and_reference_stable": true,
+      "scratch_removed": true,
+      "current_tree_matches_frozen_source": true
+    },
+    {
+      "cohort": "source-midi-frame",
+      "build": "sanitized",
+      "private_receipt": "source-midi-frame-maintained-02-room-main-sanitized.json",
+      "sha256": "6c80426446935dc7e335c3ed5b66df52175ac18ecf30c55da8b2081b1edd5eff",
+      "counts": {
+        "scenes": 67,
+        "retainedVisits": 201,
+        "noteCalls": 274,
+        "onsets": 45,
+        "allocations": 45,
+        "initialized": 45,
+        "echoes": 3,
+        "contextKinds": 7,
+        "programCalls": 124,
+        "programCreates": 18,
+        "programQueued": 0,
+        "checks": 210769779,
+        "maximumWrites": 1147,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "genuine_mmu": true,
+      "sources_and_reference_stable": true,
+      "scratch_removed": true,
+      "current_tree_matches_frozen_source": true
+    },
+    {
+      "cohort": "source-midi-controls",
+      "build": "optimized",
+      "private_receipt": "source-midi-controls-maintained-02-room-main-optimized.json",
+      "sha256": "4c8d1673252c12ef1a9f140c9d846bf0b896e43c24976cac06c0e867dc60abe3",
+      "counts": {
+        "scenes": 115,
+        "queuedStride": 7,
+        "retainedVisits": 345,
+        "applied": 345,
+        "filtered": 0,
+        "queued": 186,
+        "saturationCalls": 24,
+        "holdCalls": 12,
+        "routerVisits": 345,
+        "routerCalls": 333,
+        "routerContexts": 345,
+        "queueVisits": 345,
+        "protocolCalls": 69,
+        "stockVisits": 57,
+        "checks": 361769760,
+        "maximumWrites": 111,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "genuine_mmu": true,
+      "sources_and_reference_stable": true,
+      "scratch_removed": true,
+      "current_tree_matches_frozen_source": true
+    },
+    {
+      "cohort": "source-midi-controls",
+      "build": "sanitized",
+      "private_receipt": "source-midi-controls-maintained-02-room-main-sanitized.json",
+      "sha256": "ff37bacad9735b2dd4df9a45579794b44b569635538437d6399c86411d8dd965",
+      "counts": {
+        "scenes": 115,
+        "queuedStride": 7,
+        "retainedVisits": 345,
+        "applied": 345,
+        "filtered": 0,
+        "queued": 186,
+        "saturationCalls": 24,
+        "holdCalls": 12,
+        "routerVisits": 345,
+        "routerCalls": 333,
+        "routerContexts": 345,
+        "queueVisits": 345,
+        "protocolCalls": 69,
+        "stockVisits": 57,
+        "checks": 361769760,
+        "maximumWrites": 111,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "genuine_mmu": true,
+      "sources_and_reference_stable": true,
+      "scratch_removed": true,
+      "current_tree_matches_frozen_source": true
+    },
+    {
+      "cohort": "joined-midi-clock",
+      "build": "optimized",
+      "private_receipt": "joined-midi-clock-maintained-02-room-main-optimized.json",
+      "sha256": "e8d4df3aa26591c5555c868e6fc6b54f1d1c6bead472d3caf8a35c638fc801dc",
+      "counts": {
+        "scenes": 132,
+        "retainedVisits": 396,
+        "callbacks": 2044,
+        "saturationChanges": 74,
+        "selectedCalls": 99,
+        "arpPrograms": 99,
+        "pendingReleases": 33,
+        "resetMessages": 3168,
+        "inputWrites": 86,
+        "checks": 415247580,
+        "maximumWrites": 6961,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "genuine_mmu": true,
+      "sources_and_reference_stable": true,
+      "scratch_removed": true,
+      "current_tree_matches_frozen_source": true
+    },
+    {
+      "cohort": "joined-midi-clock",
+      "build": "sanitized",
+      "private_receipt": "joined-midi-clock-maintained-02-room-main-sanitized.json",
+      "sha256": "0a288dcbe65921bdc1fcf8451419abc68dd881e6b239359a7e06730d65d8ab78",
+      "counts": {
+        "scenes": 132,
+        "retainedVisits": 396,
+        "callbacks": 2044,
+        "saturationChanges": 74,
+        "selectedCalls": 99,
+        "arpPrograms": 99,
+        "pendingReleases": 33,
+        "resetMessages": 3168,
+        "inputWrites": 86,
+        "checks": 415247580,
+        "maximumWrites": 6961,
+        "maxError": 0
+      },
+      "all_commands_passed": true,
+      "genuine_mmu": true,
+      "sources_and_reference_stable": true,
+      "scratch_removed": true,
+      "current_tree_matches_frozen_source": true
+    }
+  ],
+  "private_recovery": [
+    {
+      "private_receipt": "source-midi-frame-reference-01-optimized.json",
+      "sha256": "d5611408ec6b603e0f5e7abc43690e929f1e4b505bafb1193f76bf43e06dc98b",
+      "all_commands_passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "source-midi-frame-reference-02-sanitized.json",
+      "sha256": "6ad0558745370ebfbf0a1ec4d65dd2249a46a5ae43345fb78b6c01bbcbce188a",
+      "all_commands_passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "source-midi-control-frame-reference-02-optimized.json",
+      "sha256": "24b995bf90dc95e65c786c0938426f12e04e7abc136a5c28d8b017d9a3a0d78d",
+      "all_commands_passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "source-midi-control-frame-reference-03-sanitized.json",
+      "sha256": "e1f3a45adcdc0abc179b0e9d403d377ac28a327401f9da88400246fb92bbcb2d",
+      "all_commands_passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "source-midi-global-frame-reference-01-optimized.json",
+      "sha256": "0ee7de897ed57034214fcc5f73b328c1a7ebf3e7f7a0b758a9fb181193b41838",
+      "all_commands_passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "source-midi-global-frame-reference-02-sanitized.json",
+      "sha256": "25b62885468c5bea7af36783afbedb97a2154ad280f34077793f1e1b4a730f39",
+      "all_commands_passed": true,
+      "source_stable": true,
+      "scratch_removed": true
+    }
+  ],
+  "retained_setup_failures": [
+    {
+      "private_receipt": "source-midi-frame-contract-01.json",
+      "sha256": "a87cf9c5d3c1c3d2e99ea66ce718df4c43c7dd2651a630daeb533826ec0c7bf7",
+      "meaning": "Private contract compile setup: unused copied fixture constants; no DSP comparison",
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "source-midi-frame-contract-02.json",
+      "sha256": "14ed38a436b323aa78a6d453be06fe177bc53156ba7e059a650aa77e796ee3fa",
+      "meaning": "Private contract setup used internal Y vector for external shared cells; threw before DSP processing; fixture aliases corrected without changing the native body",
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "source-midi-control-frame-reference-01-optimized.json",
+      "sha256": "f3aeb4c8c50737ad0acede6efdc5b32269bec0ff5b5c231ef7bce86ecbf51dff",
+      "meaning": "Reference compile setup: enum diagnostic used a result-struct member in the unused mirror branch; corrected print only; no original comparison",
+      "scratch_removed": true
+    }
+  ],
+  "existing_register_only_api_regression": {
+    "private_receipt": "existing-pre-serial-after-room-main-02-sanitized.json",
+    "sha256": "a4af1485f2c0c56008c0379f2ef6c58ab598426043e6c2e7f1f879b9ec1bc4cc",
+    "asan": true,
+    "ubsan": true,
+    "all_commands_passed": true,
+    "scratch_removed": true
+  },
+  "current_mpc_sdk": {
+    "private_receipt": "sdk-host-31-native-source-midi-frame-room-main.json",
+    "sha256": "abf7483e89d278d397d096168ca9065393eeefe37c02f8212cc67b6fa7e789f5",
+    "driver_sha256": "c1de93aa09123dcf738549aab85400527954df19dbbca23367393236062b4292",
+    "all_commands_passed": true,
+    "restored_parameters": 2184,
+    "chunk_bytes": 84321,
+    "chunk_byte_identical": true,
+    "result": "Result: PASS with warnings  (19 passed, 6 warnings, 0 failures)",
+    "source_stable": true,
+    "resource_cohort_unchanged": true,
+    "scratch_removed": true,
+    "scope": "Actual native MPC bundle/control/state/skin/preset gate; no desktop/ARM/device, full sound or CPU qualification"
+  },
+  "previous_complete_native_gate": {
+    "private_receipt": "combined-full-native-15-native-midi-resumed.json",
+    "sha256": "75cc5ab91c94b7d88f88298b2711832075f5ec070f22b2ee708ec8abd1b035a7",
+    "targets": 342,
+    "all_tests_executed": true,
+    "scope": "Prior native core checkpoint, before the additive source/MIDI frame API; not a full gate on the current345 configured targets",
+    "scratch_removed": true
+  },
+  "full_current_native_gate_claimed": false,
+  "configured_targets_expected": 345,
+  "promoted_private_source_cleanup": {
+    "private_receipt": "source-midi-private-recovery-source-map.json",
+    "sha256": "23e4801b8269287ac5381827b5ce3ba914128a6a2808b79bc4e3ff10914c538d",
+    "duplicate_source_files_removed": 7,
+    "all_recovery_patches_replayed": true,
+    "failed_fixture_source_reconstructions_verified": true
+  },
+  "merged_room_native_gates": {
+    "private_receipt": "source-midi-room-main-native-gates-01.json",
+    "sha256": "cea9d8e7420ecd4519dd6328427935abad955fba6e2784b3926991e69f5bc2cb",
+    "tests": [
+      {
+        "test": "imported_room_send",
+        "build": "optimized",
+        "exit": 0,
+        "stdout": "PASS 8 authored native Room Send/carrier cases\n"
+      },
+      {
+        "test": "ti2_room_reverb",
+        "build": "optimized",
+        "exit": 0,
+        "stdout": "PASS actual-resource room clocks, reset, odd-frame deep copies, independent edits, tails and zero process allocations\n"
+      },
+      {
+        "test": "ti2_room_feedback2_graph",
+        "build": "optimized",
+        "exit": 0,
+        "stdout": "PASS accepted=1536 declined=1536 exact samples=12582912\n"
+      },
+      {
+        "test": "imported_room_send",
+        "build": "sanitized",
+        "exit": 0,
+        "stdout": "PASS 8 authored native Room Send/carrier cases\n"
+      },
+      {
+        "test": "ti2_room_reverb",
+        "build": "sanitized",
+        "exit": 0,
+        "stdout": "PASS actual-resource room clocks, reset, odd-frame deep copies, independent edits, tails and zero process allocations\n"
+      },
+      {
+        "test": "ti2_room_feedback2_graph",
+        "build": "sanitized",
+        "exit": 0,
+        "stdout": "PASS accepted=1536 declined=1536 exact samples=12582912\n"
+      }
+    ],
+    "resources_sha256": {
+      "ti2-effect-presets.tables": "b0467d437d7439241c8153dd25f5942a7a256f77177723499926e913f8205ef2",
+      "ti2-filter.tables": "d4cb94c7b97b1733798b8b44091b6e795ac453714e68085693275a2baad068bc",
+      "ti2-envelope.tables": "5a8218f78ad033138790bd4ba5b5219a0a33a24c1ac5788b6ece6e25982eea7b"
+    },
+    "all_commands_passed": true,
+    "actual_resource_arguments": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "scope": "Native recovered-helper and actual-resource regression; not an additional original firmware comparison"
+  },
+  "pre_merge_validation": {
+    "path": "docs/validation/ti2-native-source-midi-frame.json",
+    "sha256": "efb0ff42b9e442dcc255e1566ca9c35989ca77ec0fc4ce7a2787eafbaf78c25f",
+    "scope": "Retained component qualification before the upstream Room merge"
+  },
+  "source_sha256": {
+    "Makefile": "b897b408b5727c8ce9f3c1e26bda9e1ebac79a1aad643ab877c0f245bda849b9",
+    "include/virion/engine.hpp": "54805f097ba0233a5901f1172d2bd3201d1762ef6bccf0422cb77d951335f421",
+    "include/virion/ti2_canonical_source_midi_frame.hpp": "2850236e9dcda146c0ae4b269d036e876426c1d13bcc6096682f6b9b660313c9",
+    "include/virion/ti2_canonical_pre_serial_frame.hpp": "d855c1c48f1619fe4be5c343dd6bb01c226788dd7188d26f22eb89ba5e610454",
+    "research/check_canonical_global_frame.py": "ea6d2db7b280a003b8beca4b110dbb08b354087190047caad59ad316330fa16d",
+    "include/virion/effects.hpp": "bb86990afed808b4a3e77fa8cf97ec22c89b37d414feb4b2a1190df18b28c140",
+    "include/virion/ti2_room_reverb.hpp": "c309fa8912cbeafaabfdd26de9d728be53cf4edb66cbf069b5cd5e51b2e11f88",
+    "tests/imported_room_send_test.cpp": "b093762f9c4fa2767d484151360abd6fd07b41552bb077f9290ddea9aa3b9b04",
+    "tests/ti2_room_reverb_test.cpp": "1d2acd7b15bd619e73bae4bd3bc755ad9d932cb7c3c63d166477ce330caade87",
+    "tests/ti2_room_feedback2_graph_test.cpp": "94c03a77f491f22f412181f6e8af1f0916d8e41363e70bb3b4294840f90d0f3e",
+    "comparison/reference/canonical_source_midi_frame_check.cpp": "20e5a6610776f707958853eecdb08d5067de8c22d1cc123ba475301158c67019",
+    "comparison/reference/canonical_source_midi_controls_check.cpp": "92dac19e8823d6b249e6e6335e24d4d29a60dfed725c8af74261c9a78b252fc1",
+    "comparison/reference/canonical_source_midi_global_frame_check.cpp": "02c87c2912d96e7568e31e7be8da30f7a4002e5d8dfcfb76dfae92f960f140e6",
+    "tests/ti2_canonical_source_midi_frame_test.cpp": "20cb64a7c55f602cbc97f0c580135fbf50c32d68dcf61627dad57ae2db52b126",
+    "tests/ti2_canonical_source_midi_pre_serial_test.cpp": "af5bd40d724ccf0e814932493ad4a952d9fc1663881941eb441d7edffc44bf5c"
+  },
+  "remaining": [
+    "Ordinary desktop/MPC render activation with retained startup/cache/compiler/voice/output ownership",
+    "Hard4 live physical template memory and Tape Delay runtime/lifecycle joining",
+    "Shared DMA/serial/timer/IRQ instruction epochs and complete byte intake",
+    "Full-preset TI2 sound, desktop/ARM/device, listening and coordinated CPU qualification"
+  ]
+}
